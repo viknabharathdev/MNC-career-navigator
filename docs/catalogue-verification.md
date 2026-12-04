@@ -38,3 +38,7 @@ The [TCS All India NQT 2026 programme](https://www.tcs.com/careers/india/tcs-all
 ## Andhra Pradesh, Gujarat and Delhi NCR
 
 The Infosys [India office directory](https://www.infosys.com/contact/country/asia-pacific-infosys.html#india) provides building or tower addresses for Visakhapatnam, Gandhinagar, Gurugram and Noida. These verified addresses appear in the India explorer. The candidate Vizag map record mentions a different hill, the GIFT City map record is labelled Pragya Phase 1, and the Gurugram result covers a larger complex. The catalogue leaves all four pins empty until the exact buildings can be matched.
+
+## Additional Indian offices
+
+The [Infosys India directory](https://www.infosys.com/contact/country/asia-pacific-infosys.html#india), [Zoho office directory](https://www.zoho.com/contactus.html), and [TCS investor contact page](https://www.tcs.com/investor-relations/ir-contact-us) support the regional batch. Its new coverage includes Coimbatore, Mysuru, Mangaluru, Hubballi, Guwahati, Mohali, Nagpur and Renigunta. The Coimbatore map feature matches the SF No. 60/2B plot and PIN for SVB Tech Park, so only that new office has coordinates. The other addresses are useful to regional discovery without asserting a nearby distance.

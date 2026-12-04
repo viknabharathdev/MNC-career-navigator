@@ -149,9 +149,10 @@ test('verified Chandigarh office and CEO biography keep office and career scope 
 test('published addresses and national compensation never become map pins or office offers', async () => {
   const tcs = await get('companies/tcs');
   assert.equal(tcs.status, 'verified');
-  assert.equal(tcs.locations[0].postalCode, '400001');
-  assert.ok(tcs.locations[0].addressSource.url.includes('ir-contact-us'));
-  assert.deepEqual(tcs.locations.map(office => [office.lat, office.lng]), [[null, null]]);
+  const tcsHouse = tcs.locations.find(office => office.id === 'tcs-verified-house');
+  assert.equal(tcsHouse.postalCode, '400001');
+  assert.ok(tcsHouse.addressSource.url.includes('ir-contact-us'));
+  assert.deepEqual([tcsHouse.lat, tcsHouse.lng], [null, null]);
   const zoho = await get('companies/zoho');
   const tenkasi = zoho.locations.find(office => office.city === 'Tenkasi');
   assert.equal(tenkasi.postalCode, '627814');
@@ -195,4 +196,32 @@ test('source-verified regional addresses are discoverable without city-centroid 
     assert.equal(office.lat, null, state);
     assert.equal(office.lng, null, state);
   }
+});
+
+test('the Coimbatore building pin drives nearby discovery without pinning address-only offices', async () => {
+  const results = await get('companies?mode=nearby&lat=11.093673&lng=77.032519&radius=25&status=verified');
+  const { locations } = results.find(company => company.id === 'infosys');
+  assert.ok(locations.some(office => office.postalCode === '641048' && office.distanceKm < 0.001 &&
+    office.coordinateSource.url.includes('1220480518')));
+  assert.ok(locations.every(office => Number.isFinite(office.distanceKm)));
+  for (const state of ['Assam', 'Punjab']) {
+    const companies = await get('companies?' + new URLSearchParams({ mode: 'india', status: 'verified', state }));
+    assert.ok(companies.some(company => company.id === 'infosys'));
+  }
+});
+
+test('verified catalogue records have distinct office addresses and complete coordinate evidence', async () => {
+  const all = await get('companies?mode=worldwide&status=verified');
+  const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const seen = new Set();
+  for (const company of all) for (const office of company.locations) {
+    const key = [company.id, office.country, office.streetAddress || office.address, office.postalCode].map(normalize).join('|');
+    assert.ok(!seen.has(key), 'Duplicate verified address: ' + office.id);
+    seen.add(key);
+    assert.ok(office.addressSource?.verifiedAt);
+    assert.equal(office.lat === null, office.lng === null);
+    assert.equal(Boolean(office.coordinateSource), office.lat !== null);
+    if (office.coordinateSource) assert.ok(office.coordinateSource.verifiedAt);
+  }
+  assert.ok(seen.size > 21);
 });

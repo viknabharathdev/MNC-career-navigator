@@ -99,3 +99,9 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Verified TCS as a service-based company and published its Mumbai headquarters address and Zoho’s Tenkasi campus address in regional discovery. Added official Infosys building addresses in Andhra Pradesh, Gujarat and Delhi NCR. Kept coordinates empty on all six addresses until each exact place can be corroborated.
 - Added two source-backed TCS careers covering qualifications, experience, work activities and eight employer-published CTC ranges for the closed 2026 programme. National programme pay is separate from office ranges in the API, assistant and UI.
 - Tested the expanded catalogue with 12 API tests, the production build and a mobile Chromium check covering address evidence, national CTC, the Andhra Pradesh region filter and the existing LaTeX resume starter. MySQL 8.4 import and production API checks exercise the schema and verified batches with TLS.
+
+### Large-scale expansion, Indian regional batch
+
+- Retried Google Maps, Bing Maps, Mappls and OpenStreetMap. The cloud proxy still denied all four hosts. TCS House, Zoho Tenkasi and the four earlier Infosys addresses still need a building-level match.
+- Added 27 distinct published Indian office addresses for Infosys, Zoho and TCS. Matched the Coimbatore office to SVB Tech Park using the building name, survey number and PIN. Nearby discovery now includes that point. The other 26 offices remain address-only.
+- This checkpoint contains 48 verified addresses across four companies, with 16 sourced pins. Local validation passed 14 API tests, MySQL import and catalogue checks over TLS, and the production build. Tests check duplicate address keys and the presence of coordinate evidence.
