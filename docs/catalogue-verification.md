@@ -45,3 +45,10 @@ The [Infosys India directory](https://www.infosys.com/contact/country/asia-pacif
 
 
 A named [TCS House map listing](https://www.bing.com/maps?q=TCS+House&ss=ypid.YND808B29F9E05A579) corroborates the office identity and aligns with [OpenStreetMap way 206642314](https://www.openstreetmap.org/way/206642314). The stored point comes from the ODbL building outline. The Zoho Tenkasi candidate has a different postal locality. The Infosys map results for Visakhapatnam and GIFT City pointed to a different hill or phase, and the Gurugram and Noida results did not identify the published tower. These addresses retain null coordinates.
+
+
+## Additional employer directories
+
+The later directory batches source Indian and international offices from the employer’s public pages. The Cisco legal mailing address stays out of explorer results, and the Amazon workspace entry specifies the published reception address. Records with only an official address display in the India and worldwide explorers. Nearby results require a separately corroborated point.
+
+The Infosys CFO and CHRO profiles establish responsibilities. The closed TCS Talent Acquisition programme establishes qualifications and experience for the published cohorts. These role sources give no office assignment or compensation band. The learning catalogue uses official Oracle and AWS code repositories when the consumer training pages cannot be content-checked.

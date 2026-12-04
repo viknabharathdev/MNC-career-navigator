@@ -19,7 +19,7 @@ Verified catalogue expansion. The office-address milestone is complete. Building
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers 13 companies and 106 published office addresses. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- The verified catalogue covers 19 companies and 167 published office addresses in 13 countries, including 17 Indian states and union territories. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Eleven learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
@@ -27,13 +27,13 @@ Verified catalogue expansion. The office-address milestone is complete. Building
 
 ## Pending tasks
 
-- Expand coverage across the remaining Indian states and union territories, especially where source-backed offices are available, and across additional countries.
+- Verify six more employer profiles for the 25-company milestone. Prioritise complete office addresses for the remaining regions and existing research targets, including Cognizant and Microsoft. The 100-address milestone is complete.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
 
 ## Exact next development step
 
-Import reviewed Freshworks, Cisco, Samsung Electronics, SAP and Amazon office records. Confirm regional and worldwide results use current directory addresses. Then resume building-level geocoding and research scoped salaries and skilled mid-career roles.
+Start with the published Zoho Tenkasi address at Silaraipuravu Village, Mathalamparai, PIN 627814. Find an independently named campus or survey-number-matched footprint using government or open mapping evidence. If the campus remains ambiguous, keep the current address and continue with Cognizant’s official office records and mid-career role requirements. Record employer compensation at the scope published by its source.
 
 ## Completed after recovery
 
@@ -121,3 +121,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Verified the Microsoft Learn cloud concepts path and the Coursera Google Data Analytics certificate. Added a freeCodeCamp curriculum exercise, the AWS Cloud Development Kit getting-started guide and Oracle’s SQL examples from publisher repositories.
 - Updated the assistant to answer named, verified-role questions on duties, education and experience from database records. Its answer cites the corresponding source. The salary scope guard stays in effect.
 - Passed 15 API tests and the Vite production build. MySQL 8.4 passed clean-schema and baseline-migration imports and verified browsing, learning links, compensation scoping and source-cited answers over a read-only TLS connection.
+
+
+### Further Indian and international directory coverage
+
+- Batch 013 adds 61 addresses from Accenture, Amazon, Cisco, Freshworks, SAP and Samsung Electronics, including Accenture’s two Coimbatore offices, Kochi and Gandhinagar, and Freshworks in Chennai and several overseas cities. The total is 167 verified addresses and 19 companies. Cisco’s legal mailing address was excluded from office discovery. Samsung India’s registered office and LinkedIn are labelled with their India scope.
+- Tests cover duplicate normalized addresses, source records, the 500 km and 25 km radius paths, regional and worldwide filters, office-scoped compensation and assistant citations for the expanded catalogue. The clean-schema and migration imports passed on MySQL 8.4. The production API passed with the verified catalogue over TLS.
+- The 16-test suite and Vite production build passed. The entry JavaScript bundle was 130.16 kB gzip. The production dependency audit found zero known vulnerabilities.
+- Mobile Chromium passed navigation, Mumbai PIN lookup, both regional explorers, a new profile, the HR role, learning filters, the assistant and the Overleaf starter link. Updated explorer filter button names to include the visible values. The refreshed mobile explorer, profile and role routes passed automated WCAG A/AA checks.

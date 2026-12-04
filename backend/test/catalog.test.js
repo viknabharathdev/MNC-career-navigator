@@ -258,3 +258,23 @@ test('verified executive and graduate HR information stays scoped and cites publ
   assert.match(result.answer, /full-time HR MBA/i);
   assert.ok(result.sources.some(item => item.url.endsWith('tcs-mba-hr-off-campus-hiring')));
 });
+
+test('new employer directories feed geographic results and assistant citations', async () => {
+  const coimbatore = await get('companies?mode=india&state=Tamil%20Nadu&city=Coimbatore&status=verified');
+  const accenture = coimbatore.find(item => item.id === 'accenture');
+  assert.equal(accenture.locations.length, 2);
+  assert.ok(accenture.locations.every(place => place.lat === null && place.addressSource.url.endsWith('/about/location')));
+  const berlin = await get('companies?mode=worldwide&country=Germany&status=verified');
+  assert.ok(berlin.some(item => item.id === 'freshworks' && item.locations.some(place => place.city === 'Berlin')));
+  const verified = await get('companies?mode=worldwide&status=verified');
+  assert.ok(verified.length >= 19);
+  assert.ok(verified.flatMap(company => company.locations).length >= 167);
+  const response = await fetch(base + 'assistant', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'Find Accenture in Coimbatore' })
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.deepEqual(result.companies.map(company => company.id), ['accenture']);
+  assert.ok(result.sources.some(item => item.url.endsWith('/about/location')));
+});
