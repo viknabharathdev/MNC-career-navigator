@@ -80,3 +80,8 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Added a source verification filter and a no-store cache header on catalogue API responses. Fixed the Home marquee semantics and Resume download link contrast.
 - Nine API tests passed. The revised migration and verified imports passed MySQL 8.4 checks over TLS. Chromium exercised nearby PIN lookup, profile links, assistant behaviour and nine mobile routes. Axe found no WCAG A/AA violations on the nine reviewed desktop routes after the fixes.
 - The production build passed. The main JS bundle is about 130 kB gzip, with explorer and guidance routes split into separate chunks. The npm dependency audit reported zero known vulnerabilities at verification time.
+
+### Dark-theme contrast follow-up
+
+- Checked the same nine routes in dark mode. Switched the selected resume topic, assistant messages and send button to the shared indigo surface for readable white text. The desktop axe check passed for all nine routes.
+- The cloud proxy denied requests to the 11 remaining demonstration learning-link destinations. They retain their pending verification labels.

@@ -111,7 +111,7 @@
 .guide-company-list a { font-size: .94rem; font-weight: 650; }
 .guide-topic-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .guide-topic-list button { border: var(--guide-rule); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-weight: 550; font-size: .88rem; padding: 9px 15px; }
-.guide-topic-list button.active { color: var(--white,#fff); border-color: var(--primary); background: var(--primary); }
+.guide-topic-list button.active { color: var(--white,#fff); border-color: var(--indigo); background: var(--indigo); }
 .resume-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: var(--guide-gap); }
 .resume-advice { padding: clamp(24px,3vw,42px); }
 .resume-advice h2 { margin: 16px 0 10px; }
@@ -139,7 +139,7 @@
 .assistant-welcome h2 { font-size: 1.5rem; margin: 14px auto 8px; }
 .assistant-welcome p,.assistant-sidebar p { color: var(--muted); font-size: .89rem; line-height: 1.6; }
 .assistant-answer,.assistant-question,.assistant-error { align-self: flex-start; max-width: 90%; padding: 12px 15px; border-radius: 16px; background: var(--bg); overflow-wrap: anywhere; }
-.assistant-question { align-self: flex-end; color: var(--white,#fff); background: var(--primary); }
+.assistant-question { align-self: flex-end; color: var(--white,#fff); background: var(--indigo); }
 .assistant-question,.assistant-answer-text,.assistant-error { font-size: .91rem; line-height: 1.6; white-space: pre-line; }
 .assistant-source { font-weight: 650; font-size: .72rem; color: var(--guide-contrast); margin-bottom: 6px; }
 .assistant-links { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -150,7 +150,7 @@
 .assistant-composer textarea { width: 100%; color: var(--ink); border: 0; background: transparent; font: inherit; font-size: .92rem; resize: vertical; }
 .assistant-composer > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .assistant-composer > div > span { color: var(--muted); font-size: .72rem; }
-.assistant-composer button { background: var(--primary); border: 0; border-radius: 10px; color: var(--white,#fff); width: 36px; height: 36px; display: grid; place-items: center; }
+.assistant-composer button { background: var(--indigo); border: 0; border-radius: 10px; color: var(--white,#fff); width: 36px; height: 36px; display: grid; place-items: center; }
 .assistant-sidebar { display: flex; flex-direction: column; gap: var(--guide-gap); }
 .assistant-sidebar > section > h2 { margin-bottom: 12px; }
 .assistant-prompt { text-align: left; display: flex; align-items: center; gap: 10px; padding-block: 13px; width: 100%; color: var(--ink); background: transparent; border: 0; font: inherit; }
