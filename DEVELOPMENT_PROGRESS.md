@@ -14,7 +14,7 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Verified catalogue expansion. The office-address milestone is complete. Building-level map coverage, employer coverage and career evidence remain in progress.
+Geographical accuracy and career data enrichment. The office-address and learning-resource milestones are complete. Office pins, employer coverage and career evidence remain in progress.
 
 ## Known errors and limitations
 
@@ -22,7 +22,7 @@ Verified catalogue expansion. The office-address milestone is complete. Building
 - The verified catalogue covers 19 companies and 167 published office addresses in 13 countries, including 17 Indian states and union territories. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
-- Eleven learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
+- Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
 ## Pending tasks
@@ -129,3 +129,9 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Tests cover duplicate normalized addresses, source records, the 500 km and 25 km radius paths, regional and worldwide filters, office-scoped compensation and assistant citations for the expanded catalogue. The clean-schema and migration imports passed on MySQL 8.4. The production API passed with the verified catalogue over TLS.
 - The 16-test suite and Vite production build passed. The entry JavaScript bundle was 130.16 kB gzip. The production dependency audit found zero known vulnerabilities.
 - Mobile Chromium passed navigation, Mumbai PIN lookup, both regional explorers, a new profile, the HR role, learning filters, the assistant and the Overleaf starter link. Updated explorer filter button names to include the visible values. The refreshed mobile explorer, profile and role routes passed automated WCAG A/AA checks.
+
+
+### Learning-resource milestone
+
+- Batch 014 adds 22 checked resources across Java, Python, C, C++, MySQL, data structures, Git and GitHub, security, cloud, DevOps, testing, machine learning, communication and leadership. The catalogue now contains 33 verified learning resources.
+- Added an API check for the resource count and skill coverage. The MySQL 8.4 baseline and clean imports passed, and the build passed.

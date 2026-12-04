@@ -278,3 +278,13 @@ test('new employer directories feed geographic results and assistant citations',
   assert.deepEqual(result.companies.map(company => company.id), ['accenture']);
   assert.ok(result.sources.some(item => item.url.endsWith('/about/location')));
 });
+
+test('publisher learning resources cover the expanded skill areas', async () => {
+  const verified = (await get('resources')).filter(item => item.status === 'verified');
+  assert.ok(verified.length >= 30);
+  const skills = new Set(verified.flatMap(resource => resource.skills));
+  for (const skill of [
+    'Java', 'Python', 'C', 'C++', 'MySQL', 'Data structures', 'GitHub', 'Kubernetes',
+    'Software testing', 'Machine learning', 'Cybersecurity', 'Communication', 'Leadership'
+  ]) assert.ok(skills.has(skill), skill);
+});
