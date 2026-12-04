@@ -19,7 +19,7 @@ Geographical accuracy and career data enrichment. The company, office-address an
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Twenty-nine offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
@@ -141,3 +141,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 
 - Batch 015 adds Cognizant, Microsoft, Intel, Dell Technologies, Qualcomm and PayPal. Their employer-filed annual reports supply the business descriptions and six principal office addresses. The catalogue now covers 25 companies and 173 addresses.
 - Updated the API tests to use an isolated sample company for demonstration compensation after Microsoft moved to the verified catalogue. All 18 tests passed, along with the MySQL 8.4 clean and migrated imports and the production build.
+
+
+### Office building coordinates
+
+- Batch 016 adds 12 pins from independently matched OpenStreetMap office features and exact street addresses. It includes Chennai, Coimbatore, Bengaluru, Hyderabad, Mumbai and New Delhi, plus four European addresses. Accenture and Tech Mahindra share the same verified TIDEL Park building point. The catalogue has 29 sourced pins.
+- The renewed source checks did not resolve the conflicting Tenkasi locality or identify the exact buildings for all four pending Infosys offices. Their published addresses remain searchable. The checkout retains the 500 km default and has a regression check for discovery from the shared Coimbatore building.
+- Passed 19 tests, both MySQL 8.4 import paths, verified catalogue API checks and the production build.

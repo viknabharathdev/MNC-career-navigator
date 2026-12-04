@@ -276,7 +276,8 @@ test('new employer directories feed geographic results and assistant citations',
   const coimbatore = await get('companies?mode=india&state=Tamil%20Nadu&city=Coimbatore&status=verified');
   const accenture = coimbatore.find(item => item.id === 'accenture');
   assert.equal(accenture.locations.length, 2);
-  assert.ok(accenture.locations.every(place => place.lat === null && place.addressSource.url.endsWith('/about/location')));
+  assert.ok(accenture.locations.every(place => place.addressSource.url.endsWith('/about/location')));
+  assert.equal(accenture.locations.filter(place => place.coordinateSource).length, 1);
   const berlin = await get('companies?mode=worldwide&country=Germany&status=verified');
   assert.ok(berlin.some(item => item.id === 'freshworks' && item.locations.some(place => place.city === 'Berlin')));
   const verified = await get('companies?mode=worldwide&status=verified');
@@ -312,4 +313,15 @@ test('all six milestone employers use their filed principal office evidence', as
     assert.ok(company.locations.some(office => office.id === id + '-verified-hq' &&
       office.addressSource.url.startsWith('https://www.sec.gov/Archives/')));
   }
+});
+
+test('new building pins drive nearby discovery and attribute shared office buildings', async () => {
+  const nearby = await get('companies?mode=nearby&lat=11.031463&lng=77.018853&radius=25&status=verified');
+  for (const id of ['accenture-verified-coimbatore-tidel', 'tech-mahindra-verified-coimbatore']) {
+    const point = nearby.flatMap(company => company.locations).find(place => place.id === id);
+    assert.ok(point.distanceKm < 0.001, id);
+    assert.ok(point.coordinateSource.url.endsWith('/way/1125133455'), id);
+  }
+  const all = await get('companies?mode=worldwide&status=verified');
+  assert.ok(all.flatMap(company => company.locations).filter(place => place.coordinateSource).length >= 29);
 });
