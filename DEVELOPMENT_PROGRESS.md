@@ -32,3 +32,14 @@ Wire the recovered interfaces to the Express catalogue and verify local discover
 ## Exact next step
 
 Implement the Express entry point and browse endpoints over the existing read model, then run the nearby and India queries against the sample database.
+
+## Completed after recovery
+
+### Express discovery API
+
+- Added `backend/src/app.js`, `server.js`, `routes/catalogue.js` and the discovery, assistant and optional AWS services. The API reuses the recovered database adapter, seed and read model.
+- Nearby search defaults to 500 km and uses per-office Haversine distances. Country, region, role, office-linked salary and experience filters are available across the corresponding exploration modes.
+- The assistant retrieves catalogue records, can rank them through Bedrock when configured, and formats answers and links from existing data. Sample geocoding covers catalogue cities and selected PIN codes.
+- `npm test` passed five HTTP and location tests, including Bedrock failure fallback. Live MySQL and AWS checks are pending.
+
+Next, restore the explorer stylesheet and fix Inter resolution, then build and check all routes.

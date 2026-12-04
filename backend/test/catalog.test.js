@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { once } from 'node:events';
+import { createApp } from '../src/app.js';
+import { connectDatabase } from '../src/config/database.js';
+import { distanceKm } from '../src/utils/geo.js';
+
+let db, server, base;
+before(async () => {
+  db = await connectDatabase('sample');
+  server = createApp({ db, cloud: { selectMatches: async () => { throw new Error('model unavailable'); } } }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  base = 'http://127.0.0.1:' + server.address().port + '/api/';
+});
+after(async () => {
+  if (server) { server.close(); await once(server, 'close'); }
+  await db?.close();
+});
+async function get(path, status = 200) {
+  const response = await fetch(base + path);
+  assert.equal(response.status, status, path);
+  return response.json();
+}
+const nearby = 'companies?mode=nearby&lat=12.9716&lng=77.5946';
+
+test('health and browse modes respect individual office coordinates', async () => {
+  assert.equal((await get('health')).catalog, 'sample');
+  assert.ok(distanceKm(0, 0, 0, 1) > 111 && distanceKm(0, 0, 0, 1) < 112);
+  const close = await get(nearby + '&radius=25');
+  const wide = await get(nearby);
+  assert.ok(close.length > 0);
+  assert.ok(close.every(company => company.locations.every(office => office.distanceKm <= 25)));
+  assert.ok(wide.every(company => company.locations.every(office => office.distanceKm <= 500)));
+  assert.ok(wide.flatMap(c => c.locations).length > close.flatMap(c => c.locations).length);
+  assert.deepEqual(wide.map(c => c.distanceKm), wide.map(c => c.distanceKm).sort((a,b) => a-b));
+  const india = await get('companies?mode=india&state=Maharashtra');
+  assert.ok(india.length && india.every(c => c.locations.every(o => o.country === 'India' && o.state === 'Maharashtra')));
+  const global = await get('companies?mode=worldwide&country=United%20States');
+  assert.ok(global.length && global.every(c => c.locations.every(o => o.country === 'United States')));
+});
+
+test('roles and salary filters stay linked to the same company office', async () => {
+  const matches = await get('companies?mode=india&salary=8-12&experience=Entry-level');
+  assert.ok(matches.length > 0);
+  for (const company of matches) for (const office of company.locations) {
+    assert.ok(company.roles.some(role => role.level === 'Entry-level' && role.salaries.some(s =>
+      s.locationId === office.id && s.currency === 'INR' && s.max >= 8 && s.min < 12)));
+  }
+  assert.deepEqual(await get('companies?mode=india&city=unknown'), []);
+  assert.equal((await get('filters')).states.length, 36);
+});
+
+test('company and role records, learning links, and sample location lookup', async () => {
+  const company = await get('companies/microsoft?lat=12.9716&lng=77.5946');
+  assert.ok(company.roles.length && company.sources.length && company.locations[0].distanceKm < 25);
+  const role = await get('roles/software-engineer');
+  const resources = await get('resources');
+  assert.ok(role.skills.length && role.resources.every(r => resources.some(item => item.id === r.id)));
+  assert.equal((await get('locations?q=560001'))[0].city, 'Bengaluru');
+  assert.equal((await get('locations?q=Bengaluru%20Urban'))[0].city, 'Bengaluru');
+});
+
+test('assistant returns only known records after Bedrock failure', async () => {
+  const response = await fetch(base + 'assistant', { method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({message:'What skills does a Software Engineer need?'}) });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.mode, 'search');
+  assert.equal(result.roles[0].id, 'software-engineer');
+  assert.match(result.answer, /Software Engineer/);
+  for (const role of result.roles) await get('roles/' + role.id);
+});
+
+test('invalid queries and unknown records get client errors', async () => {
+  await get('companies?mode=nearby', 400);
+  await get(nearby + '&radius=1000', 400);
+  await get('companies?lat=2&lng=181', 400);
+  await get('companies?q=x&q=y', 400);
+  await get('companies/unknown', 404);
+  await get('unknown', 404);
+});
