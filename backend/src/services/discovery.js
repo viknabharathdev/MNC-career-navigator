@@ -25,7 +25,8 @@ export function browseCompanies(catalog, filters) {
   const search = normalise(filters.q);
   const roleFilters = ['role', 'department', 'skill', 'experience', 'salary'].some(key => filters[key]);
   for (const company of catalog.companies) {
-    if (!matches(company.type, filters.type) || !matches(company.industry, filters.industry)) continue;
+    if (!matches(company.type, filters.type) || !matches(company.industry, filters.industry) ||
+        !matches(company.status, filters.status)) continue;
     let offices = withDistances(company.locations, filters.origin).filter(office =>
       (filters.mode !== 'india' || office.country === 'India') &&
       (filters.mode !== 'nearby' || office.distanceKm <= filters.radius) &&
@@ -62,6 +63,7 @@ export function catalogueFilters({companies, roles}) {
     cities: values(offices.map(office => office.city)),
     industries: values(companies.map(company => company.industry)),
     types: values(companies.map(company => company.type)),
+    statuses: values(companies.map(company => company.status)),
     departments: values(roles.map(role => role.department)),
     roles: values(roles.map(role => role.name)),
     skills: values(roles.flatMap(role => role.skills)),

@@ -89,6 +89,8 @@ CREATE TABLE role_details (
 CREATE TABLE company_roles (
   company_id VARCHAR(90) NOT NULL,
   role_id VARCHAR(90) NOT NULL,
+  source_id VARCHAR(90),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id),
   PRIMARY KEY (company_id,role_id),
   FOREIGN KEY (company_id) REFERENCES companies(id),
   FOREIGN KEY (role_id) REFERENCES roles(id)
@@ -151,6 +153,7 @@ CREATE TABLE resource_skills (
 CREATE TABLE career_paths (
   role_id VARCHAR(90) NOT NULL,
   next_role VARCHAR(150) NOT NULL,
+  position_no INTEGER,
   PRIMARY KEY (role_id,next_role),
   FOREIGN KEY (role_id) REFERENCES roles(id)
 );

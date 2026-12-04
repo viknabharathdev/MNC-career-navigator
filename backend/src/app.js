@@ -20,6 +20,10 @@ export function createApp({ db, cloud = {}, config = process.env }) {
   app.use('/api', cors({ origin: (origin, callback) => callback(null, !origin || allowed.includes(origin)), methods: ['GET', 'POST'] }));
   app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8',
     legacyHeaders: false, message: { error: 'Too many requests. Please try again shortly.' } }));
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use('/api', express.json({ limit: '8kb' }), catalogueRoutes(catalogReader(db), db.mode, cloud));
 
   if (existsSync(frontend + 'index.html')) {

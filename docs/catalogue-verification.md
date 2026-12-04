@@ -1,6 +1,6 @@
 # Catalogue verification
 
-Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migration 002 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
+Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 and 003 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
 
 ## Evidence rules
 
@@ -16,3 +16,10 @@ Verified batches in `database/verified/` can be loaded into a fresh MySQL catalo
 The official company profile and its linked LinkedIn profile establish the company identity, date and Bengaluru headquarters. The office addresses come from the official [Asia-Pacific directory](https://www.infosys.com/contact/country/asia-pacific-infosys.html) and [Europe directory](https://www.infosys.com/contact/country/europe-infosys.html). Each record links to its specific map feature. OpenStreetMap coordinates are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. India includes the Bengaluru, Chennai, Thiruvananthapuram, Hyderabad, Pune, Bhubaneswar, Jaipur, and Indore sites. The international batch includes building pins for Canary Wharf, Frankfurt and North Sydney. The directory's postal codes are retained for Pocharam, Thiruvananthapuram and Canary Wharf, where the map lists different postcodes.
 
 The import adds distinct office IDs. Old example roles and salary bands cannot attach to the source-verified offices. Historical sample records remain available on demo-only profiles until further verified batches replace them.
+
+## Product, hybrid and career records
+
+- Zoho's [office directory](https://www.zoho.com/contactus.html), corporate history and LinkedIn profile confirm the Chennai-area Estancia office and business model. Its map pin matches the published plot numbers. The Tenkasi address is published, but the mapped candidate had a different locality and postcode. It is pending a matching pin.
+- IBM's [worldwide contact directory](https://www.ibm.com/contact/global) and [India contact page](https://www.ibm.com/in-en/contact) give the Armonk and Bengaluru corporate addresses. Both have matching OpenStreetMap points.
+- The [Infosys Power Programmers career page](https://www.infosys.com/careers/power-programmers.html) describes the Specialist Programmer path, relevant technical areas, graduate and experienced routes, and progression. It does not assign the path to a specific office or publish a numeric experience requirement or salary. The record keeps those scopes separate.
+- TCS's corporate profile, LinkedIn profile and official Mumbai mailing addresses were reachable. The mapped Mumbai result identified a different site, so the verified batch does not include a TCS point.

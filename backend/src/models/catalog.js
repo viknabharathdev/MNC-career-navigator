@@ -121,9 +121,16 @@ async function readCatalog(db) {
       id: row.id, name: row.name, description: row.description, department: departments.get(row.department_id).name,
       level: row.level_name, experience: row.experience, education: row.education, skills: required,
       responsibilities: detailList('responsibilities'), softSkills: detailList('softSkills'), certifications: detailList('certifications'),
-      progression: careerPaths(row.id).map(link => link.next_role),
-      companies: roleCompanies(row.id).filter(link => associated.has(link.company_id))
-        .map(link => ({ id: link.company_id, name: companyLookup.get(link.company_id).name })),
+      progression: careerPaths(row.id)
+        .sort((a, b) => (a.position_no ?? Infinity) - (b.position_no ?? Infinity))
+        .map(link => link.next_role),
+      companies: roleCompanies(row.id).flatMap(link => {
+        const company = companyLookup.get(link.company_id);
+        if (!company) return [];
+        const companyRoleSource = verifiedSource(link.source_id);
+        return associated.has(company.id) || company.status === 'verified' && source && companyRoleSource
+          ? [{ id: company.id, name: company.name, source: companyRoleSource }] : [];
+      }),
       locations: offices, salaries,
       resources: resources.filter(resource => resource.skills.some(skill => required.includes(skill))),
       status: source ? 'verified' : 'sample', source

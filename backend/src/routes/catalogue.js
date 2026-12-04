@@ -36,9 +36,10 @@ export function catalogueRoutes(read, dbMode, cloud) {
   router.get('/companies', async (req, res) => {
     const filters = Object.fromEntries([
       'mode', 'q', 'type', 'industry', 'country', 'state', 'district', 'city', 'role',
-      'department', 'skill', 'experience', 'salary'
+      'department', 'skill', 'experience', 'salary', 'status'
     ].map(key => [key, text(req.query[key], key)]));
     if (!['', 'nearby', 'india', 'worldwide', 'global'].includes(filters.mode)) throw new InvalidInput('Invalid exploration mode.');
+    if (!['', 'verified', 'sample'].includes(filters.status)) throw new InvalidInput('Invalid source status.');
     if (filters.salary && !salaryBands.includes(filters.salary)) throw new InvalidInput('Invalid salary range.');
     filters.origin = coordinates(req.query);
     filters.radius = req.query.radius === undefined ? 500 : Number(text(req.query.radius, 'radius'));

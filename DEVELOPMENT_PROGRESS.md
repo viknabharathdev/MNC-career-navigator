@@ -14,24 +14,26 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Local product integration and validation are complete. The next phase is catalogue verification and staging readiness.
+The first verified company and career catalogue is implemented and tested. The next phase is evidence coverage expansion and optional live AWS validation.
 
 ## Known errors and limitations
 
-- The recovered Inter import, missing explorer stylesheet, missing API entry point, and empty test suite were fixed.
-- MySQL 8.4 initially rejected authentication over an unencrypted connection. The local integration check and CI now use the database CA with TLS.
-- The shipped office, role and salary data is illustrative. India filters cover all states and union territories. Actual office coverage and offline PIN-code lookup depend on the sample catalogue.
-- Live Bedrock, Amazon Location Service, Secrets Manager, RDS and hosting are unverified. The fallback catalogue, optional cloud adapters and deployment instructions support an operator-led staging check.
+- The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
+- The verified catalogue covers Infosys, Zoho and IBM and 14 offices, including 10 across eight Indian states and four international offices. Remaining demonstration data stays out of the default MySQL catalogue.
+- TCS and Zoho Tenkasi published addresses are available. A matching map feature remains unverified for those specific addresses.
+- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. Other roles and salary bands still need dated source evidence.
+- Four learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
+- Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
 ## Pending tasks
 
-- Replace sample entries with source-verified office coordinates, company role associations and compensation where public evidence supports them. Expand regional and PIN-code coverage.
-- Validate the optional AWS integrations in an approved account with the documented permissions and spending controls.
-- Review the checkpoint pull request and CI results before merging.
+- Expand coverage across the remaining Indian states and union territories, especially where source-backed offices are available, and across additional countries.
+- Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
+- Validate the optional AWS integrations in an approved account following the deployment guide.
 
 ## Exact next development step
 
-Create a source-backed MySQL seed batch for Bengaluru starting with one verified company office. Record its source URL and verification date, then run the nearby 25 km lookup and confirm that the profile shows its source and only verified role and salary associations.
+Match the TCS House address at 21 D. S. Marg, Fort, Mumbai to a building or address-level map source. Add a dated TCS evidence batch and check that the 25 km Maharashtra explorer returns it with the published address and map source. Then verify the published Zoho Tenkasi address against its specific campus.
 
 ## Completed after recovery
 
@@ -70,3 +72,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Opened and checked publisher links for the MDN JavaScript guide, Pro Git and the PostgreSQL SQL tutorial. Other resource links remain unverified.
 - The assistant confines model selections to catalogue candidates, identifies examples, filters office-specific queries and excludes illustrative compensation. Seven API tests passed, including source and salary guards.
 - Prior GitHub CI runs passed. The AWS SDK found no credential provider or configured Bedrock model, Location flag, or Secrets Manager ARN. Local AWS fallback checks passed.
+
+### Product, hybrid and career coverage
+
+- Added source-verified Zoho and IBM profiles and three office entries. The verified directory includes product-based, service-based and hybrid companies.
+- Added the Infosys Specialist Programmer company-wide career path, ordered progression, source-backed skills and a checked Spring guide. The office filter stays evidence-based and keeps this role unassigned to a specific office.
+- Added a source verification filter and a no-store cache header on catalogue API responses. Fixed the Home marquee semantics and Resume download link contrast.
+- Nine API tests passed. The revised migration and verified imports passed MySQL 8.4 checks over TLS. Chromium exercised nearby PIN lookup, profile links, assistant behaviour and nine mobile routes. Axe found no WCAG A/AA violations on the nine reviewed desktop routes after the fixes.
+- The production build passed. The main JS bundle is about 130 kB gzip, with explorer and guidance routes split into separate chunks. The npm dependency audit reported zero known vulnerabilities at verification time.

@@ -232,7 +232,7 @@ INSERT INTO role_details VALUES
   ('chief-executive-officer', 'softSkills', 0, 'Leadership'),
   ('chief-executive-officer', 'softSkills', 1, 'Judgement under uncertainty'),
   ('chief-executive-officer', 'certifications', 0, 'Executive education or corporate governance courses may be relevant');
-INSERT INTO company_roles VALUES
+INSERT INTO company_roles (company_id, role_id) VALUES
   ('microsoft', 'software-engineer'),
   ('microsoft', 'cloud-engineer'),
   ('microsoft', 'finance-analyst'),
@@ -531,7 +531,7 @@ INSERT INTO resource_skills VALUES
   ('nptel-manage', 'technology-strategy'),
   ('google-marketing', 'digital-marketing'),
   ('ms-excel', 'spreadsheets');
-INSERT INTO career_paths VALUES
+INSERT INTO career_paths (role_id, next_role) VALUES
   ('software-engineer', 'Senior Software Engineer'),
   ('software-engineer', 'Engineering Manager'),
   ('cloud-engineer', 'Cloud Architect'),

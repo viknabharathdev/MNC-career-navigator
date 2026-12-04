@@ -40,7 +40,7 @@ function CompanyRoles({ company }) {
   const offices = company.locations || [];
   const filtered = roles.filter(role => (!department || role.department === department) && (!office || role.locations?.some(place => String(place.id) === office)));
   return <section className="ex-profile-card ex-span-wide"><SectionTitle icon={BriefcaseBusiness}>Career roles</SectionTitle>
-    <p className="ex-text">{company.status === 'verified' ? 'Explore source-backed role requirements by department and office.' : 'Explore example roles and levels by department and office.'}</p>
+    <p className="ex-text">{company.status === 'verified' ? 'Explore published career paths. An office appears only when the source identifies it.' : 'Explore example roles and levels by department and office.'}</p>
     <div className="ex-role-filters"><label className="ex-compact-field"><span>Department</span><select value={department} onChange={e => setDepartment(e.target.value)}><option value="">All departments</option>{unique(roles.map(role => role.department)).map(item => <option key={item}>{item}</option>)}</select></label>
     <label className="ex-compact-field"><span>Office</span><select value={office} onChange={e => setOffice(e.target.value)}><option value="">All locations</option>{offices.map(item => <option key={item.id} value={item.id}>{item.city}, {item.country}</option>)}</select></label></div>
     <div className="ex-role-list">{filtered.map(role => <Link key={role.id} to={'/roles/' + role.id}><div><strong>{role.name}</strong><small>{unique([role.department,role.level,unique((role.locations || []).map(location => location.city)).join(', ')]).join(' · ')}</small></div><ArrowRight size={17}/></Link>)}

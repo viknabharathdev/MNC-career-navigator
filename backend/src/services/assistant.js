@@ -26,7 +26,11 @@ export async function recommend(catalog, message, origin, model) {
     .filter(company => (!namesIds.size || namesIds.has(company.id)) && (!hasPlace || company.locations.some(officeMatches)));
   const officeIds = new Set(companies.flatMap(company => company.locations.filter(office => !hasPlace || officeMatches(office)).map(office => office.id)));
   const namedRoles = catalog.roles.filter(role => mentions(query, role.name));
-  const roles = catalog.roles.filter(role => !namesIds.size && !hasPlace && !nearby || role.locations.some(office => officeIds.has(office.id)));
+  const officeScoped = hasPlace || nearby;
+  const roles = catalog.roles.filter(role => {
+    if (officeScoped) return role.locations.some(office => officeIds.has(office.id));
+    return !namesIds.size || role.companies.some(company => namesIds.has(company.id));
+  });
 
   const candidates = [
     ...companies.map(item => ({ kind: 'companies', item, title: item.name, context: [

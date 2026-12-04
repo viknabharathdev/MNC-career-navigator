@@ -40,12 +40,13 @@ jobs:
           DB_HOST: 127.0.0.1
           DB_USER: career_reader
           CATALOG_MODE: mysql
-          CATALOG_INCLUDE_SAMPLES: "true"
+          CATALOG_INCLUDE_SAMPLES: "false"
           PORT: '4100'
         run: |
           set -eu
-          docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/migrations/001_initial_catalog.sql
-          docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/migrations/002_record_provenance.sql
+          for migration in database/migrations/*.sql; do
+            docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < "$migration"
+          done
           docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/seed.sql
           for seed_file in database/verified/*.sql; do
             docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < "$seed_file"
@@ -71,6 +72,7 @@ jobs:
             assert.equal(response.status, 200, path);
             const records = await response.json();
             assert.ok(Array.isArray(records) && records.length > 0, path);
+            assert.ok(records.every(record => record.status === 'verified'), path);
             if (path === 'resources') continue;
             const id = records[0].id;
             const detail = await fetch(`${base}/${path}/${encodeURIComponent(id)}`);

@@ -89,3 +89,41 @@ test('sample salaries are never quoted by the assistant', async () => {
   assert.doesNotMatch(result.answer, /LPA|INR|USD/i);
   assert.ok(result.companies.every(company => company.id === 'microsoft' && company.status === 'sample'));
 });
+
+test('verified discovery returns published offices and preserves company-wide role scope', async () => {
+  const nearbyCompanies = await get(nearby + '&radius=25&status=verified');
+  assert.ok(nearbyCompanies.some(company => company.id === 'infosys' &&
+    company.locations.some(office => office.postalCode === '560100' && office.coordinateSource.verifiedAt)));
+  const filters = new URLSearchParams({ mode:'india', status:'verified', country:'India', state:'Tamil Nadu',
+    district:'Chengalpattu', city:'Chennai', type:'Product-based', industry:'Enterprise software', q:'Zoho' });
+  const india = await get('companies?' + filters);
+  assert.deepEqual(india.map(company => company.id), ['zoho']);
+  const worldwide = await get('companies?mode=worldwide&country=United%20States&type=Hybrid&status=verified');
+  assert.ok(worldwide.some(company => company.id === 'ibm' && company.locations.some(office => office.city === 'Armonk')));
+  const role = await get('roles/infosys-specialist-programmer');
+  assert.equal(role.status, 'verified');
+  assert.equal(role.companies[0].id, 'infosys');
+  assert.deepEqual(role.locations, []);
+  assert.deepEqual(role.salaries, []);
+  assert.deepEqual(role.progression, ['Senior Technologist', 'Principal Technologist', 'Distinguished Technologist']);
+  assert.deepEqual(await get('companies?mode=india&status=verified&role=Specialist%20Programmer'), []);
+  for (const [key, value] of [['department','Software development'], ['role','Software Engineer'],
+    ['skill','JavaScript'], ['experience','Entry-level'], ['salary','8-12']]) {
+    const query = new URLSearchParams({ mode:'india', [key]:value });
+    const matches = await get('companies?' + query);
+    assert.ok(matches.length, key);
+    assert.ok(matches.every(company => company.locations.every(office => office.country === 'India')), key);
+  }
+});
+
+test('API security headers protect coordinate-bearing requests and enforce CORS', async () => {
+  const allowed = await fetch(base + nearby, { headers: { Origin:'http://localhost:5173' } });
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  assert.equal(allowed.headers.get('cache-control'), 'no-store');
+  assert.ok(allowed.headers.get('content-security-policy')?.includes("object-src 'none'"));
+  const denied = await fetch(base + 'health', { headers: { Origin:'https://unlisted.example' } });
+  assert.equal(denied.headers.get('access-control-allow-origin'), null);
+  const invalid = await fetch(base + 'assistant', { method:'POST', headers: {'Content-Type':'application/json'}, body:'{' });
+  assert.equal(invalid.status, 400);
+});
