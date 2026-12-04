@@ -1,0 +1,34 @@
+# Development progress
+
+## Recovered checkpoint
+
+The previous working tree was recovered on top of the original README commit, `faad63c`. The repository had no prior application commits or stashes. The files below were recovered in place.
+
+| Phase | Recovered files and features |
+| --- | --- |
+| 1. Shared UI | React/Vite/Tailwind workspace, shared color and layout tokens, navbar, footer, theme switch, illustrated landing and geographic entry cards in `frontend/`. |
+| 2. Explorer | Nearby, India and worldwide page, location selector, advanced filters, bundled map and company profile components. |
+| 3. Career guidance | Role list and details, skill links, learning library, chat UI, and resume guidance with ATS formatting and a text template. |
+| 4. Catalogue | MySQL schema, initial migration, sample seed, database adapter and read model in `database/` and `backend/`. |
+| 5. Delivery | Workspace scripts, initial GitHub CI, project documentation, AWS operator guide and Amplify build spec. |
+
+## Current phase
+
+Wire the recovered interfaces to the Express catalogue and verify local discovery end to end.
+
+## Known errors at recovery
+
+- Vite could not resolve the Inter `latin.css` entry. Both explorer pages also imported a missing stylesheet.
+- `npm start` stopped because the Express server entry was absent.
+- `npm test` ran zero tests. Application behavior was unverified.
+
+## Pending tasks
+
+- Complete API routes, location lookup, salary and experience filtering, optional Bedrock and Location Service with a local search fallback.
+- Complete explorer styling using the shared tokens.
+- Extend the recovered resume guidance with ATS shortlisting awareness and an Overleaf workflow. Complete executive-level catalogue coverage.
+- Verify build, API, desktop and mobile flows, and document any live service checks still pending.
+
+## Exact next step
+
+Implement the Express entry point and browse endpoints over the existing read model, then run the nearby and India queries against the sample database.

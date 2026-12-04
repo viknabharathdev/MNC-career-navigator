@@ -1,0 +1,10 @@
+# MNC Career Navigator
+
+Work in this checkout and read DEVELOPMENT_PROGRESS.md before editing. Resume at the documented next step, reuse existing components, run targeted tests, and update the progress log after each feature. Save reviewable development phases as Git commits.
+
+- Run `npm ci`, `npm run dev`, `npm test`, and `npm run build` from the repository root with Node.js 24.
+- Preserve the shared visual system in `frontend/src/styles/tokens.css`. Use the original reference palette, Inter typography, rounded Bento surfaces, light and dark themes, and responsive grids.
+- Keep discovery usable without registration. Preserve 500 km nearby discovery, India and worldwide exploration, sample and verified data labels, and office-specific distance and salary associations.
+- Keep roles, skills, learning resources, resumes, ATS and Overleaf guidance informational. Do not add applications, examinations, tracking, placement or assessment workflows.
+- Keep data access in the backend with parameterized queries. Keep MySQL and AWS credentials server-side. Use the sample catalogue for local checks and obtain explicit approval before provisioning paid resources.
+- Keep secrets and generated output out of Git. See docs/development.md and infrastructure/aws/README.md for architecture and deployment.

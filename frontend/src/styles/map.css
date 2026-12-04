@@ -1,0 +1,103 @@
+.cn-office-map {
+  overflow: hidden;
+  color: var(--ink, #162a35);
+  background: var(--surface, white);
+  border: 1px solid var(--border, #d9e2e5);
+  border-radius: var(--radius, 20px);
+  box-shadow: var(--shadow);
+}
+.cn-map-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(285px, 44vw, 460px);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  background: #dff2f4;
+  background-image: radial-gradient(#c4dfe6 .8px, transparent .9px);
+  background-size: 12px 12px;
+}
+.cn-map-frame:active { cursor: grabbing; }
+.cn-map-frame:focus-visible { outline: 3px solid var(--primary, #5147e4); outline-offset: -3px; }
+.cn-map-geography { pointer-events: none; width: 100%; height: 100%; display: block; fill: #edf3df; stroke: #a7bbb0; stroke-width: .7; }
+.cn-map-frame button { font: inherit; cursor: pointer; }
+.cn-map-frame button:focus-visible, .cn-map-details a:focus-visible {
+  outline: 3px solid #244b91;
+  outline-offset: 3px;
+  z-index: 4;
+}
+.cn-map-marker, .cn-map-origin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.cn-map-frame .cn-map-marker {
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid white;
+  color: white;
+  background: var(--primary, #5147e4);
+  box-shadow: 0 1px 5px #23354c55;
+  line-height: 1;
+  font-size: 12px;
+  font-weight: 750;
+  z-index: 1;
+}
+.cn-map-frame .cn-map-marker.is-cluster { width: 32px; height: 32px; }
+.cn-map-marker[aria-pressed="true"] { outline: 3px solid #2e2c52; outline-offset: 1px; }
+.cn-marker-dot { width: 7px; height: 7px; border: 2px solid currentColor; border-radius: 50%; }
+.cn-map-origin { width: 45px; height: 45px; pointer-events: none; border: 2px dashed #14745b; background: #1c9f7140; }
+.cn-map-origin::before { content: ''; width: 9px; height: 9px; background: #14745b; border: 2px solid white; border-radius: 50%; }
+.cn-map-north, .cn-map-controls, .cn-map-attribution, .cn-map-empty {
+  position: absolute; z-index: 2;
+}
+.cn-map-north {
+  top: 12px; left: 12px; display: grid; justify-items: center; color: #415f62;
+  font-size: 20px; line-height: .8; pointer-events: none;
+}
+.cn-map-north small { margin-top: 4px; font-size: 9px; letter-spacing: .05em; font-weight: 700; }
+.cn-map-controls {
+  top: 12px; right: 12px; display: grid; overflow: hidden;
+  border: 1px solid #cbd7d4; border-radius: 11px; background: var(--surface, white);
+  box-shadow: 0 2px 6px #253c571a;
+}
+.cn-map-controls button {
+  width: 38px; height: 37px; display: grid; place-items: center; padding: 0;
+  color: var(--ink, #162a35); background: transparent; border: 0; font-size: 22px; line-height: 1;
+}
+.cn-map-controls button + button { border-top: 1px solid var(--border, #d9e2e5); }
+.cn-map-controls button:focus-visible { outline-offset: -4px; }
+.cn-map-controls button:hover:enabled { background: var(--bg, #f2f4f7); }
+.cn-map-controls button:disabled { opacity: .35; cursor: default; }
+.cn-map-attribution {
+  right: 0; bottom: 0; padding: 3px 8px; background: #ffffffdd;
+  color: #41585a; font-size: 10px; pointer-events: none;
+}
+.cn-map-empty {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 9px 14px; border-radius: 10px; font-size: .88rem; text-align: center;
+  background: var(--surface, white); box-shadow: 0 2px 12px #263e5025;
+}
+.cn-map-info, .cn-map-legend, .cn-map-legend span { display: flex; align-items: center; }
+.cn-map-info {
+  justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; padding: 12px 17px;
+  border-top: 1px solid var(--border, #d9e2e5);
+}
+.cn-map-info small, .cn-map-legend { color: var(--muted, #526471); font-size: .76rem; }
+.cn-map-legend { gap: 16px; flex-wrap: wrap; }
+.cn-map-legend span { gap: 6px; }
+.cn-map-legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--primary, #5147e4); }
+.cn-map-legend .cn-map-key-origin { background: #14745b; }
+.cn-map-details { max-height: 260px; overflow-y: auto; }
+.cn-map-details ul { margin: 0; padding: 0 17px 6px; list-style: none; }
+.cn-map-details li {
+  display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+  padding: 9px 0; border-top: 1px solid var(--border, #d9e2e5); color: var(--muted, #526471); font-size: .84rem;
+}
+.cn-map-details a { color: var(--primary, #5147e4); text-decoration: none; font-weight: 650; }
+.cn-map-details a:hover { text-decoration: underline; }

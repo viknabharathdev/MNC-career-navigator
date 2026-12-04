@@ -1,0 +1,45 @@
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight, BookOpen, BriefcaseBusiness, Building2, ChevronRight, CircleCheck, GraduationCap, Layers3, MapPin, Network, Wallet } from 'lucide-react';
+import useCareerCatalog from '../hooks/useCareerCatalog';
+import { CatalogState, LearningResourceCard, SkillCard } from '../components/GuidanceLayout';
+
+function Panel({ icon: Icon, title, children, wide }) {
+  return <section className={'guide-panel' + (wide ? ' guide-panel-wide' : '')}><div className="guide-panel-title"><span className="guide-icon small"><Icon/></span><h2>{title}</h2></div>{children}</section>;
+}
+
+function SalaryCard({ salaries }) {
+  return <Panel title="Salary estimates" icon={Wallet} wide>{salaries.length ? <div className="salary-grid">{salaries.map((salary, index) => <div className="salary-item" key={index}>
+    <p>{salary.companyName} · {salary.city}, {salary.country}</p><strong>{salary.currency === 'INR' ? '₹' : salary.currency + ' '}{salary.min}–{salary.max} {salary.unit}</strong><small>{salary.experience} · {salary.status === 'sample' ? 'Illustrative estimate' : 'Reported estimate'}</small>
+  </div>)}</div> : <p>Salary data is unavailable for this role.</p>}</Panel>;
+}
+
+function CareerHierarchy({ progression }) {
+  return <Panel icon={Network} title="Possible progression"><ol className="role-path">{progression.map((item, index) => <li key={item}><span>{index + 1}</span>{item}</li>)}</ol></Panel>;
+}
+
+export default function RoleDetail() {
+  const { id } = useParams();
+  const query = useCareerCatalog('/roles/' + encodeURIComponent(id));
+  const role = query.data;
+  return <div className="guide-page container">
+    <Link className="guide-back" to="/roles"><ArrowLeft size={16}/>Career roles</Link>
+    <CatalogState query={query}/>
+    {role && <>
+      <header className="role-detail-hero"><span className="guide-icon"><BriefcaseBusiness/></span><div className="guide-crumb"><span>{role.department}</span><ChevronRight size={12}/><span>{role.level}</span></div><h1>{role.name}</h1><p>{role.description}</p>
+        <div className="guide-tags"><span className="guide-label">{role.experience}</span>{role.status === 'sample' && <span className="guide-label">Sample career profile</span>}</div>
+      </header>
+      <div className="guide-detail-grid">
+        <Panel icon={Layers3} title="What the work involves" wide><ul className="guide-checklist">{role.responsibilities.map(line => <li key={line}><CircleCheck size={18}/>{line}</li>)}</ul></Panel>
+        <Panel icon={GraduationCap} title="Getting started"><h3>Education</h3><p>{role.education}</p><h3>Experience</h3><p>{role.experience}</p></Panel>
+        <Panel icon={BookOpen} title="Skills and certifications"><h3>Technical skills</h3><div className="guide-tags">{role.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div><h3>People skills</h3><div className="guide-tags">{role.softSkills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div>{role.certifications.length > 0 && <><h3>Relevant certifications</h3><p>{role.certifications.join(' · ')}</p></>}</Panel>
+        <SalaryCard salaries={role.salaries}/>
+        {role.progression.length > 0 && <CareerHierarchy progression={role.progression}/>}
+        <Panel title="Companies and offices" icon={Building2} wide>{role.companies.length ? <ul className="guide-company-list">{role.companies.map(company => <li key={company.id}><div><Link to={'/companies/' + company.id}>{company.name}<ArrowUpRight size={14}/></Link>
+          {role.locations.some(loc => loc.companyId === company.id) && <p><MapPin size={14}/>{role.locations.filter(loc => loc.companyId === company.id).map(loc => loc.city + ', ' + loc.country).join(' · ')}</p>}</div></li>)}</ul> : <p>Company and office details are unavailable for this role.</p>}</Panel>
+      </div>
+      <section className="guide-section"><div className="guide-section-heading"><h2>Related learning resources</h2><Link to="/resources">Browse library<ArrowUpRight size={16}/></Link></div>
+        {role.resources.length ? <div className="guide-card-grid">{role.resources.map(item => <LearningResourceCard resource={item} key={item.id}/>)}</div> : <p className="guide-description">Browse the library for courses and documentation by skill.</p>}
+      </section>
+    </>}
+  </div>;
+}
