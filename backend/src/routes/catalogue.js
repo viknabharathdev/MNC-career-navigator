@@ -56,7 +56,8 @@ export function catalogueRoutes(read, dbMode, cloud) {
   router.get('/roles', async (_req, res) => res.json((await read()).roles));
   router.get('/roles/:id', async (req, res) => matchRecord((await read()).roles, req.params.id, res));
   router.get('/resources', async (_req, res) => res.json((await read()).resources));
-  router.get('/locations', async (req, res) => {
+  router.get('/locations', rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draft-8',
+    legacyHeaders: false, message: { error: 'Try another location search in a minute.' } }), async (req, res) => {
     const query = text(req.query.q, 'location');
     res.json(query.length >= 2 ? await findLocations(await read(), query, cloud.lookupPlace) : []);
   });

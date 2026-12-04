@@ -348,3 +348,15 @@ test('verified career examples distinguish posting cities from office and salary
   assert.ok(result.sources.some(source => source.url === role.source.url));
   assert.deepEqual(await get('companies?mode=india&status=verified&role=' + encodeURIComponent(role.name)), []);
 });
+
+test('location search throttles repeat requests and leaves directory browsing available', async () => {
+  let response;
+  for (let request = 0; request <= 30; request++) {
+    response = await fetch(base + 'locations?q=400001');
+    if (response.status === 429) break;
+    assert.equal(response.status, 200);
+  }
+  assert.equal(response.status, 429);
+  assert.ok(response.headers.has('ratelimit'));
+  assert.equal((await get('health')).status, 'ok');
+});

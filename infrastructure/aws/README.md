@@ -2,6 +2,8 @@
 
 Local development uses the sample catalogue. The following deployment is an operator-run workflow. The included Amplify build specification runs during a hosting build once the operator connects the repository.
 
+See the [AWS setup checklist](../../AWS_SETUP_CHECKLIST.md) for configuration and staging acceptance checks.
+
 ## Before creating infrastructure
 
 Choose an account, region and monthly spending limit with the account owner. Estimate the cost of Amplify builds and CDN transfer, application compute, load balancing, the database instance and storage, networking, log retention, Location lookups, Secrets Manager and Bedrock inference. RDS, EC2, load balancers and NAT gateways can accrue charges while the site is idle. [AWS Pricing Calculator](https://calculator.aws/)

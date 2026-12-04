@@ -157,3 +157,9 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Migration 007 records a salary source publication date separately from the date it was checked. The source for TCS’s existing programme bands gives no reliable publication date. The new sources provided no sufficiently scoped India office salary ranges, so the filters retain the previous verified compensation and scope rules.
 - Passed 20 tests, the production build and both MySQL 8.4 import paths. Tested the verified-only MySQL API over TLS, including counts, role posting scope and date, nearby results and source citations.
 - Mobile Chromium confirmed the office-to-role-to-skill-to-learning-to-resume flow, the downloadable LaTeX starter, publication date labels and nearby discovery at TIDEL Park. Fixed the company role-card hover contrast with an existing design token. The three reviewed mobile routes passed automated WCAG A/AA checks.
+
+### Pre-deployment checklist and salary guidance
+
+- Added the AWS setup checklist as an operator-run staging workflow. Checked runtime variables, the Amplify build, TLS settings, role permissions and the optional service adapters against repository code. AWS staging tests are pending approved credentials and infrastructure.
+- Location lookup now has a per-client request limit. Verified salary empty states explain the office evidence requirement and provide educational definitions for LPA, CTC and take-home pay.
+- Passed 21 tests and the production build.
