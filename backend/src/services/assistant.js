@@ -83,11 +83,12 @@ export async function recommend(catalog, message, origin, model) {
     const salary = salaryRole?.salaries.find(band => band.status === 'verified' && band.source &&
       officeIds.has(band.locationId));
     if (salary) {
-      parts.push(salaryRole.name + ' at ' + salary.companyName + ' in ' + salary.city + ' has a source-backed estimate of ' +
+      const evidence = salary.evidenceKind === 'employer-published' ? 'an employer-published range' : 'a third-party estimate';
+      parts.push(salaryRole.name + ' at ' + salary.companyName + ' in ' + salary.city + ' has ' + evidence + ' of ' +
         salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ').');
       addSource({ label: 'Compensation source', url: salary.source, verifiedAt: salary.verifiedAt });
     } else {
-      parts.push('There is no verified salary estimate for that role and location in the catalogue. Try including the exact role and office.');
+      parts.push('Salary for that role and office is not publicly available from the catalogue sources.');
     }
   }
   if (results.resources.length) {

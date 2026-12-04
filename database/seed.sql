@@ -381,7 +381,7 @@ INSERT INTO role_locations (company_id, role_id, location_id) VALUES
   ('oracle', 'cloud-engineer', 'oracle-hyderabad'),
   ('oracle', 'data-analyst', 'oracle-london'),
   ('oracle', 'finance-analyst', 'oracle-london');
-INSERT INTO salary_ranges VALUES
+INSERT INTO salary_ranges (id, company_id, role_id, location_id, min_amount, max_amount, currency, unit, experience, data_status, source_id) VALUES
   ('microsoft-bengaluru-software-engineer', 'microsoft', 'software-engineer', 'microsoft-bengaluru', 5, 12, 'INR', 'LPA', '0–2 years; suitable for freshers', 'sample', NULL),
   ('microsoft-bengaluru-cloud-engineer', 'microsoft', 'cloud-engineer', 'microsoft-bengaluru', 12, 20, 'INR', 'LPA', '2–5 years of infrastructure experience', 'sample', NULL),
   ('microsoft-bengaluru-finance-analyst', 'microsoft', 'finance-analyst', 'microsoft-bengaluru', 5, 10, 'INR', 'LPA', '0–2 years; suitable for freshers', 'sample', NULL),

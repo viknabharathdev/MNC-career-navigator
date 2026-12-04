@@ -7,10 +7,16 @@ function Panel({ icon: Icon, title, children, wide }) {
   return <section className={'guide-panel' + (wide ? ' guide-panel-wide' : '')}><div className="guide-panel-title"><span className="guide-icon small"><Icon/></span><h2>{title}</h2></div>{children}</section>;
 }
 
+const unavailable = 'Not publicly available';
+const salaryEvidence = {
+  'employer-published': 'Employer-published range',
+  'third-party-estimate': 'Third-party estimate',
+};
+
 function SalaryCard({ salaries }) {
-  return <Panel title="Salary estimates" icon={Wallet} wide>{salaries.length ? <div className="salary-grid">{salaries.map((salary, index) => <div className="salary-item" key={index}>
-    <p>{salary.companyName} · {salary.city}, {salary.country}</p><strong>{salary.currency === 'INR' ? '₹' : salary.currency + ' '}{salary.min}–{salary.max} {salary.unit}</strong><small>{salary.experience} · {salary.status === 'sample' ? 'Illustrative estimate' : 'Source-backed estimate'}</small>{salary.source && <a className="guide-inline-link" href={salary.source} target="_blank" rel="noopener noreferrer">Salary source <ArrowUpRight size={14}/></a>}
-  </div>)}</div> : <p>Salary data is unavailable for this role.</p>}</Panel>;
+  return <Panel title="Compensation" icon={Wallet} wide>{salaries.length ? <div className="salary-grid">{salaries.map((salary, index) => <div className="salary-item" key={index}>
+    <p>{salary.companyName} · {salary.city}, {salary.country}</p><strong>{salary.currency === 'INR' ? '₹' : salary.currency + ' '}{salary.min}–{salary.max} {salary.unit}</strong><small>{salary.experience} · {salary.status === 'sample' ? 'Illustrative estimate' : salaryEvidence[salary.evidenceKind]}</small>{salary.source && <a className="guide-inline-link" href={salary.source} target="_blank" rel="noopener noreferrer">Salary source <ArrowUpRight size={14}/></a>}
+  </div>)}</div> : <p>{unavailable}</p>}</Panel>;
 }
 
 function CareerHierarchy({ progression }) {
@@ -30,8 +36,8 @@ export default function RoleDetail() {
       </header>
       <div className="guide-detail-grid">
         <Panel icon={Layers3} title="What the work involves" wide><ul className="guide-checklist">{role.responsibilities.map(line => <li key={line}><CircleCheck size={18}/>{line}</li>)}</ul></Panel>
-        <Panel icon={GraduationCap} title="Getting started"><h3>Education</h3><p>{role.education}</p><h3>Experience</h3><p>{role.experience}</p></Panel>
-        <Panel icon={BookOpen} title="Skills and certifications"><h3>Technical skills</h3><div className="guide-tags">{role.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div><h3>People skills</h3><div className="guide-tags">{role.softSkills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div>{role.certifications.length > 0 && <><h3>Relevant certifications</h3><p>{role.certifications.join(' · ')}</p></>}</Panel>
+        <Panel icon={GraduationCap} title="Getting started"><h3>Education</h3><p>{role.education || unavailable}</p><h3>Experience</h3><p>{role.experience || unavailable}</p></Panel>
+        <Panel icon={BookOpen} title="Skills and certifications"><h3>Technical skills</h3>{role.skills.length ? <div className="guide-tags">{role.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div> : <p>{unavailable}</p>}<h3>People skills</h3>{role.softSkills.length ? <div className="guide-tags">{role.softSkills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div> : <p>{unavailable}</p>}{role.certifications.length > 0 && <><h3>Relevant certifications</h3><p>{role.certifications.join(' · ')}</p></>}</Panel>
         <SalaryCard salaries={role.salaries}/>
         {role.progression.length > 0 && <CareerHierarchy progression={role.progression}/>}
         <Panel title="Companies and offices" icon={Building2} wide>{role.companies.length ? <ul className="guide-company-list">{role.companies.map(company => <li key={company.id}><div><Link to={'/companies/' + company.id}>{company.name}<ArrowUpRight size={14}/></Link>

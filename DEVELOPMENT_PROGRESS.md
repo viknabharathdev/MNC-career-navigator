@@ -14,15 +14,15 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-The first verified company and career catalogue is implemented and tested. The next phase is evidence coverage expansion and optional live AWS validation.
+Verified company catalogue expansion is in progress. The latest batch adds the Chandigarh campus, an official CEO profile, and compensation-evidence classifications.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers Infosys, Zoho and IBM and 14 offices, including 10 across eight Indian states and four international offices. Remaining demonstration data stays out of the default MySQL catalogue.
+- The verified catalogue covers Infosys, Zoho and IBM and 15 offices, including 11 across nine Indian states and union territories and four international offices. Remaining demonstration data stays out of the default MySQL catalogue.
 - TCS and Zoho Tenkasi published addresses are available. A matching map feature remains unverified for those specific addresses.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. Other roles and salary bands still need dated source evidence.
-- Four learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
+- Six learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
 ## Pending tasks
@@ -85,3 +85,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 
 - Checked the same nine routes in dark mode. Switched the selected resume topic, assistant messages and send button to the shared indigo surface for readable white text. The desktop axe check passed for all nine routes.
 - The cloud proxy denied requests to the 11 remaining demonstration learning-link destinations. They retain their pending verification labels.
+
+
+### Chandigarh, leadership and compensation evidence
+
+- Verified the Infosys Chandigarh campus at Plot No. 1 against the official office directory and an OpenStreetMap feature with the same plot and PIN. Added an official Infosys CEO and Managing Director role profile without treating the incumbent's résumé as hiring requirements.
+- Verified publisher links for React Quick Start and the Node.js HTTP API. Updated the compensation schema, UI and assistant to distinguish employer-published salary ranges from third-party estimates. Verified compensation now requires a dated source, a location-specific role association and an evidence kind. An unclassified band does not enter the verified catalogue.
+- Ten API tests, the production build and a disposable MySQL 8.4 import and API check over TLS passed. The existing TCS House and Zoho Tenkasi address sources remain on file pending building-level coordinates.

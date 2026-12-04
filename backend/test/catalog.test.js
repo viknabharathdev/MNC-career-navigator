@@ -85,7 +85,7 @@ test('sample salaries are never quoted by the assistant', async () => {
     body: JSON.stringify({message:'What is the Software Engineer salary at Microsoft in Bengaluru?'}) });
   assert.equal(response.status, 200);
   const result = await response.json();
-  assert.match(result.answer, /no verified salary estimate/i);
+  assert.match(result.answer, /not publicly available/i);
   assert.doesNotMatch(result.answer, /LPA|INR|USD/i);
   assert.ok(result.companies.every(company => company.id === 'microsoft' && company.status === 'sample'));
 });
@@ -126,4 +126,22 @@ test('API security headers protect coordinate-bearing requests and enforce CORS'
   assert.equal(denied.headers.get('access-control-allow-origin'), null);
   const invalid = await fetch(base + 'assistant', { method:'POST', headers: {'Content-Type':'application/json'}, body:'{' });
   assert.equal(invalid.status, 400);
+});
+
+test('verified Chandigarh office and CEO biography keep office and career scope separate', async () => {
+  const entries = await get('companies?mode=nearby&lat=28.6139&lng=77.2090&radius=500&state=Chandigarh&status=verified');
+  assert.deepEqual(entries.map(item => item.id), ['infosys']);
+  const [office] = entries[0].locations;
+  assert.equal(office.postalCode, '160101');
+  assert.match(office.address, /Plot No. 1/);
+  assert.ok(office.distanceKm > 200 && office.distanceKm < 275);
+  assert.equal((await get('locations?q=160101'))[0].city, 'Chandigarh');
+  const ceo = await get('roles/infosys-ceo');
+  assert.equal(ceo.status, 'verified');
+  assert.equal(ceo.level, 'Executive');
+  assert.equal(ceo.experience, 'Not publicly available');
+  assert.deepEqual(ceo.locations, []);
+  assert.deepEqual(ceo.salaries, []);
+  assert.ok(ceo.source.url.endsWith('salil-parekh.html'));
+  assert.equal((await get('resources')).filter(item => item.status === 'verified').length >= 6, true);
 });

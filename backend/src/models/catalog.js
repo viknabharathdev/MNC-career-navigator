@@ -108,12 +108,14 @@ async function readCatalog(db) {
       const office = officeLookup.get(band.location_id);
       if (!office) return [];
       const evidence = verifiedSource(band.source_id);
-      const verified = office.status === 'verified' && Boolean(source && office.roleSource && evidence && band.data_status === 'verified');
+      const verified = office.status === 'verified' && Boolean(source && office.roleSource && evidence && band.data_status === 'verified' &&
+        ['employer-published', 'third-party-estimate'].includes(band.evidence_kind));
       if (!verified && (!includeSamples || office.status === 'verified')) return [];
       return [{
         companyId: band.company_id, companyName: companyLookup.get(band.company_id).name, locationId: office.id,
         city: office.city, country: office.country, min: Number(band.min_amount), max: Number(band.max_amount),
         currency: band.currency, unit: band.unit, experience: band.experience, status: verified ? 'verified' : 'sample',
+        evidenceKind: verified ? band.evidence_kind : null,
         source: verified ? evidence.url : null, verifiedAt: verified ? evidence.verifiedAt : null
       }];
     });

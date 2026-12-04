@@ -44,7 +44,7 @@ function CompanyRoles({ company }) {
     <div className="ex-role-filters"><label className="ex-compact-field"><span>Department</span><select value={department} onChange={e => setDepartment(e.target.value)}><option value="">All departments</option>{unique(roles.map(role => role.department)).map(item => <option key={item}>{item}</option>)}</select></label>
     <label className="ex-compact-field"><span>Office</span><select value={office} onChange={e => setOffice(e.target.value)}><option value="">All locations</option>{offices.map(item => <option key={item.id} value={item.id}>{item.city}, {item.country}</option>)}</select></label></div>
     <div className="ex-role-list">{filtered.map(role => <Link key={role.id} to={'/roles/' + role.id}><div><strong>{role.name}</strong><small>{unique([role.department,role.level,unique((role.locations || []).map(location => location.city)).join(', ')]).join(' · ')}</small></div><ArrowRight size={17}/></Link>)}
-    {!filtered.length && <p className="ex-subtle">{company.status === 'verified' && !roles.length ? 'Source-backed office roles are pending.' : 'No catalog roles match this selection.'}</p>}</div></section>;
+    {!filtered.length && <p className="ex-subtle">{company.status === 'verified' && !roles.length ? 'Not publicly available' : 'No catalog roles match this selection.'}</p>}</div></section>;
 }
 function ProfileContent({ company, back, origin }) {
   return <>
