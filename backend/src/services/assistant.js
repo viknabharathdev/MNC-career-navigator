@@ -78,6 +78,14 @@ export async function recommend(catalog, message, origin, model) {
   ).join(', ') + '.');
   const role = results.roles[0];
   if (role?.skills.length) parts.push(formatName(role) + ' includes skills such as ' + role.skills.slice(0, 4).join(', ') + '.');
+  const verifiedRole = results.roles.find(item => item.status === 'verified' && namedRoles.includes(item));
+  if (verifiedRole && /\b(experience|qualification|qualifications|education|degree|responsibilities|duties)\b/i.test(message)) {
+    parts.push(verifiedRole.description);
+    if (/\bexperience\b/i.test(message)) parts.push('Experience for this role: ' + verifiedRole.experience);
+    if (/\b(qualification|qualifications|education|degree)\b/i.test(message)) {
+      parts.push('Education for this role: ' + verifiedRole.education);
+    }
+  }
   if (/\b(salary|salaries|pay|package|compensation)\b/i.test(message)) {
     const salaryRole = namedRoles.length === 1 && namedRoles[0].status === 'verified' ? namedRoles[0] : undefined;
     const salary = salaryRole?.salaries.find(band => band.status === 'verified' && band.source &&

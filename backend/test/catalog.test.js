@@ -228,3 +228,33 @@ test('verified catalogue records have distinct office addresses and complete coo
   }
   assert.ok(seen.size > 21);
 });
+
+test('verified executive and graduate HR information stays scoped and cites publisher evidence', async () => {
+  const [cfo, chro, talent] = await Promise.all([
+    get('roles/infosys-group-cfo'), get('roles/infosys-chro'), get('roles/tcs-talent-acquisition')
+  ]);
+  for (const role of [cfo, chro, talent]) {
+    assert.equal(role.status, 'verified');
+    assert.ok(role.source.verifiedAt);
+    assert.deepEqual(role.locations, []);
+    assert.deepEqual(role.salaries, []);
+  }
+  assert.equal(cfo.education, 'Not publicly available');
+  assert.equal(chro.experience, 'Not publicly available');
+  assert.match(talent.description, /closed 2026/i);
+  const resources = await get('resources');
+  for (const id of ['ms-azure', 'coursera-analysis', 'fcc-rpg-step', 'aws-cdk-guide', 'oracle-sql-examples']) {
+    const resource = resources.find(item => item.id === id);
+    assert.equal(resource.status, 'verified');
+    assert.equal(resource.url, resource.source.url);
+  }
+  const response = await fetch(base + 'assistant', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'What experience and qualifications were needed for TCS Talent Acquisition?' })
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.match(result.answer, /up to two years/i);
+  assert.match(result.answer, /full-time HR MBA/i);
+  assert.ok(result.sources.some(item => item.url.endsWith('tcs-mba-hr-off-campus-hiring')));
+});

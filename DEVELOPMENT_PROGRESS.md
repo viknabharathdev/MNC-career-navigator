@@ -21,8 +21,8 @@ Verified catalogue expansion. The office-address milestone is complete. Building
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
 - The verified catalogue covers 13 companies and 106 published office addresses. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
-- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. Other roles and ranges still need dated evidence.
-- Six learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
+- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
+- Eleven learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
 ## Pending tasks
@@ -33,7 +33,7 @@ Verified catalogue expansion. The office-address milestone is complete. Building
 
 ## Exact next development step
 
-Import the publisher-confirmed Microsoft Learn and Google Data Analytics links, then record the closed TCS Talent Acquisition programme and Infosys CFO and CHRO positions with their source and career scope. Test resource filtering and assistant answers before resuming address research.
+Import reviewed Freshworks, Cisco, Samsung Electronics, SAP and Amazon office records. Confirm regional and worldwide results use current directory addresses. Then resume building-level geocoding and research scoped salaries and skilled mid-career roles.
 
 ## Completed after recovery
 
@@ -113,3 +113,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - The newly allowed map domains opened further evidence. A named TCS House map listing aligned with the official address and fell inside OpenStreetMap way 206642314. Batch 011 stores the centroid of that ODbL building outline on the existing office record, bringing the catalogue to 17 pins. The nearby API test checks the Mumbai radius and the separate investor relations office remains address-only.
 - Google Maps returned rate limits. The Mappls page did not expose a corroborating building result. For Tenkasi and four Infosys locations, the available map results lacked the exact office identity or conflicted with the published postal address. Kept their coordinates empty.
 - The updated API assertions and production build passed. A disposable MySQL 8.4 check covers the migration chain, the demonstration import, duplicate offices and the verified API over TLS.
+
+
+### Non-technical roles and learning publishers
+
+- Batch 012 adds the Infosys Group CFO and CHRO profiles and the closed TCS MBA HR Talent Acquisition programme. It uses the employer sources for duties and uses the historic programme’s own qualifications and experience criteria. No office, salary or progression was inferred.
+- Verified the Microsoft Learn cloud concepts path and the Coursera Google Data Analytics certificate. Added a freeCodeCamp curriculum exercise, the AWS Cloud Development Kit getting-started guide and Oracle’s SQL examples from publisher repositories.
+- Updated the assistant to answer named, verified-role questions on duties, education and experience from database records. Its answer cites the corresponding source. The salary scope guard stays in effect.
+- Passed 15 API tests and the Vite production build. MySQL 8.4 passed clean-schema and baseline-migration imports and verified browsing, learning links, compensation scoping and source-cited answers over a read-only TLS connection.
