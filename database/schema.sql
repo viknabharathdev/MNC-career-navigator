@@ -21,10 +21,10 @@ CREATE TABLE companies (
   description TEXT NOT NULL,
   industry_id VARCHAR(90) NOT NULL,
   classification VARCHAR(40) NOT NULL,
-  founded INTEGER NOT NULL,
-  headquarters VARCHAR(200) NOT NULL,
+  founded INTEGER,
+  headquarters VARCHAR(200),
   website VARCHAR(500) NOT NULL,
-  linkedin VARCHAR(500) NOT NULL,
+  linkedin VARCHAR(500),
   data_status VARCHAR(20) NOT NULL DEFAULT 'sample',
   FOREIGN KEY (industry_id) REFERENCES industries(id)
 );

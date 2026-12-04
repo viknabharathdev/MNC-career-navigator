@@ -14,13 +14,13 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-The latest batch expands the verified catalogue and records published TCS programme compensation. The next phase is to verify building-level pins for the newly published addresses and add more companies.
+Verified catalogue expansion. The office-address milestone is complete. Building-level map coverage, employer coverage and career evidence remain in progress.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers Infosys, Zoho, IBM and TCS with 21 official office addresses. Seventeen are in India, across 13 states and union territories. Fifteen offices have sourced map points. Remaining demonstration data stays out of the default MySQL catalogue.
-- TCS House, Zoho Tenkasi, and four new Infosys offices have verified published addresses. Their building-level coordinates remain unverified. They appear in regional and company results. Map pins, distance sorting, and location selection require a corroborated point.
+- The verified catalogue covers 13 companies and 106 published office addresses. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. Other roles and ranges still need dated evidence.
 - Six learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
@@ -33,7 +33,7 @@ The latest batch expands the verified catalogue and records published TCS progra
 
 ## Exact next development step
 
-Confirm whether the additional map domains are active. Match TCS House at 21 D. S. Marg, Fort, Mumbai to a building-level map source and update the existing tcs-verified-house row with its map citation and point. Confirm it appears in a 25 km Mumbai search. Then match the published Zoho Tenkasi office in Silaraipuravu Village, Mathalamparai, to its specific campus.
+Import the publisher-confirmed Microsoft Learn and Google Data Analytics links, then record the closed TCS Talent Acquisition programme and Infosys CFO and CHRO positions with their source and career scope. Test resource filtering and assistant answers before resuming address research.
 
 ## Completed after recovery
 
@@ -105,3 +105,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Retried Google Maps, Bing Maps, Mappls and OpenStreetMap. The cloud proxy still denied all four hosts. TCS House, Zoho Tenkasi and the four earlier Infosys addresses still need a building-level match.
 - Added 27 distinct published Indian office addresses for Infosys, Zoho and TCS. Matched the Coimbatore office to SVB Tech Park using the building name, survey number and PIN. Nearby discovery now includes that point. The other 26 offices remain address-only.
 - This checkpoint contains 48 verified addresses across four companies, with 16 sourced pins. Local validation passed 14 API tests, MySQL import and catalogue checks over TLS, and the production build. Tests check duplicate address keys and the presence of coordinate evidence.
+
+
+### Employer directories and TCS House map pin
+
+- Added schema migration 006 and updated the company profile to support unknown founding, headquarters and LinkedIn details. Verified directory batch 010 added 58 addresses from Wipro, HCLTech, Capgemini, Tech Mahindra, Oracle, Adobe, Salesforce, Google and NVIDIA. It includes Tiruchirappalli, Salem, Kochi and Vijayawada. This checkpoint meets the 100-address milestone with 106 addresses from 13 companies.
+- The newly allowed map domains opened further evidence. A named TCS House map listing aligned with the official address and fell inside OpenStreetMap way 206642314. Batch 011 stores the centroid of that ODbL building outline on the existing office record, bringing the catalogue to 17 pins. The nearby API test checks the Mumbai radius and the separate investor relations office remains address-only.
+- Google Maps returned rate limits. The Mappls page did not expose a corroborating building result. For Tenkasi and four Infosys locations, the available map results lacked the exact office identity or conflicted with the published postal address. Kept their coordinates empty.
+- The updated API assertions and production build passed. A disposable MySQL 8.4 check covers the migration chain, the demonstration import, duplicate offices and the verified API over TLS.

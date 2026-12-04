@@ -152,7 +152,8 @@ test('published addresses and national compensation never become map pins or off
   const tcsHouse = tcs.locations.find(office => office.id === 'tcs-verified-house');
   assert.equal(tcsHouse.postalCode, '400001');
   assert.ok(tcsHouse.addressSource.url.includes('ir-contact-us'));
-  assert.deepEqual([tcsHouse.lat, tcsHouse.lng], [null, null]);
+  assert.deepEqual([tcsHouse.lat, tcsHouse.lng], [18.93793, 72.832308]);
+  assert.match(tcsHouse.coordinateSource.url, /206642314$/);
   const zoho = await get('companies/zoho');
   const tenkasi = zoho.locations.find(office => office.city === 'Tenkasi');
   assert.equal(tenkasi.postalCode, '627814');
@@ -160,8 +161,10 @@ test('published addresses and national compensation never become map pins or off
 
   const india = await get('companies?mode=india&state=Maharashtra&status=verified');
   assert.ok(india.some(company => company.id === 'tcs'));
-  const nearbyMumbai = await get('companies?mode=nearby&lat=18.9318&lng=72.8331&radius=500&status=verified');
-  assert.ok(!nearbyMumbai.some(company => company.id === 'tcs'));
+  const nearbyMumbai = await get('companies?mode=nearby&lat=18.9318&lng=72.8331&radius=25&status=verified');
+  const pinnedTcs = nearbyMumbai.find(company => company.id === 'tcs');
+  assert.deepEqual(pinnedTcs.locations.map(office => office.id), ['tcs-verified-house']);
+  assert.ok(pinnedTcs.locations[0].distanceKm > 0.6 && pinnedTcs.locations[0].distanceKm < 0.8);
   const salaryFilter = await get('companies?mode=india&salary=8-12&city=Mumbai&status=verified');
   assert.ok(!salaryFilter.some(company => company.id === 'tcs'));
 

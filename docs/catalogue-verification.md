@@ -1,6 +1,6 @@
 # Catalogue verification
 
-Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 005 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
+Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 006 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
 
 ## Evidence rules
 
@@ -31,7 +31,7 @@ The official India office directory lists the Chandigarh campus at Plot No. 1 in
 
 ## Published addresses and programme compensation
 
-TCS House appears in the [TCS investor relations directory](https://www.tcs.com/investor-relations/ir-contact-us) and [official LinkedIn profile](https://www.linkedin.com/company/tata-consultancy-services/). The Zoho [office directory](https://www.zoho.com/contactus.html) gives the Tenkasi campus address in Silaraipuravu Village, Mathalamparai. The mapped Zoho feature has a different postal locality. Both offices are address-verified and have null coordinates. Verification of their precise pins is still pending. These records appear in regional and company results. Nearby distance and PIN-based origin selection require verified coordinates.
+TCS House appears in the [TCS investor relations directory](https://www.tcs.com/investor-relations/ir-contact-us) and [official LinkedIn profile](https://www.linkedin.com/company/tata-consultancy-services/). The Zoho [office directory](https://www.zoho.com/contactus.html) gives the Tenkasi campus address in Silaraipuravu Village, Mathalamparai. The mapped Zoho feature has a different postal locality. TCS House uses the centroid of the OpenStreetMap building outline. The Zoho office remains address-only. These records appear in regional and company results. Nearby distance and PIN-based origin selection require verified coordinates.
 
 The [TCS All India NQT 2026 programme](https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring) gives the Prime and Digital qualification and experience criteria and separate undergraduate and postgraduate annual CTC ranges. The site marks the programme closed and notes that actual compensation depends on experience and job location. Its ranges are stored at programme scope. They cannot enter an office salary filter or answer an office-specific pay question.
 
@@ -42,3 +42,6 @@ The Infosys [India office directory](https://www.infosys.com/contact/country/asi
 ## Additional Indian offices
 
 The [Infosys India directory](https://www.infosys.com/contact/country/asia-pacific-infosys.html#india), [Zoho office directory](https://www.zoho.com/contactus.html), and [TCS investor contact page](https://www.tcs.com/investor-relations/ir-contact-us) support the regional batch. Its new coverage includes Coimbatore, Mysuru, Mangaluru, Hubballi, Guwahati, Mohali, Nagpur and Renigunta. The Coimbatore map feature matches the SF No. 60/2B plot and PIN for SVB Tech Park, so only that new office has coordinates. The other addresses are useful to regional discovery without asserting a nearby distance.
+
+
+A named [TCS House map listing](https://www.bing.com/maps?q=TCS+House&ss=ypid.YND808B29F9E05A579) corroborates the office identity and aligns with [OpenStreetMap way 206642314](https://www.openstreetmap.org/way/206642314). The stored point comes from the ODbL building outline. The Zoho Tenkasi candidate has a different postal locality. The Infosys map results for Visakhapatnam and GIFT City pointed to a different hill or phase, and the Gurugram and Noida results did not identify the published tower. These addresses retain null coordinates.

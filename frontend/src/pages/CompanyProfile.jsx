@@ -51,7 +51,7 @@ function ProfileContent({ company, back, origin }) {
   return <>
     <nav className="ex-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={13}/><Link to={back}>Company explorer</Link><ChevronRight size={13}/><span>{company.name}</span></nav>
     <header className="ex-profile-hero"><div className="ex-profile-heading"><CompanyMark company={company}/><div><span className="ex-category">{company.industry}{company.status === 'verified' && ' · Source verified'}</span><h1>{company.name}</h1></div></div>
-      <div className="ex-profile-details"><span><Building2 size={16}/>{company.type}</span><span><MapPin size={16}/>{company.headquarters}</span>{company.founded && <span><CalendarDays size={16}/>Founded {company.founded}</span>}</div>
+      <div className="ex-profile-details"><span><Building2 size={16}/>{company.type}</span><span><MapPin size={16}/>{company.headquarters ? company.headquarters : 'Headquarters not verified'}</span>{company.founded && <span><CalendarDays size={16}/>Founded {company.founded}</span>}</div>
       <div className="ex-profile-actions"><External href={company.website} className="ex-solid-link">Official website</External><External href={company.linkedin} className="ex-ghost">LinkedIn</External></div>
     </header>
     <div className="ex-profile-grid"><section className="ex-profile-card"><SectionTitle icon={Building2}>Company overview</SectionTitle><p className="ex-prose">{company.description}</p>
