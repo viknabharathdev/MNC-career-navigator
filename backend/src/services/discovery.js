@@ -9,8 +9,9 @@ const values = items => [...new Set(items.filter(Boolean))].sort((a, b) => a.loc
 export function withDistances(offices, origin) {
   return origin ? offices.map(office => ({
     ...office,
-    distanceKm: distanceKm(origin.lat, origin.lng, office.lat, office.lng)
-  })).sort((a, b) => a.distanceKm - b.distanceKm) : offices;
+    distanceKm: Number.isFinite(office.lat) && Number.isFinite(office.lng)
+      ? distanceKm(origin.lat, origin.lng, office.lat, office.lng) : null
+  })).sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)) : offices;
 }
 
 function salaryMatches(band, key) {
@@ -29,7 +30,7 @@ export function browseCompanies(catalog, filters) {
         !matches(company.status, filters.status)) continue;
     let offices = withDistances(company.locations, filters.origin).filter(office =>
       (filters.mode !== 'india' || office.country === 'India') &&
-      (filters.mode !== 'nearby' || office.distanceKm <= filters.radius) &&
+      (filters.mode !== 'nearby' || office.distanceKm != null && office.distanceKm <= filters.radius) &&
       ['country', 'state', 'district', 'city'].every(key => matches(office[key], filters[key]))
     );
     if (roleFilters) {
@@ -51,7 +52,7 @@ export function browseCompanies(catalog, filters) {
     ].join(' ')).includes(search)) continue;
     results.push({ ...company, locations: offices, ...(filters.origin && { distanceKm: offices[0].distanceKm }) });
   }
-  return filters.origin ? results.sort((a, b) => a.distanceKm - b.distanceKm) : results;
+  return filters.origin ? results.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)) : results;
 }
 
 export function catalogueFilters({companies, roles}) {
@@ -83,6 +84,7 @@ export async function findLocations(catalog, query, lookupPlace) {
   const postalQuery = /^[0-9]{6}$/.test(key);
   const offices = new Map();
   for (const office of catalog.companies.flatMap(company => company.locations)) {
+    if (!Number.isFinite(office.lat) || !Number.isFinite(office.lng)) continue;
     const fields = [office.city, office.district, office.state, office.country, office.address, office.postalCode];
     if (office.status === 'sample') fields.push(cityAliases[office.city]);
     if (postalQuery && office.status === 'verified' ? normalise(office.postalCode) !== key : !normalise(fields.join(' ')).includes(key)) continue;

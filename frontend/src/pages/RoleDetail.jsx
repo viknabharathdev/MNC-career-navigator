@@ -19,8 +19,21 @@ function SalaryCard({ salaries }) {
   </div>)}</div> : <p>{unavailable}</p>}</Panel>;
 }
 
+function ProgrammeCompensation({ bands }) {
+  if (!bands.length) return null;
+  return <Panel icon={Wallet} title="Employer-published programme compensation" wide>
+    <p>These ranges apply to the India-wide hiring programme. TCS says actual compensation depends on relevant experience and job location.</p>
+    <div className="salary-grid">{bands.map(band => <div className="salary-item" key={band.id}>
+      <p>{band.qualification} · {band.experience}</p>
+      <strong>{band.currency} {band.min.toFixed(2)}–{band.max.toFixed(2)} {band.unit}</strong>
+      <a className="guide-inline-link" href={band.source.url} target="_blank" rel="noopener noreferrer">
+        Published programme · {band.source.verifiedAt}<ArrowUpRight size={14}/></a>
+    </div>)}</div>
+  </Panel>;
+}
+
 function CareerHierarchy({ progression }) {
-  return <Panel icon={Network} title="Possible progression"><ol className="role-path">{progression.map((item, index) => <li key={item}><span>{index + 1}</span>{item}</li>)}</ol></Panel>;
+  return <Panel icon={Network} title="Possible progression">{progression.length ? <ol className="role-path">{progression.map((item, index) => <li key={item}><span>{index + 1}</span>{item}</li>)}</ol> : <p>{unavailable}</p>}</Panel>;
 }
 
 export default function RoleDetail() {
@@ -39,9 +52,10 @@ export default function RoleDetail() {
         <Panel icon={GraduationCap} title="Getting started"><h3>Education</h3><p>{role.education || unavailable}</p><h3>Experience</h3><p>{role.experience || unavailable}</p></Panel>
         <Panel icon={BookOpen} title="Skills and certifications"><h3>Technical skills</h3>{role.skills.length ? <div className="guide-tags">{role.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div> : <p>{unavailable}</p>}<h3>People skills</h3>{role.softSkills.length ? <div className="guide-tags">{role.softSkills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div> : <p>{unavailable}</p>}{role.certifications.length > 0 && <><h3>Relevant certifications</h3><p>{role.certifications.join(' · ')}</p></>}</Panel>
         <SalaryCard salaries={role.salaries}/>
-        {role.progression.length > 0 && <CareerHierarchy progression={role.progression}/>}
+        <ProgrammeCompensation bands={role.programmeCompensation}/>
+        <CareerHierarchy progression={role.progression}/>
         <Panel title="Companies and offices" icon={Building2} wide>{role.companies.length ? <ul className="guide-company-list">{role.companies.map(company => <li key={company.id}><div><Link to={'/companies/' + company.id}>{company.name}<ArrowUpRight size={14}/></Link>
-          {role.locations.some(loc => loc.companyId === company.id) && <p><MapPin size={14}/>{role.locations.filter(loc => loc.companyId === company.id).map(loc => loc.city + ', ' + loc.country).join(' · ')}</p>}</div></li>)}</ul> : <p>Company and office details are unavailable for this role.</p>}</Panel>
+          {role.locations.some(loc => loc.companyId === company.id) ? <p><MapPin size={14}/>{role.locations.filter(loc => loc.companyId === company.id).map(loc => loc.city + ', ' + loc.country).join(' · ')}</p> : <p>Office assignment: {unavailable}</p>}</div></li>)}</ul> : <p>{unavailable}</p>}</Panel>
       </div>
       <section className="guide-section"><div className="guide-section-heading"><h2>Related learning resources</h2><Link to="/resources">Browse library<ArrowUpRight size={16}/></Link></div>
         {role.resources.length ? <div className="guide-card-grid">{role.resources.map(item => <LearningResourceCard resource={item} key={item.id}/>)}</div> : <p className="guide-description">Browse the library for courses and documentation by skill.</p>}

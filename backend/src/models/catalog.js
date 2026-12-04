@@ -2,7 +2,7 @@
 const relatedTables = [
   'company_locations', 'company_products', 'company_contacts', 'company_sources', 'data_sources',
   'roles', 'departments', 'role_details', 'skills', 'role_skills', 'resource_skills',
-  'learning_resources', 'company_roles', 'role_locations', 'salary_ranges', 'career_paths'
+  'learning_resources', 'company_roles', 'role_locations', 'salary_ranges', 'career_paths', 'programme_compensation'
 ];
 
 const byId = items => new Map(items.map(item => [item.id, item]));
@@ -61,12 +61,13 @@ async function readCatalog(db) {
     if (!company) return [];
     const addressSource = verifiedSource(row.address_source_id);
     const coordinateSource = verifiedSource(row.coordinate_source_id);
-    const verified = company.status === 'verified' && Boolean(addressSource && coordinateSource && row.street_address?.trim());
+    const verified = company.status === 'verified' && Boolean(addressSource && row.street_address?.trim());
+    const mapped = row.lat != null && row.lng != null && (!verified || Boolean(coordinateSource));
     if (!verified && company.status === 'verified') return [];
     return [{
       id: row.id, companyId: row.company_id, city: row.city, state: row.state, district: row.district,
-      country: row.country, lat: Number(row.lat), lng: Number(row.lng), status: verified ? 'verified' : 'sample',
-      ...(verified && { address: row.street_address, postalCode: row.postal_code, addressSource, coordinateSource })
+      country: row.country, lat: mapped ? Number(row.lat) : null, lng: mapped ? Number(row.lng) : null, status: verified ? 'verified' : 'sample',
+      ...(verified && { address: row.street_address, postalCode: row.postal_code, addressSource, coordinateSource: mapped ? coordinateSource : undefined })
     }];
   }));
 
@@ -89,6 +90,7 @@ async function readCatalog(db) {
   const careerPaths = groups(tables.career_paths, 'role_id');
   const roleCompanies = groups(tables.company_roles, 'role_id');
   const roleSalaries = groups(tables.salary_ranges, 'role_id');
+  const programmeBands = groups(tables.programme_compensation, 'role_id');
   const roles = tables.roles.flatMap(row => {
     const source = verifiedSource(row.source_id);
     if (!source && !includeSamples) return [];
@@ -134,6 +136,14 @@ async function readCatalog(db) {
           ? [{ id: company.id, name: company.name, source: companyRoleSource }] : [];
       }),
       locations: offices, salaries,
+      programmeCompensation: source ? programmeBands(row.id).flatMap(band => {
+        const company = companyLookup.get(band.company_id);
+        const evidence = verifiedSource(band.source_id);
+        if (company?.status !== 'verified' || !evidence) return [];
+        return [{ id: band.id, companyId: company.id, companyName: company.name, country: band.country,
+          qualification: band.qualification, experience: band.experience, min: Number(band.min_amount),
+          max: Number(band.max_amount), currency: band.currency, unit: band.unit, source: evidence }];
+      }).sort((a, b) => a.id.localeCompare(b.id)) : [],
       resources: resources.filter(resource => resource.skills.some(skill => required.includes(skill))),
       status: source ? 'verified' : 'sample', source
     }];

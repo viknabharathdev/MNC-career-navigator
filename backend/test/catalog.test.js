@@ -145,3 +145,54 @@ test('verified Chandigarh office and CEO biography keep office and career scope 
   assert.ok(ceo.source.url.endsWith('salil-parekh.html'));
   assert.equal((await get('resources')).filter(item => item.status === 'verified').length >= 6, true);
 });
+
+test('published addresses and national compensation never become map pins or office offers', async () => {
+  const tcs = await get('companies/tcs');
+  assert.equal(tcs.status, 'verified');
+  assert.equal(tcs.locations[0].postalCode, '400001');
+  assert.ok(tcs.locations[0].addressSource.url.includes('ir-contact-us'));
+  assert.deepEqual(tcs.locations.map(office => [office.lat, office.lng]), [[null, null]]);
+  const zoho = await get('companies/zoho');
+  const tenkasi = zoho.locations.find(office => office.city === 'Tenkasi');
+  assert.equal(tenkasi.postalCode, '627814');
+  assert.equal(tenkasi.lat, null);
+
+  const india = await get('companies?mode=india&state=Maharashtra&status=verified');
+  assert.ok(india.some(company => company.id === 'tcs'));
+  const nearbyMumbai = await get('companies?mode=nearby&lat=18.9318&lng=72.8331&radius=500&status=verified');
+  assert.ok(!nearbyMumbai.some(company => company.id === 'tcs'));
+  const salaryFilter = await get('companies?mode=india&salary=8-12&city=Mumbai&status=verified');
+  assert.ok(!salaryFilter.some(company => company.id === 'tcs'));
+
+  const prime = await get('roles/tcs-prime-cadre');
+  assert.equal(prime.programmeCompensation.length, 4);
+  assert.ok(prime.programmeCompensation.some(band => band.min === 9.09 && band.max === 9.3 && band.experience === '0–1 year'));
+  assert.deepEqual(prime.salaries, []);
+  assert.deepEqual(prime.locations, []);
+  const ask = async message => {
+    const response = await fetch(base + 'assistant', { method:'POST', headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify({message}) });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const national = await ask('TCS Prime Cadre All India salary');
+  assert.match(national.answer, /India-wide programme ranges/);
+  assert.match(national.answer, /9\.09–9\.30/);
+  assert.ok(national.sources.some(item => item.url.endsWith('tcs-all-india-nqt-hiring')));
+  const local = await ask('TCS Prime Cadre salary in Mumbai');
+  assert.match(local.answer, /not publicly available/i);
+  assert.doesNotMatch(local.answer, /9\.09|programme ranges/);
+});
+
+test('source-verified regional addresses are discoverable without city-centroid pins', async () => {
+  for (const [state, postalCode] of [
+    ['Andhra Pradesh', '530045'], ['Gujarat', '382355'], ['Haryana', '122018'], ['Uttar Pradesh', '201304']
+  ]) {
+    const params = new URLSearchParams({ mode:'india', status:'verified', state });
+    const companies = await get('companies?' + params);
+    const office = companies.find(company => company.id === 'infosys')?.locations.find(place => place.postalCode === postalCode);
+    assert.ok(office?.addressSource, state);
+    assert.equal(office.lat, null, state);
+    assert.equal(office.lng, null, state);
+  }
+});

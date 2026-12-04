@@ -1,6 +1,6 @@
 # Catalogue verification
 
-Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 004 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
+Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 005 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
 
 ## Evidence rules
 
@@ -22,8 +22,19 @@ The import adds distinct office IDs. Old example roles and salary bands cannot a
 - Zoho's [office directory](https://www.zoho.com/contactus.html), corporate history and LinkedIn profile confirm the Chennai-area Estancia office and business model. Its map pin matches the published plot numbers. The Tenkasi address is published, but the mapped candidate had a different locality and postcode. It is pending a matching pin.
 - IBM's [worldwide contact directory](https://www.ibm.com/contact/global) and [India contact page](https://www.ibm.com/in-en/contact) give the Armonk and Bengaluru corporate addresses. Both have matching OpenStreetMap points.
 - The [Infosys Power Programmers career page](https://www.infosys.com/careers/power-programmers.html) describes the Specialist Programmer path, relevant technical areas, graduate and experienced routes, and progression. It does not assign the path to a specific office or publish a numeric experience requirement or salary. The record keeps those scopes separate.
-- TCS's corporate profile, LinkedIn profile and official Mumbai mailing addresses were reachable. The mapped Mumbai result identified a different site, so the verified batch does not include a TCS point.
+- TCS's corporate profile, LinkedIn profile and official Mumbai mailing addresses were reachable. The mapped Mumbai result identified a different site. The explorer lists the published address and withholds the map pin.
 
 ## Chandigarh and executive roles
 
 The official India office directory lists the Chandigarh campus at Plot No. 1 in Kishangarh, PIN 160101. The [mapped Infosys campus](https://nominatim.openstreetmap.org/ui/details.html?osmtype=W&osmid=1155187155) matches the plot and PIN. Infosys also publishes the [Chief Executive Officer and Managing Director profile](https://www.infosys.com/about/management-profiles/salil-parekh.html). The profile supports the role and its responsibilities. The incumbent's degrees and career history are biographical details rather than stated requirements for the position. No office-specific assignment or role salary range is asserted.
+
+
+## Published addresses and programme compensation
+
+TCS House appears in the [TCS investor relations directory](https://www.tcs.com/investor-relations/ir-contact-us) and [official LinkedIn profile](https://www.linkedin.com/company/tata-consultancy-services/). The Zoho [office directory](https://www.zoho.com/contactus.html) gives the Tenkasi campus address in Silaraipuravu Village, Mathalamparai. The mapped Zoho feature has a different postal locality. Both offices are address-verified and have null coordinates. Verification of their precise pins is still pending. These records appear in regional and company results. Nearby distance and PIN-based origin selection require verified coordinates.
+
+The [TCS All India NQT 2026 programme](https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring) gives the Prime and Digital qualification and experience criteria and separate undergraduate and postgraduate annual CTC ranges. The site marks the programme closed and notes that actual compensation depends on experience and job location. Its ranges are stored at programme scope. They cannot enter an office salary filter or answer an office-specific pay question.
+
+## Andhra Pradesh, Gujarat and Delhi NCR
+
+The Infosys [India office directory](https://www.infosys.com/contact/country/asia-pacific-infosys.html#india) provides building or tower addresses for Visakhapatnam, Gandhinagar, Gurugram and Noida. These verified addresses appear in the India explorer. The candidate Vizag map record mentions a different hill, the GIFT City map record is labelled Pragya Phase 1, and the Gurugram result covers a larger complex. The catalogue leaves all four pins empty until the exact buildings can be matched.

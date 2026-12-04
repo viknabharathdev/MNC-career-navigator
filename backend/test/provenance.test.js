@@ -35,7 +35,8 @@ test('verified projections keep office, role and salary evidence scoped to each 
   const data = {mode:'mysql', query: async (sql, params = []) => sqlite.prepare(sql).all(...params)};
   let catalog = await catalogReader(data)();
   assert.deepEqual(catalog.companies.map(company => company.id), ['microsoft']);
-  assert.deepEqual(catalog.companies[0].locations.map(place => place.id), ['microsoft-bengaluru']);
+  assert.deepEqual(catalog.companies[0].locations.map(place => place.id), ['microsoft-bengaluru', 'microsoft-hyderabad']);
+  assert.equal(catalog.companies[0].locations[1].lat, null);
   assert.equal(catalog.companies[0].locations[0].addressSource.url, 'https://example.test/address');
   assert.equal(catalog.companies[0].locations[0].coordinateSource.url, 'https://example.test/map');
   assert.equal(catalog.companies[0].roles.length, 0);
@@ -44,6 +45,7 @@ test('verified projections keep office, role and salary evidence scoped to each 
   assert.deepEqual(await findLocations(catalog, '560001'), []);
   const nearby = browseCompanies(catalog, { mode:'nearby', origin:{lat:12.9716,lng:77.5946}, radius:25 });
   assert.deepEqual(nearby.map(company => company.id), ['microsoft']);
+  assert.ok(nearby.every(company => company.locations.every(office => office.distanceKm != null)));
 
   sqlite.exec(`
     UPDATE role_locations SET source_id='test-role-source' WHERE location_id='microsoft-bengaluru'

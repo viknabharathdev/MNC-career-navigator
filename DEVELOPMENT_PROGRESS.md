@@ -14,14 +14,14 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Verified company catalogue expansion is in progress. The latest batch adds the Chandigarh campus, an official CEO profile, and compensation-evidence classifications.
+The latest batch expands the verified catalogue and records published TCS programme compensation. The next phase is to verify building-level pins for the newly published addresses and add more companies.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers Infosys, Zoho and IBM and 15 offices, including 11 across nine Indian states and union territories and four international offices. Remaining demonstration data stays out of the default MySQL catalogue.
-- TCS and Zoho Tenkasi published addresses are available. A matching map feature remains unverified for those specific addresses.
-- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. Other roles and salary bands still need dated source evidence.
+- The verified catalogue covers Infosys, Zoho, IBM and TCS with 21 official office addresses. Seventeen are in India, across 13 states and union territories. Fifteen offices have sourced map points. Remaining demonstration data stays out of the default MySQL catalogue.
+- TCS House, Zoho Tenkasi, and four new Infosys offices have verified published addresses. Their building-level coordinates remain unverified. They appear in regional and company results. Map pins, distance sorting, and location selection require a corroborated point.
+- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. Other roles and ranges still need dated evidence.
 - Six learning resources have reviewed publisher links. The remaining demonstration links are labelled pending verification.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
@@ -33,7 +33,7 @@ Verified company catalogue expansion is in progress. The latest batch adds the C
 
 ## Exact next development step
 
-Match the TCS House address at 21 D. S. Marg, Fort, Mumbai to a building or address-level map source. Add a dated TCS evidence batch and check that the 25 km Maharashtra explorer returns it with the published address and map source. Then verify the published Zoho Tenkasi address against its specific campus.
+Confirm whether the additional map domains are active. Match TCS House at 21 D. S. Marg, Fort, Mumbai to a building-level map source and update the existing tcs-verified-house row with its map citation and point. Confirm it appears in a 25 km Mumbai search. Then match the published Zoho Tenkasi office in Silaraipuravu Village, Mathalamparai, to its specific campus.
 
 ## Completed after recovery
 
@@ -92,3 +92,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Verified the Infosys Chandigarh campus at Plot No. 1 against the official office directory and an OpenStreetMap feature with the same plot and PIN. Added an official Infosys CEO and Managing Director role profile without treating the incumbent's résumé as hiring requirements.
 - Verified publisher links for React Quick Start and the Node.js HTTP API. Updated the compensation schema, UI and assistant to distinguish employer-published salary ranges from third-party estimates. Verified compensation now requires a dated source, a location-specific role association and an evidence kind. An unclassified band does not enter the verified catalogue.
 - Ten API tests, the production build and a disposable MySQL 8.4 import and API check over TLS passed. The existing TCS House and Zoho Tenkasi address sources remain on file pending building-level coordinates.
+
+
+### TCS, Zoho Tenkasi and priority-region addresses
+
+- Verified TCS as a service-based company and published its Mumbai headquarters address and Zoho’s Tenkasi campus address in regional discovery. Added official Infosys building addresses in Andhra Pradesh, Gujarat and Delhi NCR. Kept coordinates empty on all six addresses until each exact place can be corroborated.
+- Added two source-backed TCS careers covering qualifications, experience, work activities and eight employer-published CTC ranges for the closed 2026 programme. National programme pay is separate from office ranges in the API, assistant and UI.
+- Tested the expanded catalogue with 12 API tests, the production build and a mobile Chromium check covering address evidence, national CTC, the Andhra Pradesh region filter and the existing LaTeX resume starter. MySQL 8.4 import and production API checks exercise the schema and verified batches with TLS.

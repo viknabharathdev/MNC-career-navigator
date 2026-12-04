@@ -19,7 +19,7 @@ export async function recommend(catalog, message, origin, model) {
   };
 
   const officeMatches = office => [office.city, office.state, office.district, office.country].some(place => mentions(query, place));
-  const names = catalog.companies.filter(company => mentions(query, company.name));
+  const names = catalog.companies.filter(company => mentions(query, company.name) || mentions(query, company.id));
   const namesIds = new Set(names.map(company => company.id));
   const hasPlace = catalog.companies.some(company => company.locations.some(officeMatches));
   const companies = browseCompanies(catalog, nearby ? { mode: 'nearby', origin, radius: 500 } : {})
@@ -88,7 +88,20 @@ export async function recommend(catalog, message, origin, model) {
         salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ').');
       addSource({ label: 'Compensation source', url: salary.source, verifiedAt: salary.verifiedAt });
     } else {
-      parts.push('Salary for that role and office is not publicly available from the catalogue sources.');
+      const localRequest = nearby || catalog.companies.some(company => company.locations.some(office =>
+        [office.city, office.state, office.district, office.postalCode].some(place => place !== office.country && mentions(query, place))));
+      const programme = localRequest ? [] : salaryRole?.programmeCompensation?.filter(band =>
+        !namesIds.size || namesIds.has(band.companyId)) ?? [];
+      if (programme.length) {
+        const first = programme[0];
+        parts.push(first.companyName + ' published these ' + first.country + '-wide programme ranges: ' +
+          programme.map(band => band.qualification + ', ' + band.experience + ': ' + band.currency + ' ' +
+            band.min.toFixed(2) + '–' + band.max.toFixed(2) + ' ' + band.unit).join('; ') +
+          '. The publication provides no office-specific range.');
+        programme.forEach(band => addSource(band.source));
+      } else {
+        parts.push('Salary for that role and office is not publicly available from the catalogue sources.');
+      }
     }
   }
   if (results.resources.length) {

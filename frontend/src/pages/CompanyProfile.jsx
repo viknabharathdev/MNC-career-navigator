@@ -27,6 +27,7 @@ function ProfileOffices({ company, origin }) {
       {office.addressSource && <small className="ex-office-sources">
         <External href={office.addressSource.url}>Address source</External>
         <External href={office.coordinateSource?.url}>{office.coordinateSource?.label.includes('OpenStreetMap') ? 'Map source © OpenStreetMap contributors' : 'Map source'}</External>
+        {!office.coordinateSource && <span>Verified coordinates: Not publicly available</span>}
         <span>Checked {office.addressSource.verifiedAt}</span>
       </small>}</div>{office.distanceKm != null && <span className="ex-office-distance">{formatDistance(office.distanceKm)}</span>}</li>)}</ul>
     {origin && <p className="ex-subtle">Straight-line distances from {origin.label}.</p>}

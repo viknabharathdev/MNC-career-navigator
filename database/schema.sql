@@ -55,8 +55,8 @@ CREATE TABLE company_locations (
   district VARCHAR(160) NOT NULL,
   state VARCHAR(160) NOT NULL,
   country VARCHAR(100) NOT NULL,
-  lat DECIMAL(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90),
-  lng DECIMAL(9,6) NOT NULL CHECK (lng BETWEEN -180 AND 180),
+  lat DECIMAL(9,6) CHECK (lat BETWEEN -90 AND 90),
+  lng DECIMAL(9,6) CHECK (lng BETWEEN -180 AND 180),
   street_address VARCHAR(350),
   postal_code VARCHAR(24),
   address_source_id VARCHAR(90),
@@ -162,3 +162,20 @@ CREATE INDEX ix_locations_country_state_city ON company_locations(country,state,
 CREATE INDEX ix_locations_coords ON company_locations(lat,lng);
 CREATE INDEX ix_salary_range ON salary_ranges(currency,unit,min_amount,max_amount);
 CREATE INDEX ix_skill_lookup ON role_skills(skill_id,role_id);
+
+CREATE TABLE programme_compensation (
+  id VARCHAR(90) PRIMARY KEY,
+  company_id VARCHAR(90) NOT NULL,
+  role_id VARCHAR(90) NOT NULL,
+  country VARCHAR(100) NOT NULL,
+  qualification VARCHAR(90) NOT NULL,
+  experience VARCHAR(200) NOT NULL,
+  min_amount DECIMAL(12,2) NOT NULL,
+  max_amount DECIMAL(12,2) NOT NULL,
+  currency VARCHAR(3) NOT NULL,
+  unit VARCHAR(30) NOT NULL,
+  source_id VARCHAR(90) NOT NULL,
+  CHECK (min_amount >= 0 AND max_amount >= min_amount),
+  FOREIGN KEY (company_id,role_id) REFERENCES company_roles(company_id,role_id),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
+);
