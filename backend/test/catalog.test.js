@@ -8,6 +8,19 @@ import { distanceKm } from '../src/utils/geo.js';
 let db, server, base;
 before(async () => {
   db = await connectDatabase('sample');
+  await db.query(`INSERT INTO companies (id, name, description, industry_id, classification, website)
+    VALUES ('example-systems', 'Example Systems', 'Synthetic API test company', 'technology', 'Product-based', 'https://example.test/')`);
+  await db.query(`INSERT INTO data_sources (id, label, url)
+    VALUES ('example-systems-source', 'Fixture source', 'https://example.test/company')`);
+  await db.query("INSERT INTO company_sources VALUES ('example-systems','example-systems-source')");
+  await db.query(`INSERT INTO company_locations (id, company_id, city, district, state, country, lat, lng)
+    VALUES ('example-bengaluru', 'example-systems', 'Bengaluru', 'Bengaluru Urban', 'Karnataka', 'India', 12.97, 77.59)`);
+  await db.query("INSERT INTO company_roles (company_id, role_id) VALUES ('example-systems','software-engineer')");
+  await db.query(`INSERT INTO role_locations (company_id, role_id, location_id)
+    VALUES ('example-systems','software-engineer','example-bengaluru')`);
+  await db.query(`INSERT INTO salary_ranges
+    (id, company_id, role_id, location_id, min_amount, max_amount, currency, unit, experience)
+    VALUES ('example-pay','example-systems','software-engineer','example-bengaluru',8,10,'INR','LPA','0–2 years')`);
   server = createApp({ db, cloud: { selectMatches: async () => { throw new Error('model unavailable'); } } }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = 'http://127.0.0.1:' + server.address().port + '/api/';
@@ -51,7 +64,7 @@ test('roles and salary filters stay linked to the same company office', async ()
 });
 
 test('company and role records, learning links, and sample location lookup', async () => {
-  const company = await get('companies/microsoft?lat=12.9716&lng=77.5946');
+  const company = await get('companies/example-systems?lat=12.9716&lng=77.5946');
   assert.ok(company.roles.length && company.sources.length && company.locations[0].distanceKm < 25);
   const role = await get('roles/software-engineer');
   const resources = await get('resources');
@@ -82,12 +95,12 @@ test('invalid queries and unknown records get client errors', async () => {
 
 test('sample salaries are never quoted by the assistant', async () => {
   const response = await fetch(base + 'assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({message:'What is the Software Engineer salary at Microsoft in Bengaluru?'}) });
+    body: JSON.stringify({message:'What is the Software Engineer salary at Example Systems in Bengaluru?'}) });
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.match(result.answer, /not publicly available/i);
   assert.doesNotMatch(result.answer, /LPA|INR|USD/i);
-  assert.ok(result.companies.every(company => company.id === 'microsoft' && company.status === 'sample'));
+  assert.ok(result.companies.every(company => company.id === 'example-systems' && company.status === 'sample'));
 });
 
 test('verified discovery returns published offices and preserves company-wide role scope', async () => {
@@ -287,4 +300,16 @@ test('publisher learning resources cover the expanded skill areas', async () => 
     'Java', 'Python', 'C', 'C++', 'MySQL', 'Data structures', 'GitHub', 'Kubernetes',
     'Software testing', 'Machine learning', 'Cybersecurity', 'Communication', 'Leadership'
   ]) assert.ok(skills.has(skill), skill);
+});
+
+
+test('all six milestone employers use their filed principal office evidence', async () => {
+  const verified = await get('companies?mode=worldwide&status=verified');
+  assert.ok(verified.length >= 25);
+  for (const id of ['cognizant', 'microsoft', 'intel', 'dell-technologies', 'qualcomm', 'paypal']) {
+    const company = await get('companies/' + id);
+    assert.equal(company.status, 'verified', id);
+    assert.ok(company.locations.some(office => office.id === id + '-verified-hq' &&
+      office.addressSource.url.startsWith('https://www.sec.gov/Archives/')));
+  }
 });

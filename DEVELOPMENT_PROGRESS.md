@@ -14,12 +14,12 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Geographical accuracy and career data enrichment. The office-address and learning-resource milestones are complete. Office pins, employer coverage and career evidence remain in progress.
+Geographical accuracy and career data enrichment. The company, office-address and learning-resource milestones are complete. Office pins and career evidence remain in progress.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers 19 companies and 167 published office addresses in 13 countries, including 17 Indian states and union territories. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Seventeen offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
@@ -27,7 +27,7 @@ Geographical accuracy and career data enrichment. The office-address and learnin
 
 ## Pending tasks
 
-- Verify six more employer profiles for the 25-company milestone. Prioritise complete office addresses for the remaining regions and existing research targets, including Cognizant and Microsoft. The 100-address milestone is complete.
+- Continue verifying exact office pins, and use employer sources to broaden career coverage across the 25 verified companies.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
 
@@ -135,3 +135,9 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 
 - Batch 014 adds 22 checked resources across Java, Python, C, C++, MySQL, data structures, Git and GitHub, security, cloud, DevOps, testing, machine learning, communication and leadership. The catalogue now contains 33 verified learning resources.
 - Added an API check for the resource count and skill coverage. The MySQL 8.4 baseline and clean imports passed, and the build passed.
+
+
+### Company milestone
+
+- Batch 015 adds Cognizant, Microsoft, Intel, Dell Technologies, Qualcomm and PayPal. Their employer-filed annual reports supply the business descriptions and six principal office addresses. The catalogue now covers 25 companies and 173 addresses.
+- Updated the API tests to use an isolated sample company for demonstration compensation after Microsoft moved to the verified catalogue. All 18 tests passed, along with the MySQL 8.4 clean and migrated imports and the production build.
