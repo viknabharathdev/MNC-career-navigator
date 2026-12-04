@@ -62,3 +62,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Passed five API tests in `npm test` and the Vite production build. A disposable MySQL 8.4 instance passed the migration, seed and API checks with a read-only account over TLS.
 - Headless Chromium passed production routes, manual PIN lookup, nearby radius, map controls, India salary and experience filters, worldwide country filtering, role and skill links, resume and assistant interactions, dark-theme persistence and mobile navigation.
 - The LaTeX starter compiled locally and passed PDF text extraction. The live Overleaf editor and live AWS services were outside this validation.
+
+### Source verification and trustworthy catalogue results
+
+- Added per-office address and coordinate evidence, per-role and office assignment sources, and learning-resource provenance in migration 002. The MySQL read model defaults to verified records and drops unsupported roles and salaries from verified profiles.
+- Added the verified Infosys batch with Bengaluru first. It covers eight Indian offices across eight states and three international offices. Display source and review dates on company profiles and attribute OpenStreetMap pins. The office, profile and learning pages retain their Bento layouts.
+- Opened and checked publisher links for the MDN JavaScript guide, Pro Git and the PostgreSQL SQL tutorial. Other resource links remain unverified.
+- The assistant confines model selections to catalogue candidates, identifies examples, filters office-specific queries and excludes illustrative compensation. Seven API tests passed, including source and salary guards.
+- Prior GitHub CI runs passed. The AWS SDK found no credential provider or configured Bedrock model, Location flag, or Secrets Manager ARN. Local AWS fallback checks passed.

@@ -15,10 +15,13 @@ function Answer({ result }) {
   return <div className="assistant-answer"><p className="assistant-source">{result.mode === 'bedrock' ? <Sparkles size={14}/> : <Search size={14}/>}
     {result.mode === 'bedrock' ? 'Bedrock · Career catalog' : 'Career catalog search'}</p><p className="assistant-answer-text">{result.answer}</p>
     <div className="assistant-links">
-      {result.companies?.map(item => <Link key={item.id} to={'/companies/' + item.id}><Building2 size={14}/>{item.name}<ArrowUpRight size={13}/></Link>)}
-      {result.roles?.map(item => <Link key={item.id} to={'/roles/' + item.id}><BriefcaseBusiness size={14}/>{item.name}<ArrowUpRight size={13}/></Link>)}
-      {result.resources?.map(item => <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer"><BookOpen size={14}/>{item.title}<ExternalLink size={13}/></a>)}
+      {result.companies?.map(item => <Link key={item.id} to={'/companies/' + item.id}><Building2 size={14}/>{item.name}{item.status === 'sample' && ' (sample)'}<ArrowUpRight size={13}/></Link>)}
+      {result.roles?.map(item => <Link key={item.id} to={'/roles/' + item.id}><BriefcaseBusiness size={14}/>{item.name}{item.status === 'sample' && ' (sample)'}<ArrowUpRight size={13}/></Link>)}
+      {result.resources?.map(item => <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer"><BookOpen size={14}/>{item.title}{item.status === 'sample' && ' (unchecked)'}<ExternalLink size={13}/></a>)}
     </div>
+    {!!result.sources?.length && <details className="assistant-sources"><summary>Sources</summary><ul>
+      {result.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>{source.verifiedAt && ' · ' + source.verifiedAt}</li>)}
+    </ul></details>}
   </div>;
 }
 

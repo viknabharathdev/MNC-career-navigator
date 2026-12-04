@@ -1,1 +1,148 @@
-../schema.sql
+-- Baseline 001. Load once into an empty MySQL 8 database with utf8mb4.
+-- Explicit identifiers make the same curated catalog importable in local development.
+CREATE TABLE data_sources (
+  id VARCHAR(90) PRIMARY KEY,
+  label VARCHAR(200) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  verified_at DATE,
+  data_status VARCHAR(20) NOT NULL DEFAULT 'sample'
+);
+CREATE TABLE industries (
+  id VARCHAR(90) PRIMARY KEY,
+  name VARCHAR(160) NOT NULL UNIQUE
+);
+CREATE TABLE departments (
+  id VARCHAR(90) PRIMARY KEY,
+  name VARCHAR(160) NOT NULL UNIQUE
+);
+CREATE TABLE companies (
+  id VARCHAR(90) PRIMARY KEY,
+  name VARCHAR(160) NOT NULL UNIQUE,
+  description TEXT NOT NULL,
+  industry_id VARCHAR(90) NOT NULL,
+  classification VARCHAR(40) NOT NULL,
+  founded INTEGER NOT NULL,
+  headquarters VARCHAR(200) NOT NULL,
+  website VARCHAR(500) NOT NULL,
+  linkedin VARCHAR(500) NOT NULL,
+  data_status VARCHAR(20) NOT NULL DEFAULT 'sample',
+  FOREIGN KEY (industry_id) REFERENCES industries(id)
+);
+CREATE TABLE company_sources (
+  company_id VARCHAR(90) NOT NULL,
+  source_id VARCHAR(90) NOT NULL,
+  PRIMARY KEY (company_id,source_id),
+  FOREIGN KEY (company_id) REFERENCES companies(id),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
+);
+CREATE TABLE company_products (
+  company_id VARCHAR(90) NOT NULL,
+  product VARCHAR(150) NOT NULL,
+  PRIMARY KEY (company_id,product),
+  FOREIGN KEY (company_id) REFERENCES companies(id)
+);
+CREATE TABLE company_contacts (
+  company_id VARCHAR(90) NOT NULL,
+  label VARCHAR(180) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  PRIMARY KEY (company_id,label),
+  FOREIGN KEY (company_id) REFERENCES companies(id)
+);
+CREATE TABLE company_locations (
+  id VARCHAR(90) PRIMARY KEY,
+  company_id VARCHAR(90) NOT NULL,
+  city VARCHAR(160) NOT NULL,
+  district VARCHAR(160) NOT NULL,
+  state VARCHAR(160) NOT NULL,
+  country VARCHAR(100) NOT NULL,
+  lat DECIMAL(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90),
+  lng DECIMAL(9,6) NOT NULL CHECK (lng BETWEEN -180 AND 180),
+  FOREIGN KEY (company_id) REFERENCES companies(id),
+  UNIQUE (company_id,id)
+);
+CREATE TABLE roles (
+  id VARCHAR(90) PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  department_id VARCHAR(90) NOT NULL,
+  description TEXT NOT NULL,
+  experience VARCHAR(200) NOT NULL,
+  level_name VARCHAR(80) NOT NULL,
+  education TEXT NOT NULL,
+  FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+CREATE TABLE role_details (
+  role_id VARCHAR(90) NOT NULL,
+  detail_type VARCHAR(50) NOT NULL,
+  position_no INTEGER NOT NULL,
+  detail TEXT NOT NULL,
+  PRIMARY KEY (role_id,detail_type,position_no),
+  FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+CREATE TABLE company_roles (
+  company_id VARCHAR(90) NOT NULL,
+  role_id VARCHAR(90) NOT NULL,
+  PRIMARY KEY (company_id,role_id),
+  FOREIGN KEY (company_id) REFERENCES companies(id),
+  FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+CREATE TABLE role_locations (
+  company_id VARCHAR(90) NOT NULL,
+  role_id VARCHAR(90) NOT NULL,
+  location_id VARCHAR(90) NOT NULL,
+  PRIMARY KEY (company_id,role_id,location_id),
+  FOREIGN KEY (company_id,role_id) REFERENCES company_roles(company_id,role_id),
+  FOREIGN KEY (company_id,location_id) REFERENCES company_locations(company_id,id)
+);
+CREATE TABLE salary_ranges (
+  id VARCHAR(90) PRIMARY KEY,
+  company_id VARCHAR(90) NOT NULL,
+  role_id VARCHAR(90) NOT NULL,
+  location_id VARCHAR(90) NOT NULL,
+  min_amount DECIMAL(12,2) NOT NULL,
+  max_amount DECIMAL(12,2) NOT NULL,
+  currency VARCHAR(3) NOT NULL,
+  unit VARCHAR(30) NOT NULL,
+  experience VARCHAR(200) NOT NULL,
+  data_status VARCHAR(20) NOT NULL DEFAULT 'sample',
+  source_id VARCHAR(90),
+  CHECK (min_amount >= 0 AND max_amount >= min_amount),
+  FOREIGN KEY (company_id,role_id,location_id) REFERENCES role_locations(company_id,role_id,location_id),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
+);
+CREATE TABLE skills (
+  id VARCHAR(90) PRIMARY KEY,
+  name VARCHAR(120) NOT NULL UNIQUE
+);
+CREATE TABLE role_skills (
+  role_id VARCHAR(90) NOT NULL,
+  skill_id VARCHAR(90) NOT NULL,
+  PRIMARY KEY (role_id,skill_id),
+  FOREIGN KEY (role_id) REFERENCES roles(id),
+  FOREIGN KEY (skill_id) REFERENCES skills(id)
+);
+CREATE TABLE learning_resources (
+  id VARCHAR(90) PRIMARY KEY,
+  title VARCHAR(250) NOT NULL,
+  provider VARCHAR(130) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  level_name VARCHAR(80) NOT NULL,
+  cost VARCHAR(100) NOT NULL,
+  certification VARCHAR(160) NOT NULL
+);
+CREATE TABLE resource_skills (
+  resource_id VARCHAR(90) NOT NULL,
+  skill_id VARCHAR(90) NOT NULL,
+  PRIMARY KEY (resource_id,skill_id),
+  FOREIGN KEY (resource_id) REFERENCES learning_resources(id),
+  FOREIGN KEY (skill_id) REFERENCES skills(id)
+);
+CREATE TABLE career_paths (
+  role_id VARCHAR(90) NOT NULL,
+  next_role VARCHAR(150) NOT NULL,
+  PRIMARY KEY (role_id,next_role),
+  FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+CREATE INDEX ix_locations_country_state_city ON company_locations(country,state,city);
+CREATE INDEX ix_locations_coords ON company_locations(lat,lng);
+CREATE INDEX ix_salary_range ON salary_ranges(currency,unit,min_amount,max_amount);
+CREATE INDEX ix_skill_lookup ON role_skills(skill_id,role_id);

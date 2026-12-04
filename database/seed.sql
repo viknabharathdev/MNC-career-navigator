@@ -107,7 +107,7 @@ INSERT INTO company_contacts VALUES
   ('cisco', 'Business enquiries', 'https://www.cisco.com/c/en/us/about/contact-cisco.html'),
   ('capgemini', 'Business enquiries', 'https://www.capgemini.com/contact-us/'),
   ('oracle', 'Business enquiries', 'https://www.oracle.com/corporate/contact/');
-INSERT INTO company_locations VALUES
+INSERT INTO company_locations (id, company_id, city, district, state, country, lat, lng) VALUES
   ('microsoft-bengaluru', 'microsoft', 'Bengaluru', 'Bengaluru Urban', 'Karnataka', 'India', 12.9725, 77.5933),
   ('microsoft-hyderabad', 'microsoft', 'Hyderabad', 'Hyderabad', 'Telangana', 'India', 17.3859, 78.4854),
   ('microsoft-noida', 'microsoft', 'Noida', 'Gautam Buddha Nagar', 'Uttar Pradesh', 'India', 28.5364, 77.3897),
@@ -153,7 +153,7 @@ INSERT INTO company_locations VALUES
   ('oracle-bengaluru', 'oracle', 'Bengaluru', 'Bengaluru Urban', 'Karnataka', 'India', 12.9824, 77.579),
   ('oracle-hyderabad', 'oracle', 'Hyderabad', 'Hyderabad', 'Telangana', 'India', 17.3958, 78.4711),
   ('oracle-london', 'oracle', 'London', 'Greater London', 'England', 'United Kingdom', 51.518, -0.1432);
-INSERT INTO roles VALUES
+INSERT INTO roles (id, name, department_id, description, experience, level_name, education) VALUES
   ('software-engineer', 'Software Engineer', 'software-development', 'Build and maintain software that people use to solve practical problems. Work alongside designers, testers and other engineers to take a feature from an idea to a working product.', '0–2 years; suitable for freshers', 'Entry-level', 'Computing degree or equivalent practical programming experience'),
   ('cloud-engineer', 'Cloud Engineer', 'cloud-computing', 'Design and operate cloud infrastructure for applications. Balance reliability, security and predictable cost as services grow.', '2–5 years of infrastructure experience', 'Mid-level', 'Computing or engineering degree, or equivalent experience'),
   ('data-analyst', 'Data Analyst', 'data-science', 'Turn business questions into understandable analysis. Work with data owners to find patterns, validate assumptions and communicate results.', '0–2 years; suitable for freshers', 'Entry-level', 'Quantitative degree or equivalent analytical practice'),
@@ -269,7 +269,7 @@ INSERT INTO company_roles VALUES
   ('oracle', 'data-analyst'),
   ('oracle', 'cloud-engineer'),
   ('oracle', 'finance-analyst');
-INSERT INTO role_locations VALUES
+INSERT INTO role_locations (company_id, role_id, location_id) VALUES
   ('microsoft', 'software-engineer', 'microsoft-bengaluru'),
   ('microsoft', 'cloud-engineer', 'microsoft-bengaluru'),
   ('microsoft', 'finance-analyst', 'microsoft-bengaluru'),
@@ -496,7 +496,7 @@ INSERT INTO role_skills VALUES
   ('technology-director', 'technology-strategy'),
   ('chief-executive-officer', 'financial-analysis'),
   ('chief-executive-officer', 'technology-strategy');
-INSERT INTO learning_resources VALUES
+INSERT INTO learning_resources (id, title, provider, url, level_name, cost, certification) VALUES
   ('mdn-js', 'JavaScript Guide', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide', 'Beginner', 'Free', 'No certificate'),
   ('fcc-js', 'JavaScript Algorithms and Data Structures', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/', 'Beginner', 'Free', 'Certification available'),
   ('yt-git', 'Git and GitHub for Beginners', 'YouTube', 'https://www.youtube.com/watch?v=RGOj5yH7evk', 'Beginner', 'Free', 'No certificate'),

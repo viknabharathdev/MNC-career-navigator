@@ -18,6 +18,7 @@
 .guide-page button:disabled { opacity: .55; cursor: default; }
 .guide-page a { color: inherit; text-decoration: none; }
 .guide-page a:hover { color: var(--guide-contrast); }
+.guide-page a.btn-primary, .guide-page a.btn-primary:hover { color: var(--white); }
 .guide-page .btn { display: inline-flex; align-items: center; gap: 8px; }
 .guide-hero {
   position: relative; overflow: hidden; isolation: isolate; min-height: 238px;
@@ -183,3 +184,6 @@
 .resume-steps { padding-left: var(--space-5); margin-block: var(--space-4); list-style: decimal; color: var(--muted); }
 .resume-steps li { padding: var(--space-1) 0; }
 .resume-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.assistant-sources { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--muted); }
+.assistant-sources ul { list-style: disc; margin: var(--space-2) 0 0 var(--space-4); }
+.assistant-sources a { color: var(--primary); text-decoration: underline; }

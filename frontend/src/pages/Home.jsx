@@ -32,7 +32,7 @@ function Wordmark({name}) {
 function Brands() {
   const brands=['Microsoft','Google','amazon','Infosys','IBM','accenture'];
   return <div className="brands"><div className="brands-label">Companies to<br/><strong>discover</strong></div>
-    <div className="brand-window" aria-label={brands.join(', ')}><div className="brand-stream" aria-hidden="true">{[0,1].map(n=><div className="brand-group" key={n}>{brands.map(name=><Wordmark name={name} key={name}/>)}</div>)}</div></div></div>;
+    <div className="brand-window" role="img" aria-label={brands.join(', ')}><div className="brand-stream" aria-hidden="true">{[0,1].map(n=><div className="brand-group" key={n}>{brands.map(name=><Wordmark name={name} key={name}/>)}</div>)}</div></div></div>;
 }
 function SectionTop({icon:Icon,label,title,detail}) {
   return <div className="section-top"><div className="section-prefix"><Icon size={14}/>{label}</div><div className="section-title-row"><h2>{title}</h2>{detail && <p>{detail}</p>}</div></div>;

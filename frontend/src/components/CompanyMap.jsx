@@ -146,7 +146,7 @@ function OfficeMap({ offices, origin, mode }) {
         </button>
       </div>
       {activePlaces.length === 0 && <span className="cn-map-empty">No offices to display in this area.</span>}
-      <span className="cn-map-attribution">Map data · Natural Earth</span>
+      <span className="cn-map-attribution">Map data · Natural Earth{offices.some(office => office.coordinateSource?.label.includes('OpenStreetMap')) && ' · © OpenStreetMap contributors'}</span>
     </div>
     <div className="cn-map-info">
       <div className="cn-map-legend">

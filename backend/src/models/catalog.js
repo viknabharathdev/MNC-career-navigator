@@ -1,76 +1,159 @@
-// All SQL identifiers are fixed; values are bound through the underlying driver.
+// Table names are fixed. All query values are bound by the underlying driver.
 const relatedTables = [
   'company_locations', 'company_products', 'company_contacts', 'company_sources', 'data_sources',
   'roles', 'departments', 'role_details', 'skills', 'role_skills', 'resource_skills',
   'learning_resources', 'company_roles', 'role_locations', 'salary_ranges', 'career_paths'
 ];
+
 const byId = items => new Map(items.map(item => [item.id, item]));
+function groups(items, key) {
+  const index = new Map();
+  for (const item of items) {
+    const id = item[key];
+    if (!index.has(id)) index.set(id, []);
+    index.get(id).push(item);
+  }
+  return id => index.get(id) ?? [];
+}
+
+function publicUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 async function readCatalog(db) {
-  const [companies, ...related] = await Promise.all([
-    db.query('SELECT c.*, i.name AS industry FROM companies c JOIN industries i ON i.id = c.industry_id WHERE c.data_status IN (?, ?) ORDER BY c.name', ['sample','verified']),
+  const includeSamples = db.includeSamples ?? db.mode === 'sample';
+  const [companyRows, ...related] = await Promise.all([
+    db.query('SELECT c.*, i.name AS industry FROM companies c JOIN industries i ON i.id = c.industry_id WHERE c.data_status IN (?, ?) ORDER BY c.name', ['sample', 'verified']),
     ...relatedTables.map(table => db.query(`SELECT * FROM ${table}`))
   ]);
   const tables = Object.fromEntries(relatedTables.map((table, index) => [table, related[index]]));
-  const skills = byId(tables.skills), sources = byId(tables.data_sources);
-  const departments = byId(tables.departments);
-  const locations = byId(tables.company_locations.map(row => ({
-    id: row.id, companyId: row.company_id, city: row.city, state: row.state, district: row.district,
-    country: row.country, lat: Number(row.lat), lng: Number(row.lng)
-  })));
-  const resources = tables.learning_resources.map(row => ({
-    id: row.id, title: row.title, provider: row.provider, url: row.url, level: row.level_name,
-    cost: row.cost, certification: row.certification,
-    skills: tables.resource_skills.filter(link => link.resource_id === row.id).map(link => skills.get(link.skill_id).name)
-  }));
+  const rawSources = byId(tables.data_sources);
+  const verifiedSource = id => {
+    const source = rawSources.get(id);
+    const url = publicUrl(source?.url);
+    if (source?.data_status === 'verified' && source.verified_at && url) {
+      return { label: source.label, url, verifiedAt: source.verified_at, status: 'verified' };
+    }
+    return undefined;
+  };
+
+  const companySources = groups(tables.company_sources, 'company_id');
+  const companies = companyRows.flatMap(row => {
+    const links = companySources(row.id);
+    const evidence = links.map(link => verifiedSource(link.source_id)).filter(Boolean);
+    if (row.data_status === 'verified' && evidence.length) return [{ ...row, status: 'verified', evidence }];
+    if (!includeSamples) return [];
+    return [{ ...row, status: 'sample', evidence: links.flatMap(({ source_id }) => {
+      const source = rawSources.get(source_id);
+      const url = publicUrl(source?.url);
+      return url ? [{ label: source.label, url, status: 'sample' }] : [];
+    }) }];
+  });
   const companyLookup = byId(companies);
-  const roles = tables.roles.map(row => {
-    const required = tables.role_skills.filter(link => link.role_id === row.id).map(link => skills.get(link.skill_id).name);
-    const details = tables.role_details.filter(detail => detail.role_id === row.id).sort((a,b) => a.position_no-b.position_no);
+
+  const locations = byId(tables.company_locations.flatMap(row => {
+    const company = companyLookup.get(row.company_id);
+    if (!company) return [];
+    const addressSource = verifiedSource(row.address_source_id);
+    const coordinateSource = verifiedSource(row.coordinate_source_id);
+    const verified = company.status === 'verified' && Boolean(addressSource && coordinateSource && row.street_address?.trim());
+    if (!verified && company.status === 'verified') return [];
+    return [{
+      id: row.id, companyId: row.company_id, city: row.city, state: row.state, district: row.district,
+      country: row.country, lat: Number(row.lat), lng: Number(row.lng), status: verified ? 'verified' : 'sample',
+      ...(verified && { address: row.street_address, postalCode: row.postal_code, addressSource, coordinateSource })
+    }];
+  }));
+
+  const skills = byId(tables.skills);
+  const resourceSkills = groups(tables.resource_skills, 'resource_id');
+  const resources = tables.learning_resources.flatMap(row => {
+    const source = verifiedSource(row.source_id);
+    const url = publicUrl(row.url);
+    return url && (source || includeSamples) ? [{
+      id: row.id, title: row.title, provider: row.provider, url, level: row.level_name,
+      cost: row.cost, certification: row.certification, status: source ? 'verified' : 'sample', source,
+      skills: resourceSkills(row.id).map(link => skills.get(link.skill_id).name)
+    }] : [];
+  });
+
+  const departments = byId(tables.departments);
+  const roleSkills = groups(tables.role_skills, 'role_id');
+  const roleDetails = groups(tables.role_details, 'role_id');
+  const roleOffices = groups(tables.role_locations, 'role_id');
+  const careerPaths = groups(tables.career_paths, 'role_id');
+  const roleCompanies = groups(tables.company_roles, 'role_id');
+  const roleSalaries = groups(tables.salary_ranges, 'role_id');
+  const roles = tables.roles.flatMap(row => {
+    const source = verifiedSource(row.source_id);
+    if (!source && !includeSamples) return [];
+    const required = roleSkills(row.id).map(link => skills.get(link.skill_id).name);
+    const details = roleDetails(row.id).sort((a, b) => a.position_no - b.position_no);
     const detailList = type => details.filter(detail => detail.detail_type === type).map(detail => detail.detail);
-    return {
+    const offices = roleOffices(row.id).flatMap(link => {
+      const office = locations.get(link.location_id);
+      if (!office) return [];
+      const evidence = verifiedSource(link.source_id);
+      if (office.status === 'verified' && (!source || !evidence)) return [];
+      return [{ ...office, roleSource: evidence }];
+    });
+    const officeLookup = byId(offices);
+    const associated = new Set(offices.map(office => office.companyId));
+    const salaries = roleSalaries(row.id).flatMap(band => {
+      const office = officeLookup.get(band.location_id);
+      if (!office) return [];
+      const evidence = verifiedSource(band.source_id);
+      const verified = office.status === 'verified' && Boolean(source && office.roleSource && evidence && band.data_status === 'verified');
+      if (!verified && (!includeSamples || office.status === 'verified')) return [];
+      return [{
+        companyId: band.company_id, companyName: companyLookup.get(band.company_id).name, locationId: office.id,
+        city: office.city, country: office.country, min: Number(band.min_amount), max: Number(band.max_amount),
+        currency: band.currency, unit: band.unit, experience: band.experience, status: verified ? 'verified' : 'sample',
+        source: verified ? evidence.url : null, verifiedAt: verified ? evidence.verifiedAt : null
+      }];
+    });
+    return [{
       id: row.id, name: row.name, description: row.description, department: departments.get(row.department_id).name,
       level: row.level_name, experience: row.experience, education: row.education, skills: required,
       responsibilities: detailList('responsibilities'), softSkills: detailList('softSkills'), certifications: detailList('certifications'),
-      progression: tables.career_paths.filter(link => link.role_id === row.id).map(link => link.next_role),
-      companies: tables.company_roles.filter(link => link.role_id === row.id && companyLookup.has(link.company_id))
-        .map(link => ({id: link.company_id, name: companyLookup.get(link.company_id).name})),
-      locations: tables.role_locations.filter(link => link.role_id === row.id).map(link => locations.get(link.location_id)),
-      salaries: tables.salary_ranges.filter(band => band.role_id === row.id && companyLookup.has(band.company_id)).map(band => {
-        const office = locations.get(band.location_id);
-        return {companyId: band.company_id, companyName: companyLookup.get(band.company_id).name, locationId: office.id,
-          city: office.city, country: office.country, min: Number(band.min_amount), max: Number(band.max_amount),
-          currency: band.currency, unit: band.unit, experience: band.experience, status: band.data_status,
-          source: sources.get(band.source_id)?.url || null};
-      }),
+      progression: careerPaths(row.id).map(link => link.next_role),
+      companies: roleCompanies(row.id).filter(link => associated.has(link.company_id))
+        .map(link => ({ id: link.company_id, name: companyLookup.get(link.company_id).name })),
+      locations: offices, salaries,
       resources: resources.filter(resource => resource.skills.some(skill => required.includes(skill))),
-      status: row.data_status || 'sample'
-    };
+      status: source ? 'verified' : 'sample', source
+    }];
   });
+
+  const companyProducts = groups(tables.company_products, 'company_id');
+  const companyContacts = groups(tables.company_contacts, 'company_id');
+  const companyLocations = groups(locations.values(), 'companyId');
+  const rolesByCompany = groups(roles.flatMap(role => role.companies.map(company => ({ companyId: company.id, role }))), 'companyId');
   const catalogCompanies = companies.map(row => {
-    const companyRoles = roles.filter(role => role.companies.some(company => company.id === row.id)).map(role => ({
+    const companyRoles = rolesByCompany(row.id).map(({ role }) => ({
       id: role.id, name: role.name, department: role.department, level: role.level, experience: role.experience,
-      skills: role.skills, locations: role.locations.filter(office => office.companyId === row.id),
+      status: role.status, source: role.source, skills: role.skills,
+      locations: role.locations.filter(office => office.companyId === row.id),
       salaries: role.salaries.filter(band => band.companyId === row.id)
     }));
     return {
       id: row.id, name: row.name, industry: row.industry, type: row.classification,
-      description: row.description, headquarters: row.headquarters, founded: row.founded, website: row.website,
-      linkedin: row.linkedin, status: row.data_status, locations: [...locations.values()].filter(office => office.companyId === row.id),
-      products: tables.company_products.filter(p => p.company_id === row.id).map(p => p.product),
-      contacts: tables.company_contacts.filter(c => c.company_id === row.id).map(({label,url}) => ({label,url})),
-      sources: tables.company_sources.filter(s => s.company_id === row.id).map(link => {
-        const source = sources.get(link.source_id);
-        return {label: source.label, url: source.url, verifiedAt: source.verified_at, status: source.data_status};
-      }),
-      departments: [...new Set(companyRoles.map(role => role.department))], roles: companyRoles
+      description: row.description, headquarters: row.headquarters, founded: row.founded, website: publicUrl(row.website),
+      linkedin: publicUrl(row.linkedin), status: row.status, locations: companyLocations(row.id),
+      products: companyProducts(row.id).map(item => item.product),
+      contacts: companyContacts(row.id).flatMap(({ label, url }) => publicUrl(url) ? [{ label, url: publicUrl(url) }] : []),
+      sources: row.evidence, departments: [...new Set(companyRoles.map(role => role.department))], roles: companyRoles
     };
   });
-  return {companies: catalogCompanies, roles, resources};
+  return { companies: catalogCompanies, roles, resources };
 }
 
-// Coalesce concurrent reads. The small discovery catalog refreshes each minute,
-// while a failed DB read is retried on the next request.
+// Coalesce concurrent reads. Retry a failed read on the next request.
 export function catalogReader(db) {
   let pending, expires = 0;
   return () => {

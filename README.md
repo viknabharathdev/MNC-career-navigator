@@ -51,7 +51,8 @@ The defaults serve the UI on port 5173 during development and the API on port 40
 | --- | --- |
 | `VITE_API_BASE_URL` | API base including `/api` when the web app and API use separate origins. Set this before building the frontend. |
 | `PORT`, `ALLOWED_ORIGINS` | API listener port and comma-separated approved frontend origins, including scheme. |
-| `CATALOG_MODE` | Use `sample` for local exploration and `mysql` to read the database. |
+| `CATALOG_MODE` | Use `sample` for local exploration and `mysql` to read the verified catalogue. |
+| `CATALOG_INCLUDE_SAMPLES` | Include example records in MySQL demos and CI only. Defaults to false in MySQL mode. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | MySQL connection settings. For production use a dedicated catalogue reader. |
 | `DB_SSL_CA_PATH`, `DB_SSL_VERIFY_IDENTITY` | Path to the database CA bundle. Enable identity verification for a named production endpoint. |
 | `DB_SECRET_ARN` | Optional Secrets Manager secret containing the database connection credentials. |
@@ -64,7 +65,13 @@ Start with an empty MySQL 8 database and an account allowed to create the schema
 
 ```sh
 mysql -u database_owner -p mnc_career < database/schema.sql
+# Optional demonstration rows. Load before the verified batches.
 mysql -u database_owner -p mnc_career < database/seed.sql
+for batch in database/verified/*.sql; do
+  mysql -u database_owner -p mnc_career < "$batch"
+done
 ```
 
 Set `CATALOG_MODE=mysql` and configure the runtime database connection in `backend/.env`, then restart the API. Use separate credentials for migrations and runtime reads. Review migration history in `database/migrations/` before upgrading an existing database.
+
+See [catalogue verification](docs/catalogue-verification.md) for the evidence and import rules.

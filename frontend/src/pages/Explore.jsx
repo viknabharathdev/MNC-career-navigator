@@ -72,7 +72,7 @@ export default function Explore() {
   return <div className="container ex-page">
     <ExplorerHero mode={mode}/>
     <div className="ex-modebar"><nav className="ex-modes" aria-label="Exploration mode">{Object.entries(modes).map(([key,{icon:Icon,label}]) => <Link key={key} aria-current={mode === key ? 'page' : undefined} to={'/explore/' + key}><Icon size={16}/>{label}</Link>)}</nav>
-    <span className="ex-source-note"><span/>Sample company directory</span></div>
+    <span className="ex-source-note"><span/>{companies.some(company => company.status === 'sample') ? 'Includes sample records' : 'Company directory'}</span></div>
     {mode === 'nearby' && <LocationSelector origin={origin} onChange={changeOrigin}/>}
     <section className="ex-refine" aria-label="Company search and filters">
       <div className="ex-tools"><SearchBar key={mode} query={search} onSubmit={value => changeParam('q',value)}/><button className={'ex-ghost ' + (expanded ? 'ex-selected' : '')} aria-expanded={expanded} aria-controls="explorer-filters" onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={17}/>Filters{active.length > 0 && <span className="ex-count">{active.length}</span>}</button></div>

@@ -78,15 +78,16 @@ const cityAliases = {
 
 export async function findLocations(catalog, query, lookupPlace) {
   const key = normalise(query);
+  const postalQuery = /^[0-9]{6}$/.test(key);
   const offices = new Map();
   for (const office of catalog.companies.flatMap(company => company.locations)) {
-    const locationKey = [office.city, office.state, office.country].join('|');
-    if (!offices.has(locationKey)) offices.set(locationKey, office);
+    const fields = [office.city, office.district, office.state, office.country, office.address, office.postalCode];
+    if (office.status === 'sample') fields.push(cityAliases[office.city]);
+    if (postalQuery && office.status === 'verified' ? normalise(office.postalCode) !== key : !normalise(fields.join(' ')).includes(key)) continue;
+    const locationKey = [office.city, office.state, office.country, postalQuery && office.postalCode].join('|');
+    if (!offices.has(locationKey) || office.status === 'verified') offices.set(locationKey, office);
   }
-  const local = [...offices.values()].filter(office =>
-    normalise([office.city, office.district, office.state, office.country, cityAliases[office.city]].join(' ')).includes(key)
-  );
-  if (local.length) return local.slice(0, 12).map(({ city, state, district, country, lat, lng }) =>
-    ({ name: city, city, state, district, country, lat, lng }));
+  if (offices.size) return [...offices.values()].slice(0, 12).map(({ city, state, district, country, lat, lng, postalCode }) =>
+    ({ name: city, city, state, district, country, lat, lng, postalCode }));
   return lookupPlace ? lookupPlace(query) : [];
 }

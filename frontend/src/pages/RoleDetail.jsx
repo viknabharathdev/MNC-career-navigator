@@ -9,7 +9,7 @@ function Panel({ icon: Icon, title, children, wide }) {
 
 function SalaryCard({ salaries }) {
   return <Panel title="Salary estimates" icon={Wallet} wide>{salaries.length ? <div className="salary-grid">{salaries.map((salary, index) => <div className="salary-item" key={index}>
-    <p>{salary.companyName} · {salary.city}, {salary.country}</p><strong>{salary.currency === 'INR' ? '₹' : salary.currency + ' '}{salary.min}–{salary.max} {salary.unit}</strong><small>{salary.experience} · {salary.status === 'sample' ? 'Illustrative estimate' : 'Reported estimate'}</small>
+    <p>{salary.companyName} · {salary.city}, {salary.country}</p><strong>{salary.currency === 'INR' ? '₹' : salary.currency + ' '}{salary.min}–{salary.max} {salary.unit}</strong><small>{salary.experience} · {salary.status === 'sample' ? 'Illustrative estimate' : 'Source-backed estimate'}</small>{salary.source && <a className="guide-inline-link" href={salary.source} target="_blank" rel="noopener noreferrer">Salary source <ArrowUpRight size={14}/></a>}
   </div>)}</div> : <p>Salary data is unavailable for this role.</p>}</Panel>;
 }
 
@@ -26,7 +26,7 @@ export default function RoleDetail() {
     <CatalogState query={query}/>
     {role && <>
       <header className="role-detail-hero"><span className="guide-icon"><BriefcaseBusiness/></span><div className="guide-crumb"><span>{role.department}</span><ChevronRight size={12}/><span>{role.level}</span></div><h1>{role.name}</h1><p>{role.description}</p>
-        <div className="guide-tags"><span className="guide-label">{role.experience}</span>{role.status === 'sample' && <span className="guide-label">Sample career profile</span>}</div>
+        <div className="guide-tags"><span className="guide-label">{role.experience}</span>{role.status === 'sample' && <span className="guide-label">Sample career profile</span>}{role.source && <a className="guide-label" href={role.source.url} target="_blank" rel="noopener noreferrer">Role source · {role.source.verifiedAt}</a>}</div>
       </header>
       <div className="guide-detail-grid">
         <Panel icon={Layers3} title="What the work involves" wide><ul className="guide-checklist">{role.responsibilities.map(line => <li key={line}><CircleCheck size={18}/>{line}</li>)}</ul></Panel>

@@ -12,7 +12,7 @@ In Billing and Cost Management, create a monthly cost budget with actual-spend e
 
 1. Create an encrypted RDS for MySQL database on private subnets. Configure automated backups, a retention period and an appropriate maintenance window.
 2. Permit database traffic on port 3306 from the backend security group and an approved migration client. Keep public database access disabled.
-3. Create an empty database and load `database/schema.sql` with a migration account. `database/seed.sql` loads clearly labelled examples for a demonstration environment. Supply reviewed source records before making a factual production catalogue available.
+3. Create an empty database and load `database/schema.sql` with a migration account. `database/seed.sql` loads clearly labelled examples for a demonstration environment. Import the reviewed batches from `database/verified/` in filename order and keep `CATALOG_INCLUDE_SAMPLES=false` in production. For an existing baseline database, apply migration 002 before importing.
 4. Create a separate application account with `SELECT` access to the catalogue. Store its credentials in Secrets Manager. Configure `DB_SECRET_ARN`, `DB_NAME` and the RDS endpoint on the backend. Mount the current RDS CA bundle at the path given by `DB_SSL_CA_PATH` and set `DB_SSL_VERIFY_IDENTITY=true`. Test reconnection after rotating the secret.
 5. Assign the backend compute an IAM role. Allow `secretsmanager:GetSecretValue` only on its database secret. If using a customer-managed KMS key, allow `kms:Decrypt` on that key via the Secrets Manager service in the selected region.
 

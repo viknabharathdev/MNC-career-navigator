@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 const dbFile = name => new URL(`../../../database/${name}`, import.meta.url);
 
@@ -8,8 +8,11 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     const db = new DatabaseSync(':memory:');
     db.exec('PRAGMA foreign_keys=ON');
     db.exec(await readFile(dbFile('schema.sql'), 'utf8'));
-    const seed = await readFile(dbFile('seed.sql'), 'utf8');
-    db.exec(seed.replace('START TRANSACTION;', 'BEGIN TRANSACTION;'));
+    const verifiedSeeds = (await readdir(dbFile('verified/'))).filter(name => name.endsWith('.sql')).sort();
+    for (const filename of ['seed.sql', ...verifiedSeeds.map(name => 'verified/' + name)]) {
+      const sql = await readFile(dbFile(filename), 'utf8');
+      db.exec(sql.replace('START TRANSACTION;', 'BEGIN TRANSACTION;'));
+    }
     return {
       mode,
       query: async (sql, params = []) => db.prepare(sql).all(...params),
@@ -44,6 +47,7 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
   });
   return {
     mode,
+    includeSamples: process.env.CATALOG_INCLUDE_SAMPLES === 'true',
     query: async (sql, params = []) => (await pool.execute(sql, params))[0],
     close: () => pool.end()
   };

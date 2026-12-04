@@ -25,7 +25,7 @@ function App() {
     const label = {'/':'Home','/assistant':'AI Assistant','/resources':'Learning resources','/roles':'Career roles','/resume':'Résumé guidance','/explore/nearby':'Nearby companies','/explore/india':'Explore India','/explore/global':'Explore worldwide'}[pathname] ?? (pathname.startsWith('/companies/')?'Company profile':pathname.startsWith('/roles/')?'Career role':'Page');
     document.title = label + ' · MNC Career Navigator';
   },[pathname]);
-  return <><a href="#main-content" className="sr-only focus:not-sr-only">Skip to content</a><Navbar/><main id="main-content"><Suspense fallback={<div className="container py-16" role="status">Opening page…</div>}><Routes>
+  return <><a href="#main-content" className="sr-only focus:not-sr-only">Skip to content</a><Navbar/><main id="main-content" tabIndex={-1}><Suspense fallback={<div className="container py-16" role="status">Opening page…</div>}><Routes>
     <Route path="/" element={<Home/>}/><Route path="/explore/:mode" element={<Explore/>}/><Route path="/companies/:id" element={<CompanyProfile/>}/>
     <Route path="/roles" element={<Roles/>}/><Route path="/roles/:id" element={<RoleDetail/>}/><Route path="/resources" element={<Resources/>}/>
     <Route path="/assistant" element={<Assistant/>}/><Route path="/resume" element={<Resume/>}/><Route path="*" element={<MissingPage/>}/>

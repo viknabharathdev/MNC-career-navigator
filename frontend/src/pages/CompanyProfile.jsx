@@ -20,9 +20,15 @@ function ProfileOffices({ company, origin }) {
   const filtered = offices.filter(office => !selected || office.country === selected);
   return <section className="ex-profile-card">
     <SectionTitle icon={MapPin}>Office locations</SectionTitle>
-    <p className="ex-text">City-level locations for exploration. Distances use approximate office coordinates.</p>
+    <p className="ex-text">Distances use approximate office coordinates.</p>
     {countries.length > 1 && <label className="ex-compact-field"><span>Region</span><select value={selected} onChange={e => setSelected(e.target.value)}><option value="">All countries</option>{countries.map(country => <option key={country}>{country}</option>)}</select></label>}
-    <ul className="ex-office-list">{filtered.map(office => <li key={office.id}><span className="ex-office-pin"><MapPin size={16}/></span><div><strong>{office.city}</strong><small>{unique([office.state,office.country]).join(', ')}</small></div>{office.distanceKm != null && <span className="ex-office-distance">{formatDistance(office.distanceKm)}</span>}</li>)}</ul>
+    <ul className="ex-office-list">{filtered.map(office => <li key={office.id}><span className="ex-office-pin"><MapPin size={16}/></span><div><strong>{office.city}</strong><small>{unique([office.state,office.country]).join(', ')}</small>
+      {office.address && <small>{office.address}{office.postalCode && ' · ' + office.postalCode}</small>}
+      {office.addressSource && <small className="ex-office-sources">
+        <External href={office.addressSource.url}>Address source</External>
+        <External href={office.coordinateSource?.url}>{office.coordinateSource?.label.includes('OpenStreetMap') ? 'Map source © OpenStreetMap contributors' : 'Map source'}</External>
+        <span>Checked {office.addressSource.verifiedAt}</span>
+      </small>}</div>{office.distanceKm != null && <span className="ex-office-distance">{formatDistance(office.distanceKm)}</span>}</li>)}</ul>
     {origin && <p className="ex-subtle">Straight-line distances from {origin.label}.</p>}
     {!origin && <Link className="ex-inline-link" to="/explore/nearby">Explore from your location <ArrowRight size={15}/></Link>}
   </section>;
@@ -34,16 +40,16 @@ function CompanyRoles({ company }) {
   const offices = company.locations || [];
   const filtered = roles.filter(role => (!department || role.department === department) && (!office || role.locations?.some(place => String(place.id) === office)));
   return <section className="ex-profile-card ex-span-wide"><SectionTitle icon={BriefcaseBusiness}>Career roles</SectionTitle>
-    <p className="ex-text">Explore example roles and levels by department and office. Company-specific reporting lines are unverified.</p>
+    <p className="ex-text">{company.status === 'verified' ? 'Explore source-backed role requirements by department and office.' : 'Explore example roles and levels by department and office.'}</p>
     <div className="ex-role-filters"><label className="ex-compact-field"><span>Department</span><select value={department} onChange={e => setDepartment(e.target.value)}><option value="">All departments</option>{unique(roles.map(role => role.department)).map(item => <option key={item}>{item}</option>)}</select></label>
     <label className="ex-compact-field"><span>Office</span><select value={office} onChange={e => setOffice(e.target.value)}><option value="">All locations</option>{offices.map(item => <option key={item.id} value={item.id}>{item.city}, {item.country}</option>)}</select></label></div>
     <div className="ex-role-list">{filtered.map(role => <Link key={role.id} to={'/roles/' + role.id}><div><strong>{role.name}</strong><small>{unique([role.department,role.level,unique((role.locations || []).map(location => location.city)).join(', ')]).join(' · ')}</small></div><ArrowRight size={17}/></Link>)}
-    {!filtered.length && <p className="ex-subtle">No catalog roles match this selection.</p>}</div></section>;
+    {!filtered.length && <p className="ex-subtle">{company.status === 'verified' && !roles.length ? 'Source-backed office roles are pending.' : 'No catalog roles match this selection.'}</p>}</div></section>;
 }
 function ProfileContent({ company, back, origin }) {
   return <>
     <nav className="ex-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={13}/><Link to={back}>Company explorer</Link><ChevronRight size={13}/><span>{company.name}</span></nav>
-    <header className="ex-profile-hero"><div className="ex-profile-heading"><CompanyMark company={company}/><div><span className="ex-category">{company.industry}</span><h1>{company.name}</h1></div></div>
+    <header className="ex-profile-hero"><div className="ex-profile-heading"><CompanyMark company={company}/><div><span className="ex-category">{company.industry}{company.status === 'verified' && ' · Source verified'}</span><h1>{company.name}</h1></div></div>
       <div className="ex-profile-details"><span><Building2 size={16}/>{company.type}</span><span><MapPin size={16}/>{company.headquarters}</span>{company.founded && <span><CalendarDays size={16}/>Founded {company.founded}</span>}</div>
       <div className="ex-profile-actions"><External href={company.website} className="ex-solid-link">Official website</External><External href={company.linkedin} className="ex-ghost">LinkedIn</External></div>
     </header>

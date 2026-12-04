@@ -38,7 +38,7 @@ export function LearningResourceCard({ resource }) {
   return <article className="guide-card resource-card">
     <div className="guide-card-top"><span className="guide-icon cyan"><BookOpen/></span><span className="guide-label">{resource.cost}</span></div>
     <div><p className="guide-meta">{resource.provider}</p><h3><a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title}</a></h3></div>
-    <div className="guide-small"><span>{resource.level}</span><span>{resource.certification}</span></div>
+    <div className="guide-small"><span>{resource.level}</span><span>{resource.certification}</span><span>{resource.source ? 'Checked ' + resource.source.verifiedAt : 'Link pending verification'}</span></div>
     <div className="guide-card-bottom"><div className="guide-tags">{resource.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div><a className="guide-circle" aria-label={'Open ' + resource.title} href={resource.url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a></div>
   </article>;
 }

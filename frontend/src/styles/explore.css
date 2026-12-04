@@ -149,3 +149,6 @@
   .ex-profile-hero .ex-profile-details { flex-direction: column; align-items: flex-start; }
   .ex-location-search { width: 100%; flex: auto; }
 }
+.ex-office-sources { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+.ex-office-sources a { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--primary); }
+.ex-office-sources a:hover { text-decoration: underline; }

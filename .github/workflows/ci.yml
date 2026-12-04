@@ -40,11 +40,16 @@ jobs:
           DB_HOST: 127.0.0.1
           DB_USER: career_reader
           CATALOG_MODE: mysql
+          CATALOG_INCLUDE_SAMPLES: "true"
           PORT: '4100'
         run: |
           set -eu
-          docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/schema.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/migrations/001_initial_catalog.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/migrations/002_record_provenance.sql
           docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < database/seed.sql
+          for seed_file in database/verified/*.sql; do
+            docker exec -i "$MYSQL_CONTAINER" mysql -u root "$DB_NAME" < "$seed_file"
+          done
           export DB_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$DB_PASSWORD"
           docker exec -i "$MYSQL_CONTAINER" mysql -u root <<SQL

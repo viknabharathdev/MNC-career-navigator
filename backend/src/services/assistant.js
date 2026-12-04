@@ -1,65 +1,102 @@
 import { browseCompanies, normalise } from './discovery.js';
 
-const ignore = new Set('a an and are can could do does for from have how i in is it learn me my of on or please should the to what where which who with would company companies skills roles role careers career resources need start nearby near salaries salary'.split(' '));
+const ignore = new Set(('a an and are can could do does for from have how i in is it learn learning me my of on or please should the to what where which who with would ' +
+  'company companies skills skill roles role careers career resources need start nearby near salaries salary pay compensation show about find explore').split(' '));
+const keyText = value => normalise(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const mentions = (query, value) => {
+  const key = keyText(value);
+  return key && (' ' + query + ' ').includes(' ' + key + ' ');
+};
+const formatName = record => record.name + (record.status === 'sample' ? ' (sample)' : '');
 
 export async function recommend(catalog, message, origin, model) {
-  const words = [...new Set(normalise(message).match(/[a-z0-9]+/g) || [])].filter(word => !ignore.has(word));
+  const query = keyText(message);
+  const words = [...new Set(query.split(' '))].filter(word => word && !ignore.has(word));
   const nearby = /\b(nearby|near me|around me)\b/i.test(message);
   if (nearby && !origin) return {
     mode: 'search', answer: 'Choose a starting point in Nearby companies and enable location sharing here to search within 500 km.',
-    companies: [], roles: [], resources: []
+    companies: [], roles: [], resources: [], sources: []
   };
-  const companies = browseCompanies(catalog, nearby ? { mode: 'nearby', origin, radius: 500 } : {});
+
+  const officeMatches = office => [office.city, office.state, office.district, office.country].some(place => mentions(query, place));
+  const names = catalog.companies.filter(company => mentions(query, company.name));
+  const namesIds = new Set(names.map(company => company.id));
+  const hasPlace = catalog.companies.some(company => company.locations.some(officeMatches));
+  const companies = browseCompanies(catalog, nearby ? { mode: 'nearby', origin, radius: 500 } : {})
+    .filter(company => (!namesIds.size || namesIds.has(company.id)) && (!hasPlace || company.locations.some(officeMatches)));
+  const officeIds = new Set(companies.flatMap(company => company.locations.filter(office => !hasPlace || officeMatches(office)).map(office => office.id)));
+  const namedRoles = catalog.roles.filter(role => mentions(query, role.name));
+  const roles = catalog.roles.filter(role => !namesIds.size && !hasPlace && !nearby || role.locations.some(office => officeIds.has(office.id)));
+
   const candidates = [
     ...companies.map(item => ({ kind: 'companies', item, title: item.name, context: [
       item.industry, item.headquarters, ...item.locations.map(place => place.city), ...item.roles.map(role => role.name)
     ] })),
-    ...catalog.roles.map(item => ({ kind: 'roles', item, title: item.name, context: [item.department, ...item.skills] })),
+    ...roles.map(item => ({ kind: 'roles', item, title: item.name, context: [item.department, ...item.skills] })),
     ...catalog.resources.map(item => ({ kind: 'resources', item, title: item.title, context: [item.provider, ...item.skills] }))
-  ].map(candidate => {
-    const title = normalise(candidate.title);
-    const context = normalise(candidate.context.join(' '));
-    const score = words.reduce((total, word) => total + (title.includes(word) ? 4 : context.includes(word) ? 1 : 0), 0);
-    return { ...candidate, key: candidate.kind + ':' + candidate.item.id, score };
-  }).sort((a, b) => b.score - a.score);
+  ].map(candidate => ({
+    ...candidate, key: candidate.kind + ':' + candidate.item.id,
+    score: words.reduce((total, word) => total + (mentions(keyText(candidate.title), word) ? 4 :
+      mentions(keyText(candidate.context.join(' ')), word) ? 1 : 0), 0)
+  })).sort((a, b) => b.score - a.score);
   const desired = /\b(learn|learning|course|courses|tutorial|resources)\b/i.test(message) ? 'resources'
-    : /\b(skill|skills|salary|salaries|role|roles|experience)\b/i.test(message) ? 'roles' : 'companies';
+    : /\b(skill|skills|salary|salaries|pay|compensation|role|roles|experience)\b/i.test(message) ? 'roles' : 'companies';
+  const scoped = namesIds.size || hasPlace || nearby;
   const matched = candidates.filter(candidate => candidate.score > 0 ||
-    (!words.length && candidate.kind === desired));
+    candidate.kind === desired && (!words.length || scoped && desired === 'companies'));
   let selected = matched;
   let mode = 'search';
   if (model && matched.length) {
     try {
-      const byKey = new Map(matched.map(candidate => [candidate.key, candidate]));
-      selected = (await model(message, matched.slice(0, 20).map(({ key, title, context }) => ({ key, title, context }))))
-        .map(key => byKey.get(key)).filter(Boolean);
-      mode = 'bedrock';
+      const sent = matched.slice(0, 20);
+      const byKey = new Map(sent.map(candidate => [candidate.key, candidate]));
+      const keys = await model(message, sent.map(({ key, title, context }) => ({ key, title, context })));
+      const ranked = [...new Set(keys)].map(key => byKey.get(key)).filter(Boolean);
+      if (ranked.length) {
+        selected = ranked;
+        mode = 'bedrock';
+      }
     } catch {
       // Catalogue search remains available when inference fails.
     }
   }
-  const links = Object.fromEntries(['companies', 'roles', 'resources'].map(kind => [
-    kind, selected.filter(candidate => candidate.kind === kind).slice(0, 4).map(({ item, title }) =>
-      kind === 'resources' ? { id: item.id, title, url: item.url } : { id: item.id, name: title })
+  const results = Object.fromEntries(['companies', 'roles', 'resources'].map(kind => [
+    kind, selected.filter(candidate => candidate.kind === kind).slice(0, 4).map(({ item }) => item)
   ]));
+  const sources = new Map();
+  const addSource = source => { if (source?.url) sources.set(source.url, source); };
+  for (const company of results.companies) company.sources.filter(source => source.status === 'verified').forEach(addSource);
+  for (const item of [...results.roles, ...results.resources]) addSource(item.source);
+
   const parts = [];
-  if (links.companies.length) parts.push('Companies to explore: ' + links.companies.map(({ id, name }) => {
-    const company = companies.find(item => item.id === id);
-    return nearby ? name + ' (about ' + Math.round(company.distanceKm) + ' km away)' : name;
-  }).join(', ') + '.');
-  if (links.roles.length) {
-    const role = catalog.roles.find(item => item.id === links.roles[0].id);
-    let detail = role.name + ' includes skills such as ' + role.skills.slice(0, 4).join(', ') + '.';
-    if (/\b(salary|salaries|pay|package)\b/i.test(message) && role.salaries.length) {
-      const salary = role.salaries[0];
-      detail += ' One ' + (salary.status === 'sample' ? 'illustrative' : 'reported') + ' estimate for ' + salary.city +
-        ' is ' + salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ').';
+  if (results.companies.length) parts.push('Companies to explore: ' + results.companies.map(company =>
+    formatName(company) + (nearby ? ' (about ' + Math.round(company.distanceKm) + ' km away)' : '')
+  ).join(', ') + '.');
+  const role = results.roles[0];
+  if (role?.skills.length) parts.push(formatName(role) + ' includes skills such as ' + role.skills.slice(0, 4).join(', ') + '.');
+  if (/\b(salary|salaries|pay|package|compensation)\b/i.test(message)) {
+    const salaryRole = namedRoles.length === 1 && namedRoles[0].status === 'verified' ? namedRoles[0] : undefined;
+    const salary = salaryRole?.salaries.find(band => band.status === 'verified' && band.source &&
+      officeIds.has(band.locationId));
+    if (salary) {
+      parts.push(salaryRole.name + ' at ' + salary.companyName + ' in ' + salary.city + ' has a source-backed estimate of ' +
+        salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ').');
+      addSource({ label: 'Compensation source', url: salary.source, verifiedAt: salary.verifiedAt });
+    } else {
+      parts.push('There is no verified salary estimate for that role and location in the catalogue. Try including the exact role and office.');
     }
-    parts.push(detail);
   }
-  if (links.resources.length) parts.push('Start with ' + links.resources[0].title + '.');
+  if (results.resources.length) {
+    const resource = results.resources[0];
+    parts.push('Start with ' + resource.title + (resource.status === 'sample' ? ' (link pending verification)' : '') + '.');
+  }
+  const links = {
+    companies: results.companies.map(({ id, name, status }) => ({ id, name, status })),
+    roles: results.roles.map(({ id, name, status }) => ({ id, name, status })),
+    resources: results.resources.map(({ id, title, url, status }) => ({ id, title, url, status }))
+  };
   return {
-    mode, ...links, answer: parts.length ? parts.join(' ') :
+    mode, ...links, sources: [...sources.values()], answer: parts.length ? parts.join(' ') :
       'The catalogue has no matching records. Try a company, city, career role or skill by name.'
   };
 }

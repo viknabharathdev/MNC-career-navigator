@@ -57,8 +57,14 @@ CREATE TABLE company_locations (
   country VARCHAR(100) NOT NULL,
   lat DECIMAL(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90),
   lng DECIMAL(9,6) NOT NULL CHECK (lng BETWEEN -180 AND 180),
+  street_address VARCHAR(350),
+  postal_code VARCHAR(24),
+  address_source_id VARCHAR(90),
+  coordinate_source_id VARCHAR(90),
   FOREIGN KEY (company_id) REFERENCES companies(id),
-  UNIQUE (company_id,id)
+  UNIQUE (company_id,id),
+  FOREIGN KEY (address_source_id) REFERENCES data_sources(id),
+  FOREIGN KEY (coordinate_source_id) REFERENCES data_sources(id)
 );
 CREATE TABLE roles (
   id VARCHAR(90) PRIMARY KEY,
@@ -68,7 +74,9 @@ CREATE TABLE roles (
   experience VARCHAR(200) NOT NULL,
   level_name VARCHAR(80) NOT NULL,
   education TEXT NOT NULL,
-  FOREIGN KEY (department_id) REFERENCES departments(id)
+  source_id VARCHAR(90),
+  FOREIGN KEY (department_id) REFERENCES departments(id),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
 );
 CREATE TABLE role_details (
   role_id VARCHAR(90) NOT NULL,
@@ -89,9 +97,11 @@ CREATE TABLE role_locations (
   company_id VARCHAR(90) NOT NULL,
   role_id VARCHAR(90) NOT NULL,
   location_id VARCHAR(90) NOT NULL,
+  source_id VARCHAR(90),
   PRIMARY KEY (company_id,role_id,location_id),
   FOREIGN KEY (company_id,role_id) REFERENCES company_roles(company_id,role_id),
-  FOREIGN KEY (company_id,location_id) REFERENCES company_locations(company_id,id)
+  FOREIGN KEY (company_id,location_id) REFERENCES company_locations(company_id,id),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
 );
 CREATE TABLE salary_ranges (
   id VARCHAR(90) PRIMARY KEY,
@@ -127,7 +137,9 @@ CREATE TABLE learning_resources (
   url VARCHAR(500) NOT NULL,
   level_name VARCHAR(80) NOT NULL,
   cost VARCHAR(100) NOT NULL,
-  certification VARCHAR(160) NOT NULL
+  certification VARCHAR(160) NOT NULL,
+  source_id VARCHAR(90),
+  FOREIGN KEY (source_id) REFERENCES data_sources(id)
 );
 CREATE TABLE resource_skills (
   resource_id VARCHAR(90) NOT NULL,

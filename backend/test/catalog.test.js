@@ -79,3 +79,13 @@ test('invalid queries and unknown records get client errors', async () => {
   await get('companies/unknown', 404);
   await get('unknown', 404);
 });
+
+test('sample salaries are never quoted by the assistant', async () => {
+  const response = await fetch(base + 'assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({message:'What is the Software Engineer salary at Microsoft in Bengaluru?'}) });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.match(result.answer, /no verified salary estimate/i);
+  assert.doesNotMatch(result.answer, /LPA|INR|USD/i);
+  assert.ok(result.companies.every(company => company.id === 'microsoft' && company.status === 'sample'));
+});
