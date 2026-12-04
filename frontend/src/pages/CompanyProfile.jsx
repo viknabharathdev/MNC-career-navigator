@@ -13,7 +13,7 @@ function External({ href, children, className }) {
 function SectionTitle({ icon: Icon, children }) {
   return <div className="ex-section-title"><span className="ex-tile-icon"><Icon size={20}/></span><h2>{children}</h2></div>;
 }
-function ProfileOffices({ company, origin }) {
+function ProfileOffices({ company, origin, setRoleOffice }) {
   const offices = company.locations;
   const countries = unique(offices.map(office => office.country));
   const [selected,setSelected] = useState('');
@@ -29,18 +29,21 @@ function ProfileOffices({ company, origin }) {
         <External href={office.coordinateSource?.url}>{office.coordinateSource?.label.includes('OpenStreetMap') ? 'Map source © OpenStreetMap contributors' : 'Map source'}</External>
         {!office.coordinateSource && <span>Verified coordinates: Not publicly available</span>}
         <span>Checked {office.addressSource.verifiedAt}</span>
-      </small>}</div>{office.distanceKm != null && <span className="ex-office-distance">{formatDistance(office.distanceKm)}</span>}</li>)}</ul>
+      </small>}
+      {company.roles.some(role => role.locations.some(place => place.id === office.id)) &&
+        <a className="ex-inline-link" href="#company-career-roles" onClick={() => setRoleOffice(office.id)}>Career roles at this office <ArrowRight size={15}/></a>}
+      </div>{office.distanceKm != null && <span className="ex-office-distance">{formatDistance(office.distanceKm)}</span>}</li>)}</ul>
     {origin && <p className="ex-subtle">Straight-line distances from {origin.label}.</p>}
     {!origin && <Link className="ex-inline-link" to="/explore/nearby">Explore from your location <ArrowRight size={15}/></Link>}
+    {company.roles.length > 0 && <a className="ex-inline-link" href="#company-career-roles" onClick={() => setRoleOffice('')}>Explore company career roles <ArrowRight size={15}/></a>}
   </section>;
 }
-function CompanyRoles({ company }) {
+function CompanyRoles({ company, office, setOffice }) {
   const [department,setDepartment] = useState('');
-  const [office,setOffice] = useState('');
   const roles = company.roles || [];
   const offices = company.locations || [];
   const filtered = roles.filter(role => (!department || role.department === department) && (!office || role.locations?.some(place => String(place.id) === office)));
-  return <section className="ex-profile-card ex-span-wide"><SectionTitle icon={BriefcaseBusiness}>Career roles</SectionTitle>
+  return <section id="company-career-roles" className="ex-profile-card ex-span-wide"><SectionTitle icon={BriefcaseBusiness}>Career roles</SectionTitle>
     <p className="ex-text">{company.status === 'verified' ? 'Explore published career paths. An office appears only when the source identifies it.' : 'Explore example roles and levels by department and office.'}</p>
     <div className="ex-role-filters"><label className="ex-compact-field"><span>Department</span><select value={department} onChange={e => setDepartment(e.target.value)}><option value="">All departments</option>{unique(roles.map(role => role.department)).map(item => <option key={item}>{item}</option>)}</select></label>
     <label className="ex-compact-field"><span>Office</span><select value={office} onChange={e => setOffice(e.target.value)}><option value="">All locations</option>{offices.map(item => <option key={item.id} value={item.id}>{item.city}, {item.country}</option>)}</select></label></div>
@@ -48,6 +51,7 @@ function CompanyRoles({ company }) {
     {!filtered.length && <p className="ex-subtle">{company.status === 'verified' && !roles.length ? 'Not publicly available' : 'No catalog roles match this selection.'}</p>}</div></section>;
 }
 function ProfileContent({ company, back, origin }) {
+  const [office,setOffice] = useState('');
   return <>
     <nav className="ex-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={13}/><Link to={back}>Company explorer</Link><ChevronRight size={13}/><span>{company.name}</span></nav>
     <header className="ex-profile-hero"><div className="ex-profile-heading"><CompanyMark company={company}/><div><span className="ex-category">{company.industry}{company.status === 'verified' && ' · Source verified'}</span><h1>{company.name}</h1></div></div>
@@ -58,8 +62,8 @@ function ProfileContent({ company, back, origin }) {
       <h3 className="ex-small-heading"><Package size={16}/>Products and services</h3><ul className="ex-products">{company.products.map(product => <li key={product}><Check size={15}/>{product}</li>)}</ul>
       <h3 className="ex-small-heading"><UsersRound size={16}/>Departments</h3><div className="ex-tags">{company.departments.map(dept => <span key={dept}>{dept}</span>)}</div>
     </section>
-    <ProfileOffices company={company} origin={origin}/>
-    <CompanyRoles company={company}/>
+    <ProfileOffices company={company} origin={origin} setRoleOffice={setOffice}/>
+    <CompanyRoles company={company} office={office} setOffice={setOffice}/>
     <section className="ex-profile-card"><SectionTitle icon={Globe2}>Business contacts</SectionTitle><div className="ex-external-links">{company.contacts.map(contact => <External key={contact.url} href={contact.url}>{contact.label}</External>)}{!company.contacts.length && <External href={company.website}>Visit the company website</External>}</div></section>
     <section className="ex-profile-card"><SectionTitle icon={LinkIcon}>Sources and verification</SectionTitle>
       {company.status === 'sample' && <p className="ex-text">Illustrative company profile. Use the official sources to confirm details.</p>}

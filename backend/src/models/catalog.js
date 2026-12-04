@@ -118,13 +118,16 @@ async function readCatalog(db) {
         city: office.city, country: office.country, min: Number(band.min_amount), max: Number(band.max_amount),
         currency: band.currency, unit: band.unit, experience: band.experience, status: verified ? 'verified' : 'sample',
         evidenceKind: verified ? band.evidence_kind : null,
-        source: verified ? evidence.url : null, verifiedAt: verified ? evidence.verifiedAt : null
+        source: verified ? evidence.url : null, verifiedAt: verified ? evidence.verifiedAt : null,
+        publishedAt: verified ? band.published_at : null
       }];
     });
     return [{
       id: row.id, name: row.name, description: row.description, department: departments.get(row.department_id).name,
       level: row.level_name, experience: row.experience, education: row.education, skills: required,
       responsibilities: detailList('responsibilities'), softSkills: detailList('softSkills'), certifications: detailList('certifications'),
+      postingPlaces: source ? detailList('postingPlace') : [],
+      publishedAt: source ? detailList('publishedAt')[0] : undefined,
       progression: careerPaths(row.id)
         .sort((a, b) => (a.position_no ?? Infinity) - (b.position_no ?? Infinity))
         .map(link => link.next_role),
@@ -142,7 +145,8 @@ async function readCatalog(db) {
         if (company?.status !== 'verified' || !evidence) return [];
         return [{ id: band.id, companyId: company.id, companyName: company.name, country: band.country,
           qualification: band.qualification, experience: band.experience, min: Number(band.min_amount),
-          max: Number(band.max_amount), currency: band.currency, unit: band.unit, source: evidence }];
+          max: Number(band.max_amount), currency: band.currency, unit: band.unit,
+          publishedAt: band.published_at, source: evidence }];
       }).sort((a, b) => a.id.localeCompare(b.id)) : [],
       resources: resources.filter(resource => resource.skills.some(skill => required.includes(skill))),
       status: source ? 'verified' : 'sample', source

@@ -118,6 +118,7 @@ CREATE TABLE salary_ranges (
   data_status VARCHAR(20) NOT NULL DEFAULT 'sample',
   source_id VARCHAR(90),
   evidence_kind VARCHAR(24) CHECK (evidence_kind IN ('employer-published', 'third-party-estimate')),
+  published_at DATE,
   CHECK (min_amount >= 0 AND max_amount >= min_amount),
   FOREIGN KEY (company_id,role_id,location_id) REFERENCES role_locations(company_id,role_id,location_id),
   FOREIGN KEY (source_id) REFERENCES data_sources(id)
@@ -175,6 +176,7 @@ CREATE TABLE programme_compensation (
   currency VARCHAR(3) NOT NULL,
   unit VARCHAR(30) NOT NULL,
   source_id VARCHAR(90) NOT NULL,
+  published_at DATE,
   CHECK (min_amount >= 0 AND max_amount >= min_amount),
   FOREIGN KEY (company_id,role_id) REFERENCES company_roles(company_id,role_id),
   FOREIGN KEY (source_id) REFERENCES data_sources(id)

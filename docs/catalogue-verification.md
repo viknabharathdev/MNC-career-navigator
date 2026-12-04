@@ -1,6 +1,6 @@
 # Catalogue verification
 
-Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 006 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
+Verified batches in `database/verified/` can be loaded into a fresh MySQL catalogue or a demonstration database. Apply each file once, in filename order. Load `database/schema.sql` for a fresh database. On a database initialized with baseline 001, apply migrations 002 through 007 first. Apply `database/seed.sql` only when demonstration records are wanted and before the verified batches. The development server combines them locally. MySQL reads only verified data by default.
 
 ## Evidence rules
 
@@ -52,3 +52,8 @@ A named [TCS House map listing](https://www.bing.com/maps?q=TCS+House&ss=ypid.YN
 The later directory batches source Indian and international offices from the employer’s public pages. The Cisco legal mailing address stays out of explorer results, and the Amazon workspace entry specifies the published reception address. Records with only an official address display in the India and worldwide explorers. Nearby results require a separately corroborated point.
 
 The Infosys CFO and CHRO profiles establish responsibilities. The closed TCS Talent Acquisition programme establishes qualifications and experience for the published cohorts. These role sources give no office assignment or compensation band. The learning catalogue uses official Oracle and AWS code repositories when the consumer training pages cannot be content-checked.
+
+
+## Career postings and compensation dates
+
+Employer postings are reviewed examples of responsibilities and qualifications. A named city describes the employer’s stated work location and cannot establish a particular office assignment. Use an independently sourced office association when the source identifies the exact office. Save compensation publication dates when supplied by the source. The verification date records when the catalogue checked that source.

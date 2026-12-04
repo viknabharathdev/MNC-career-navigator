@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { X } from 'lucide-react';
 import useCareerCatalog from '../hooks/useCareerCatalog';
 import { CatalogFilters, CatalogState, GuidanceHero, LearningResourceCard } from '../components/GuidanceLayout';
@@ -26,6 +26,7 @@ export default function Resources() {
       {skill && <button className="guide-active-filter" onClick={() => update('skill', '')} aria-label={'Remove skill filter ' + skill}>{skill}<X size={13}/></button>}
       <CatalogState query={query} empty={!filtered.length} reset={() => setParams({})}/>
       {!!filtered.length && <><p className="guide-count" aria-live="polite">{filtered.length} learning {filtered.length === 1 ? 'resource' : 'resources'}</p><div className="guide-card-grid">{filtered.map(item => <LearningResourceCard resource={item} key={item.id}/>)}</div></>}
+      {skill && <Link className="guide-inline-link" to="/resume">Resume guidance</Link>}
     </section>
   </div>;
 }

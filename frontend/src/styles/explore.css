@@ -87,6 +87,7 @@
 .ex-place-list button:hover, .ex-role-list a:hover { background: var(--tint); }
 .ex-place-list button > span, .ex-office-list li > div, .ex-role-list a > div { flex: 1; }
 .ex-place-list small, .ex-office-list small, .ex-role-list small, .ex-sources small { display: block; color: var(--muted); font-size: var(--text-xs); }
+.ex-role-list a:hover small { color: var(--ink); }
 .ex-results { margin-top: var(--space-8); }
 .ex-results-head { justify-content: space-between; margin-bottom: var(--space-2); }
 .ex-view-switch { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }

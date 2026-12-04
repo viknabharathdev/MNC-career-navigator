@@ -14,26 +14,26 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Geographical accuracy and career data enrichment. The company, office-address and learning-resource milestones are complete. Office pins and career evidence remain in progress.
+Geographical accuracy and career data enrichment. The company, office-address, 50-role and learning-resource milestones are complete. The 50-pin target and India office-level salary evidence remain in progress.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
 - The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Twenty-nine offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
-- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes seven career roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
+- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 52 career roles across eight companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
 ## Pending tasks
 
-- Continue verifying exact office pins, and use employer sources to broaden career coverage across the 25 verified companies.
+- Verify 21 additional exact office pins to reach 50. Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
 
 ## Exact next development step
 
-Start with the published Zoho Tenkasi address at Silaraipuravu Village, Mathalamparai, PIN 627814. Find an independently named campus or survey-number-matched footprint using government or open mapping evidence. If the campus remains ambiguous, keep the current address and continue with Cognizant’s official office records and mid-career role requirements. Record employer compensation at the scope published by its source.
+Request or find an employer or Tenkasi district property document that ties the Silaraipuravu Village campus at PIN 627814 to a survey number or named footprint. Resolve that match before storing the Zoho point. Continue with a tower-level directory for World Trade Center Kochi and the four published Infosys addresses, and seek dated compensation with explicit Indian role and location scope.
 
 ## Completed after recovery
 
@@ -148,3 +148,12 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Batch 016 adds 12 pins from independently matched OpenStreetMap office features and exact street addresses. It includes Chennai, Coimbatore, Bengaluru, Hyderabad, Mumbai and New Delhi, plus four European addresses. Accenture and Tech Mahindra share the same verified TIDEL Park building point. The catalogue has 29 sourced pins.
 - The renewed source checks did not resolve the conflicting Tenkasi locality or identify the exact buildings for all four pending Infosys offices. Their published addresses remain searchable. The checkout retains the 500 km default and has a regression check for discovery from the shared Coimbatore building.
 - Passed 19 tests, both MySQL 8.4 import paths, verified catalogue API checks and the production build.
+
+
+### Career evidence and student navigation
+
+- Batch 017 adds 45 employer-backed role records. Google, Microsoft, TCS and employer governance disclosures supply the evidence. The catalogue contains 52 verified roles. They include fresh graduate programmes, engineering, cloud, data, security, HR, finance, sales, marketing and executive leadership.
+- Role posting cities and date stamps are separate from address-level office evidence. Company profiles link from offices to applicable career details and from skills to learning and resume guidance. The assistant cites the employer data and identifies general learning recommendations. Posting cities cannot qualify an office for the salary filters.
+- Migration 007 records a salary source publication date separately from the date it was checked. The source for TCS’s existing programme bands gives no reliable publication date. The new sources provided no sufficiently scoped India office salary ranges, so the filters retain the previous verified compensation and scope rules.
+- Passed 20 tests, the production build and both MySQL 8.4 import paths. Tested the verified-only MySQL API over TLS, including counts, role posting scope and date, nearby results and source citations.
+- Mobile Chromium confirmed the office-to-role-to-skill-to-learning-to-resume flow, the downloadable LaTeX starter, publication date labels and nearby discovery at TIDEL Park. Fixed the company role-card hover contrast with an existing design token. The three reviewed mobile routes passed automated WCAG A/AA checks.

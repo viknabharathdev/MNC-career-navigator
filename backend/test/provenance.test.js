@@ -50,7 +50,7 @@ test('verified projections keep office, role and salary evidence scoped to each 
   sqlite.exec(`
     UPDATE role_locations SET source_id='test-role-source' WHERE location_id='microsoft-bengaluru'
       AND role_id='software-engineer';
-    UPDATE salary_ranges SET data_status='verified', source_id='test-salary-source', evidence_kind='employer-published'
+    UPDATE salary_ranges SET data_status='verified', source_id='test-salary-source', evidence_kind='employer-published', published_at='2025-12-15'
       WHERE location_id='microsoft-bengaluru' AND role_id='software-engineer';
   `);
   catalog = await catalogReader(data)();
@@ -59,6 +59,7 @@ test('verified projections keep office, role and salary evidence scoped to each 
     async (_query, sent) => ['roles:unknown', ...sent.map(item => item.key)]);
   assert.equal(answer.mode, 'bedrock');
   assert.match(answer.answer, /employer-published range/);
+  assert.match(answer.answer, /published 2025-12-15/);
   assert.ok(answer.sources.some(source => source.url === 'https://example.test/salary'));
   sqlite.exec("UPDATE salary_ranges SET evidence_kind='third-party-estimate' WHERE source_id='test-salary-source'");
   const estimated = await recommend(await catalogReader(data)(), 'Software Engineer salary at Microsoft Bengaluru', null);

@@ -28,15 +28,18 @@ export async function recommend(catalog, message, origin, model) {
   const namedRoles = catalog.roles.filter(role => mentions(query, role.name));
   const officeScoped = hasPlace || nearby;
   const roles = catalog.roles.filter(role => {
-    if (officeScoped) return role.locations.some(office => officeIds.has(office.id));
-    return !namesIds.size || role.companies.some(company => namesIds.has(company.id));
+    const matchesCompany = !namesIds.size || role.companies.some(company => namesIds.has(company.id));
+    if (!officeScoped) return matchesCompany;
+    return role.locations.some(office => officeIds.has(office.id)) ||
+      (!nearby && matchesCompany && role.postingPlaces?.some(place => mentions(query, place.split(',')[0])));
   });
 
   const candidates = [
     ...companies.map(item => ({ kind: 'companies', item, title: item.name, context: [
       item.industry, item.headquarters, ...item.locations.map(place => place.city), ...item.roles.map(role => role.name)
     ] })),
-    ...roles.map(item => ({ kind: 'roles', item, title: item.name, context: [item.department, ...item.skills] })),
+    ...roles.map(item => ({ kind: 'roles', item, title: item.name, context: [item.department, ...item.skills,
+      ...item.companies.map(company => company.name), ...(item.postingPlaces ?? [])] })),
     ...catalog.resources.map(item => ({ kind: 'resources', item, title: item.title, context: [item.provider, ...item.skills] }))
   ].map(candidate => ({
     ...candidate, key: candidate.kind + ':' + candidate.item.id,
@@ -79,6 +82,9 @@ export async function recommend(catalog, message, origin, model) {
   const role = results.roles[0];
   if (role?.skills.length) parts.push(formatName(role) + ' includes skills such as ' + role.skills.slice(0, 4).join(', ') + '.');
   const verifiedRole = results.roles.find(item => item.status === 'verified' && namedRoles.includes(item));
+  if (verifiedRole?.postingPlaces?.length) {
+    parts.push('The employer posting lists ' + verifiedRole.postingPlaces.join(' and ') + '.');
+  }
   if (verifiedRole && /\b(experience|qualification|qualifications|education|degree|responsibilities|duties)\b/i.test(message)) {
     parts.push(verifiedRole.description);
     if (/\bexperience\b/i.test(message)) parts.push('Experience for this role: ' + verifiedRole.experience);
@@ -93,7 +99,8 @@ export async function recommend(catalog, message, origin, model) {
     if (salary) {
       const evidence = salary.evidenceKind === 'employer-published' ? 'an employer-published range' : 'a third-party estimate';
       parts.push(salaryRole.name + ' at ' + salary.companyName + ' in ' + salary.city + ' has ' + evidence + ' of ' +
-        salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ').');
+        salary.currency + ' ' + salary.min + '–' + salary.max + ' ' + salary.unit + ' (' + salary.experience + ')' +
+        (salary.publishedAt ? ', published ' + salary.publishedAt : '') + '.');
       addSource({ label: 'Compensation source', url: salary.source, verifiedAt: salary.verifiedAt });
     } else {
       const localRequest = nearby || catalog.companies.some(company => company.locations.some(office =>
@@ -114,7 +121,7 @@ export async function recommend(catalog, message, origin, model) {
   }
   if (results.resources.length) {
     const resource = results.resources[0];
-    parts.push('Start with ' + resource.title + (resource.status === 'sample' ? ' (link pending verification)' : '') + '.');
+    parts.push('For general learning, see ' + resource.title + (resource.status === 'sample' ? ' (link pending verification)' : '') + '.');
   }
   const links = {
     companies: results.companies.map(({ id, name, status }) => ({ id, name, status })),

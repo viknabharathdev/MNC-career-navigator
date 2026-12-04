@@ -325,3 +325,26 @@ test('new building pins drive nearby discovery and attribute shared office build
   const all = await get('companies?mode=worldwide&status=verified');
   assert.ok(all.flatMap(company => company.locations).filter(place => place.coordinateSource).length >= 29);
 });
+
+test('verified career examples distinguish posting cities from office and salary evidence', async () => {
+  const all = await get('roles');
+  assert.ok(all.filter(role => role.status === 'verified').length >= 50);
+  const path = 'roles/google-search-ai-infra-engineer';
+  const role = await get(path);
+  assert.deepEqual(role.postingPlaces, ['Bengaluru, Karnataka, India']);
+  assert.deepEqual(role.locations, []);
+  assert.deepEqual(role.salaries, []);
+  assert.ok(role.resources.some(resource => resource.id === 'cpython-tutorial'));
+  const ms = await get('roles/ms-fabric-senior-software-engineer');
+  assert.equal(ms.publishedAt, '2026-12-04');
+  const response = await fetch(base + 'assistant', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'What experience and salary does Google Senior Software Engineer, Search AI Infrastructure have in Bengaluru?' })
+  });
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(result.answer, /Five years in software development/);
+  assert.match(result.answer, /not publicly available/);
+  assert.ok(result.sources.some(source => source.url === role.source.url));
+  assert.deepEqual(await get('companies?mode=india&status=verified&role=' + encodeURIComponent(role.name)), []);
+});
