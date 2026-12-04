@@ -69,7 +69,7 @@ export default function Explore() {
     setParams(next);
   }
   function changeOrigin(value) { rememberOrigin(value); setOrigin(value); }
-  return <main className="container ex-page">
+  return <div className="container ex-page">
     <ExplorerHero mode={mode}/>
     <div className="ex-modebar"><nav className="ex-modes" aria-label="Exploration mode">{Object.entries(modes).map(([key,{icon:Icon,label}]) => <Link key={key} aria-current={mode === key ? 'page' : undefined} to={'/explore/' + key}><Icon size={16}/>{label}</Link>)}</nav>
     <span className="ex-source-note"><span/>Sample company directory</span></div>
@@ -89,5 +89,5 @@ export default function Explore() {
     companies.length === 0 ? <div className="ex-empty"><span className="ex-empty-icon"><SearchX/></span><h3>No matching companies</h3><p>{mode === 'nearby' ? 'Try another starting point, a wider radius or fewer filters.' : 'Try a different location or adjust the search filters.'}</p>{(visibleFilters.length > 0 || search) && <button className="ex-ghost" onClick={resetFilters}>Clear filters</button>}</div> :
     <><p className="ex-results-count" role="status">{companies.length} {companies.length === 1 ? 'company' : 'companies'}{mode === 'nearby' ? ' · Approximate straight-line distances' : ''}</p>{view === 'map' ? <CompanyMap offices={offices} mode={mode} origin={mode === 'nearby' ? origin : null}/> : <div className="ex-company-grid">{companies.map(company => <CompanyCard key={company.id} company={company} nearby={mode === 'nearby'}/>)}</div>}</>}
     </section>
-  </main>;
+  </div>;
 }

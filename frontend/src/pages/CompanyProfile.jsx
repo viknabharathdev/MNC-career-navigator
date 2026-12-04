@@ -69,7 +69,7 @@ export default function CompanyProfile() {
   const [retry,setRetry] = useState(0);
   const query = origin ? '?' + new URLSearchParams({ lat: origin.lat, lng: origin.lng }) : '';
   const result = useCatalog('/companies/' + encodeURIComponent(id) + query, retry);
-  return <main className="container ex-page ex-profile">
+  return <div className="container ex-page ex-profile">
     {result.loading ? <p className="ex-message" role="status">Loading company profile…</p> : result.error ? <section className="ex-empty"><CircleHelp size={26}/><h1>Company profile unavailable</h1><p>{result.error}</p><button className="ex-ghost" onClick={() => setRetry(v => v+1)}>Retry</button><Link className="ex-inline-link" to={back}>Return to explorer <ArrowRight size={15}/></Link></section> : <ProfileContent key={id} company={result.data} back={back} origin={origin}/>}
-  </main>;
+  </div>;
 }

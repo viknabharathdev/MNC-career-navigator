@@ -43,3 +43,9 @@ Implement the Express entry point and browse endpoints over the existing read mo
 - `npm test` passed five HTTP and location tests, including Bedrock failure fallback. Live MySQL and AWS checks are pending.
 
 Next, restore the explorer stylesheet and fix Inter resolution, then build and check all routes.
+
+### Explorer and production build
+
+- Added `frontend/src/styles/explore.css` for navigation, filters, search, map and profile cards. Updated the bundled map to derive its colors from the shared palette.
+- Fixed the Inter import and added the theme bootstrap asset for production CSP compatibility.
+- `npm run build` passed. Next, complete Overleaf and ATS shortlisting guidance and add an illustrative CEO profile.
