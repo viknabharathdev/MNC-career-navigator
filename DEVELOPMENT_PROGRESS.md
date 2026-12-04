@@ -14,24 +14,24 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Wire the recovered interfaces to the Express catalogue and verify local discovery end to end.
+Local product integration and validation are complete. The next phase is catalogue verification and staging readiness.
 
-## Known errors at recovery
+## Known errors and limitations
 
-- Vite could not resolve the Inter `latin.css` entry. Both explorer pages also imported a missing stylesheet.
-- `npm start` stopped because the Express server entry was absent.
-- `npm test` ran zero tests. Application behavior was unverified.
+- The recovered Inter import, missing explorer stylesheet, missing API entry point, and empty test suite were fixed.
+- MySQL 8.4 initially rejected authentication over an unencrypted connection. The local integration check and CI now use the database CA with TLS.
+- The shipped office, role and salary data is illustrative. India filters cover all states and union territories. Actual office coverage and offline PIN-code lookup depend on the sample catalogue.
+- Live Bedrock, Amazon Location Service, Secrets Manager, RDS and hosting are unverified. The fallback catalogue, optional cloud adapters and deployment instructions support an operator-led staging check.
 
 ## Pending tasks
 
-- Complete API routes, location lookup, salary and experience filtering, optional Bedrock and Location Service with a local search fallback.
-- Complete explorer styling using the shared tokens.
-- Extend the recovered resume guidance with ATS shortlisting awareness and an Overleaf workflow. Complete executive-level catalogue coverage.
-- Verify build, API, desktop and mobile flows, and document any live service checks still pending.
+- Replace sample entries with source-verified office coordinates, company role associations and compensation where public evidence supports them. Expand regional and PIN-code coverage.
+- Validate the optional AWS integrations in an approved account with the documented permissions and spending controls.
+- Review the checkpoint pull request and CI results before merging.
 
-## Exact next step
+## Exact next development step
 
-Implement the Express entry point and browse endpoints over the existing read model, then run the nearby and India queries against the sample database.
+Create a source-backed MySQL seed batch for Bengaluru starting with one verified company office. Record its source URL and verification date, then run the nearby 25 km lookup and confirm that the profile shows its source and only verified role and salary associations.
 
 ## Completed after recovery
 
@@ -55,3 +55,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Extended `frontend/src/pages/Resume.jsx` with ATS shortlisting guidance and an Overleaf workflow. Added the downloadable `frontend/public/student-resume.tex` starter.
 - Added an illustrative CEO profile to `database/seed.sql`. Company-specific CEO pay and locations remain unspecified.
 - Verified the guide topic, LaTeX download, CEO deep link, and PDF text extraction after compiling with pdfLaTeX.
+
+### Integration validation
+
+- Updated MySQL TLS configuration and CI in `.github/workflows/ci.yml`, `backend/src/config/database.js`, `backend/.env.example`, and the AWS guide.
+- Passed five API tests in `npm test` and the Vite production build. A disposable MySQL 8.4 instance passed the migration, seed and API checks with a read-only account over TLS.
+- Headless Chromium passed production routes, manual PIN lookup, nearby radius, map controls, India salary and experience filters, worldwide country filtering, role and skill links, resume and assistant interactions, dark-theme persistence and mobile navigation.
+- The LaTeX starter compiled locally and passed PDF text extraction. The live Overleaf editor and live AWS services were outside this validation.

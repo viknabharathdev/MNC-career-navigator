@@ -53,7 +53,7 @@ The defaults serve the UI on port 5173 during development and the API on port 40
 | `PORT`, `ALLOWED_ORIGINS` | API listener port and comma-separated approved frontend origins, including scheme. |
 | `CATALOG_MODE` | Use `sample` for local exploration and `mysql` to read the database. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | MySQL connection settings. For production use a dedicated catalogue reader. |
-| `DB_SSL_CA_PATH` | Absolute backend path to a trusted CA bundle for the database. |
+| `DB_SSL_CA_PATH`, `DB_SSL_VERIFY_IDENTITY` | Path to the database CA bundle. Enable identity verification for a named production endpoint. |
 | `DB_SECRET_ARN` | Optional Secrets Manager secret containing the database connection credentials. |
 | `AWS_REGION`, `BEDROCK_MODEL_ID` | Select the service region and the permitted Amazon Bedrock model or inference profile. |
 | `LOCATION_ENABLED` | Set to `true` to enable server-side Amazon Location geocoding. |

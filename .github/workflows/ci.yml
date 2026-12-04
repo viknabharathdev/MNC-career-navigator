@@ -48,12 +48,15 @@ jobs:
           export DB_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$DB_PASSWORD"
           docker exec -i "$MYSQL_CONTAINER" mysql -u root <<SQL
-          CREATE USER 'career_reader'@'%' IDENTIFIED BY '$DB_PASSWORD';
+          CREATE USER 'career_reader'@'%' IDENTIFIED BY '$DB_PASSWORD' REQUIRE SSL;
           GRANT SELECT ON career_ci.* TO 'career_reader'@'%';
           SQL
+          DB_SSL_CA_PATH="$(mktemp)"
+          export DB_SSL_CA_PATH
+          docker exec "$MYSQL_CONTAINER" cat /var/lib/mysql/ca.pem > "$DB_SSL_CA_PATH"
           npm start &
           service_pid=$!
-          trap 'kill "$service_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$service_pid" 2>/dev/null || true; rm -f "$DB_SSL_CA_PATH"' EXIT
           curl --retry 20 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:4100/api/health
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';

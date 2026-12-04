@@ -28,7 +28,11 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     } finally { client.destroy(); }
   }
   const ssl = process.env.DB_SSL_CA_PATH
-    ? { ca: await readFile(process.env.DB_SSL_CA_PATH, 'utf8'), rejectUnauthorized: true }
+    ? {
+      ca: await readFile(process.env.DB_SSL_CA_PATH, 'utf8'),
+      rejectUnauthorized: true,
+      verifyIdentity: process.env.DB_SSL_VERIFY_IDENTITY === 'true'
+    }
     : undefined;
   const pool = mysql.createPool({
     host: secret.host || process.env.DB_HOST || 'localhost',
