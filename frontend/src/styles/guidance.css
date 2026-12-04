@@ -179,3 +179,7 @@
   .assistant-question,.assistant-answer { max-width: 100%; }
 }
 @media(prefers-reduced-motion: reduce) { .guide-card { transition: none; }.guide-card:hover { transform: none; }.guide-loader { animation: none; } }
+
+.resume-steps { padding-left: var(--space-5); margin-block: var(--space-4); list-style: decimal; color: var(--muted); }
+.resume-steps li { padding: var(--space-1) 0; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }

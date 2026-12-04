@@ -163,7 +163,8 @@ INSERT INTO roles VALUES
   ('marketing-specialist', 'Marketing Specialist', 'marketing', 'Plan and evaluate campaigns that introduce products to their audiences. Combine audience research, messaging and measurement.', '2–5 years of marketing experience', 'Mid-level', 'Marketing or business degree, or equivalent experience'),
   ('operations-manager', 'Operations Manager', 'operations', 'Guide teams responsible for reliable service delivery. Identify bottlenecks and improve how work is planned and completed.', '5–10 years of operations experience', 'Senior', 'Business or engineering degree, or equivalent operational experience'),
   ('administrative-coordinator', 'Administrative Coordinator', 'administration', 'Keep day-to-day office activities organised. Help colleagues with scheduling, communication and records.', '0–2 years; suitable for freshers', 'Entry-level', 'Business studies or equivalent administrative skills'),
-  ('technology-director', 'Technology Director', 'software-development', 'Shape a technology portfolio and lead multidisciplinary teams. Connect engineering decisions to organisational strategy, budgets and customer needs.', '12+ years including technology leadership', 'Executive', 'Extensive engineering and leadership experience; degree requirements vary');
+  ('technology-director', 'Technology Director', 'software-development', 'Shape a technology portfolio and lead multidisciplinary teams. Connect engineering decisions to organisational strategy, budgets and customer needs.', '12+ years including technology leadership', 'Executive', 'Extensive engineering and leadership experience; degree requirements vary'),
+  ('chief-executive-officer', 'Chief Executive Officer', 'operations', 'Set organisation-wide direction with the board and executive team. Allocate capital, guide senior leaders and communicate the organisation’s strategy and performance.', 'Typically extensive senior leadership experience; requirements vary by organisation', 'Executive', 'A record of organisational leadership and financial decision-making. Qualifications vary by company and industry.');
 INSERT INTO role_details VALUES
   ('software-engineer', 'responsibilities', 0, 'Translate product requirements into small changes'),
   ('software-engineer', 'responsibilities', 1, 'Write readable code and automated checks'),
@@ -224,7 +225,13 @@ INSERT INTO role_details VALUES
   ('technology-director', 'responsibilities', 2, 'Review technology investment decisions'),
   ('technology-director', 'softSkills', 0, 'Leadership'),
   ('technology-director', 'softSkills', 1, 'Decision making'),
-  ('technology-director', 'certifications', 0, 'Executive education may be relevant');
+  ('technology-director', 'certifications', 0, 'Executive education may be relevant'),
+  ('chief-executive-officer', 'responsibilities', 0, 'Set strategic priorities and review results with the board'),
+  ('chief-executive-officer', 'responsibilities', 1, 'Allocate resources and guide the executive team'),
+  ('chief-executive-officer', 'responsibilities', 2, 'Manage enterprise risks and relationships with stakeholders'),
+  ('chief-executive-officer', 'softSkills', 0, 'Leadership'),
+  ('chief-executive-officer', 'softSkills', 1, 'Judgement under uncertainty'),
+  ('chief-executive-officer', 'certifications', 0, 'Executive education or corporate governance courses may be relevant');
 INSERT INTO company_roles VALUES
   ('microsoft', 'software-engineer'),
   ('microsoft', 'cloud-engineer'),
@@ -486,7 +493,9 @@ INSERT INTO role_skills VALUES
   ('administrative-coordinator', 'spreadsheets'),
   ('administrative-coordinator', 'office-administration'),
   ('technology-director', 'cloud-computing'),
-  ('technology-director', 'technology-strategy');
+  ('technology-director', 'technology-strategy'),
+  ('chief-executive-officer', 'financial-analysis'),
+  ('chief-executive-officer', 'technology-strategy');
 INSERT INTO learning_resources VALUES
   ('mdn-js', 'JavaScript Guide', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide', 'Beginner', 'Free', 'No certificate'),
   ('fcc-js', 'JavaScript Algorithms and Data Structures', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/', 'Beginner', 'Free', 'Certification available'),
@@ -538,6 +547,8 @@ INSERT INTO career_paths VALUES
   ('marketing-specialist', 'Marketing Manager'),
   ('marketing-specialist', 'Head of Marketing'),
   ('operations-manager', 'Regional Operations Director'),
+  ('chief-executive-officer', 'Board Director'),
+  ('chief-executive-officer', 'Executive Advisor'),
   ('administrative-coordinator', 'Office Manager'),
   ('administrative-coordinator', 'Administration Lead'),
   ('technology-director', 'Chief Technology Officer');

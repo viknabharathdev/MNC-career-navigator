@@ -49,3 +49,9 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Added `frontend/src/styles/explore.css` for navigation, filters, search, map and profile cards. Updated the bundled map to derive its colors from the shared palette.
 - Fixed the Inter import and added the theme bootstrap asset for production CSP compatibility.
 - `npm run build` passed. Next, complete Overleaf and ATS shortlisting guidance and add an illustrative CEO profile.
+
+### Resume and executive roles
+
+- Extended `frontend/src/pages/Resume.jsx` with ATS shortlisting guidance and an Overleaf workflow. Added the downloadable `frontend/public/student-resume.tex` starter.
+- Added an illustrative CEO profile to `database/seed.sql`. Company-specific CEO pay and locations remain unspecified.
+- Verified the guide topic, LaTeX download, CEO deep link, and PDF text extraction after compiling with pdfLaTeX.
