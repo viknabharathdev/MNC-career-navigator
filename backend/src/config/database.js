@@ -3,6 +3,22 @@ import { isIP } from 'node:net';
 
 const dbFile = name => new URL(`../../../database/${name}`, import.meta.url);
 
+export async function validateTiDBCatalogue(db) {
+  const [{ version }] = await db.query('SELECT VERSION() AS version');
+  const match = version.match(/TiDB-v(\d+)\.(\d+)\.(\d+)(?!\d)(?!-(?:alpha|beta|rc))/i);
+  const [major, minor, patch] = match ? match.slice(1).map(Number) : [0, 0, 0];
+  if (major < 8 || major === 8 && (minor < 5 || minor === 5 && patch < 6)) {
+    throw new Error('TiDB requires v8.5.6 or newer for scoped column grants.');
+  }
+  const [setting] = await db.query("SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint'");
+  const [table] = await db.query('SHOW CREATE TABLE company_locations');
+  const definition = table['Create Table'].toLowerCase().replace(/[`\s()]/g, '');
+  if (setting?.Value !== 'ON' || !definition.includes('checklatbetween-90and90') ||
+      !definition.includes('checklngbetween-180and180')) {
+    throw new Error('Enable TiDB CHECK constraints before importing the catalogue and verify both coordinate bounds.');
+  }
+}
+
 export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample', config = process.env) {
   if (mode === 'sample') {
     const { DatabaseSync } = await import('node:sqlite');
@@ -43,6 +59,9 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     };
   }
   if (mode !== 'mysql') throw new Error('CATALOG_MODE must be sample or mysql.');
+  const engine = config.DB_ENGINE ?? 'mysql';
+  if (!['mysql', 'tidb'].includes(engine)) throw new Error('DB_ENGINE must be mysql or tidb.');
+  const tidb = engine === 'tidb';
   const caPath = config.DB_SSL_CA_PATH;
   const verifyIdentity = config.DB_SSL_VERIFY_IDENTITY === 'true';
   if (config.NODE_ENV === 'production' && !verifyIdentity) {
@@ -85,17 +104,30 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     database: secret.dbname || config.DB_NAME || 'career_navigator',
     user: secret.username || config.DB_USER,
     password: secret.password || config.DB_PASSWORD,
-    ssl, connectionLimit: 6, decimalNumbers: true, dateStrings: true, charset: 'utf8mb4'
+    ssl, connectionLimit: 6, ...(tidb && { maxIdle: 2, idleTimeout: 60_000 }),
+    decimalNumbers: true, dateStrings: true, charset: 'utf8mb4'
   });
   return {
     mode,
+    engine,
     includeSamples: config.CATALOG_INCLUDE_SAMPLES === 'true',
     query: async (sql, params = []) => (await pool.execute(sql, params))[0],
     async transaction(action, { readOnly = false } = {}) {
       const connection = await pool.getConnection();
       try {
-        await connection.query(readOnly ? 'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY' : 'START TRANSACTION');
-        const result = await action({ query: async (sql, params = []) => (await connection.execute(sql, params))[0] });
+        if (tidb) {
+          if (readOnly) await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+          await connection.query(readOnly ? 'START TRANSACTION WITH CONSISTENT SNAPSHOT' : 'BEGIN PESSIMISTIC');
+        } else {
+          await connection.query(readOnly ? 'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY' : 'START TRANSACTION');
+        }
+        const result = await action({ query: async (sql, params = []) => {
+          // TiDB does not enforce bare READ ONLY. Catalogue SQL also uses the SELECT-only reader.
+          if (tidb && readOnly && (!/^\s*SELECT\b/i.test(sql) || /\b(?:INTO|FOR\s+(?:UPDATE|SHARE)|LOCK\s+IN)\b/i.test(sql))) {
+            throw new Error('Only non-locking SELECT is allowed in a read-only TiDB transaction.');
+          }
+          return (await connection.execute(sql, params))[0];
+        } });
         await connection.commit();
         return result;
       } catch (error) {

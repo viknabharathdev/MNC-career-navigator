@@ -70,6 +70,21 @@ export async function configureAccounts(db, config = process.env) {
       adminDb.query('SELECT digest FROM admin_sessions LIMIT 1'),
       adminDb.query('SELECT version_no FROM catalogue_revision WHERE id=1')
     ]);
+    if (db.engine === 'tidb') {
+      await adminDb.query('SELECT id,consent_at,deleting FROM student_accounts LIMIT 0');
+      await adminDb.query('SELECT subject FROM student_sessions LIMIT 0');
+      const privateReads = await Promise.allSettled([
+        adminDb.query('SELECT provider_name FROM student_accounts LIMIT 0'),
+        adminDb.query('SELECT display_name FROM student_accounts LIMIT 0'),
+        adminDb.query('SELECT digest FROM student_sessions LIMIT 0'),
+        adminDb.query('SELECT sealed_state FROM student_challenges LIMIT 0'),
+        adminDb.query('SELECT record_id FROM student_bookmarks LIMIT 0')
+      ]);
+      if (privateReads.some(result => result.status !== 'rejected' ||
+          !['ER_COLUMNACCESS_DENIED_ERROR', 'ER_TABLEACCESS_DENIED_ERROR'].includes(result.reason.code))) {
+        throw new Error('TiDB administrator credentials must be denied access to student identity and session secrets.');
+      }
+    }
   } catch (error) {
     await Promise.allSettled(stores.map(store => store.close()));
     provider.close();

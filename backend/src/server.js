@@ -1,10 +1,18 @@
 import { createApp } from './app.js';
-import { connectDatabase } from './config/database.js';
+import { connectDatabase, validateTiDBCatalogue } from './config/database.js';
 import { cloudServices, validateFreePilot } from './services/cloud.js';
 import { configureAccounts } from './account/configuration.js';
 
 validateFreePilot(process.env);
 const db = await connectDatabase();
+if (db.engine === 'tidb') {
+  try {
+    await validateTiDBCatalogue(db);
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
+}
 const cloud = cloudServices();
 const accounts = await configureAccounts(db);
 const port = Number(process.env.PORT || 4000);
