@@ -10,21 +10,24 @@ import { RequestError } from './security.js';
 const failed = () => new RequestError(401, 'The supplied credentials or code could not be verified.');
 const temporary = () => new RequestError(503, 'Authentication is temporarily unavailable. Please try again later.');
 
-export async function cognitoProvider(config) {
+export async function cognitoProvider(config, studentEnabled) {
   const { AWS_REGION: region, STUDENT_USER_POOL_ID: studentPool, ADMIN_USER_POOL_ID: adminPool,
     STUDENT_CLIENT_ID: studentClient, ADMIN_CLIENT_ID: adminClient,
     STUDENT_CLIENT_SECRET: studentSecret, ADMIN_CLIENT_SECRET: adminSecret } = config;
-  if (!region || !studentPool || !adminPool || !studentClient || !adminClient || !studentSecret || !adminSecret ||
-      studentPool === adminPool || studentClient === adminClient) {
+  if (!region || !adminPool || !adminClient || !adminSecret) {
+    throw new Error('Configure the administrator Cognito pool and confidential client.');
+  }
+  if (studentEnabled && (!studentPool || !studentClient || !studentSecret ||
+      studentPool === adminPool || studentClient === adminClient)) {
     throw new Error('Separate student and administrator Cognito pools and clients are required.');
   }
   const client = new CognitoIdentityProviderClient({ region });
   const send = command => client.send(command, { abortSignal: AbortSignal.timeout(8_000) });
   try {
-    const [mfa, studentConfiguration, adminConfiguration] = await Promise.all([
+    const [mfa, adminConfiguration, studentConfiguration] = await Promise.all([
       send(new GetUserPoolMfaConfigCommand({ UserPoolId: adminPool })),
-      send(new DescribeUserPoolCommand({ UserPoolId: studentPool })),
-      send(new DescribeUserPoolCommand({ UserPoolId: adminPool }))
+      send(new DescribeUserPoolCommand({ UserPoolId: adminPool })),
+      studentEnabled ? send(new DescribeUserPoolCommand({ UserPoolId: studentPool })) : undefined
     ]);
     if (mfa.MfaConfiguration !== 'ON' || !mfa.SoftwareTokenMfaConfiguration?.Enabled ||
         mfa.SmsMfaConfiguration || mfa.EmailMfaConfiguration) {
@@ -33,10 +36,13 @@ export async function cognitoProvider(config) {
     if (adminConfiguration.UserPool?.AdminCreateUserConfig?.AllowAdminCreateUserOnly !== true) {
       throw new Error('Administrator Cognito pool must disable self-registration.');
     }
-    const pool = studentConfiguration.UserPool;
+    if (!studentEnabled && adminConfiguration.UserPool.SmsConfiguration) {
+      throw new Error('Administrator Cognito pool must not configure SMS when student authentication is disabled.');
+    }
+    const pool = studentConfiguration?.UserPool;
     const firstFactors = pool?.Policies?.SignInPolicy?.AllowedFirstAuthFactors;
-    if (pool?.MfaConfiguration !== 'OFF' || !pool.UsernameAttributes?.includes('phone_number') ||
-        firstFactors?.length !== 1 || firstFactors[0] !== 'SMS_OTP') {
+    if (studentEnabled && (pool?.MfaConfiguration !== 'OFF' || !pool.UsernameAttributes?.includes('phone_number') ||
+        firstFactors?.length !== 1 || firstFactors[0] !== 'SMS_OTP')) {
       throw new Error('Use a dedicated student pool with phone sign-in, SMS_OTP as the only first factor and MFA disabled.');
     }
   } catch (error) {
@@ -44,7 +50,7 @@ export async function cognitoProvider(config) {
     throw error;
   }
   const verifiers = {
-    student: CognitoJwtVerifier.create({ userPoolId: studentPool, tokenUse: 'access', clientId: studentClient }),
+    ...(studentEnabled && { student: CognitoJwtVerifier.create({ userPoolId: studentPool, tokenUse: 'access', clientId: studentClient }) }),
     admin: CognitoJwtVerifier.create({ userPoolId: adminPool, tokenUse: 'access', clientId: adminClient })
   };
   const secretHash = (username, realm) => {
@@ -140,23 +146,23 @@ export async function cognitoProvider(config) {
     return { state: await adminChallenge(result, username) };
   }
 
+  async function deleteStudent(providerName) {
+    try { await send(new AdminDeleteUserCommand({ UserPoolId: studentPool, Username: providerName })); }
+    catch (error) { if (error.name !== 'UserNotFoundException') throw error; }
+  }
   return {
-    startStudent, finishStudent, startAdmin, finishAdmin,
-    async deleteStudent(providerName) {
-      try { await send(new AdminDeleteUserCommand({ UserPoolId: studentPool, Username: providerName })); }
-      catch (error) { if (error.name !== 'UserNotFoundException') throw error; }
-    },
-    close: () => client.destroy()
+    ...(studentEnabled && { startStudent, finishStudent, deleteStudent }),
+    startAdmin, finishAdmin, close: () => client.destroy()
   };
 }
 
-export function fixtureProvider(config) {
+export function fixtureProvider(config, studentEnabled) {
   if (!['development', 'test'].includes(config.NODE_ENV) || config.AUTH_MODE !== 'fixture') {
     throw new Error('The authentication fixture requires an explicit development or test process.');
   }
-  if (!/^\d{6}$/.test(config.AUTH_FIXTURE_STUDENT_CODE || '') ||
+  if (studentEnabled && (!/^\d{6}$/.test(config.AUTH_FIXTURE_STUDENT_CODE || '') ||
+      config.AUTH_FIXTURE_STUDENT_CODE === config.AUTH_FIXTURE_ADMIN_CODE) ||
       !/^\d{6}$/.test(config.AUTH_FIXTURE_ADMIN_CODE || '') ||
-      config.AUTH_FIXTURE_STUDENT_CODE === config.AUTH_FIXTURE_ADMIN_CODE ||
       !config.AUTH_FIXTURE_ADMIN_EMAIL || (config.AUTH_FIXTURE_ADMIN_PASSWORD || '').length < 12) {
     throw new Error('Configure distinct development verification codes and a fixture administrator.');
   }

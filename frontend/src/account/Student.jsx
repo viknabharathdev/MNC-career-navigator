@@ -17,6 +17,15 @@ export function StudentPrivacy() {
   </section>;
 }
 
+function StudentAccountsUnavailable() {
+  return <div className="workspace-page container">
+    <WorkspaceHero icon={KeyRound} title="Student accounts are temporarily unavailable">
+      You can still explore companies, career roles and learning resources without signing in.
+    </WorkspaceHero>
+    <Link className="btn btn-primary" to="/explore/india">Continue as a guest</Link>
+  </div>;
+}
+
 export function StudentLogin({ signup = false }) {
   const { session, sessionError, setStudent } = useStudent();
   const [phone, setPhone] = useState('+91 ');
@@ -71,6 +80,7 @@ export function StudentLogin({ signup = false }) {
     } catch (issue) { setError(issue.message); }
     finally { setBusy(false); }
   }
+  if (session?.enabled === false) return <StudentAccountsUnavailable/>;
   return <div className="workspace-page container">
     <WorkspaceHero icon={KeyRound} title={signup ? 'Create a student account' : 'Student sign-in'}>Save companies, career roles and learning resources to revisit later.</WorkspaceHero>
     <div className="workspace-grid">
@@ -78,7 +88,6 @@ export function StudentLogin({ signup = false }) {
         <h2>{request ? 'Verify your mobile number' : 'Your mobile number'}</h2>
         {sessionError && <p role="alert">{sessionError}</p>}
         {!session && !sessionError && <p role="status">Checking account availability…</p>}
-        {session && !session.enabled && <p>Student accounts are unavailable here. You can still browse as a guest.</p>}
         {session?.fixture && <p>Development preview. Use a synthetic phone number. No SMS will be sent.</p>}
         {session?.enabled && <form className="workspace-form" onSubmit={submit}>
           {!request ? <>
@@ -98,7 +107,7 @@ export function StudentLogin({ signup = false }) {
           <button className="btn" disabled={busy || wait > 0 || !remaining} onClick={resend}>{wait ? 'Resend in ' + wait + 's' : 'Resend code'}</button>
           <button className="btn" disabled={busy} onClick={() => { setRequest(null); setError(''); setNotice(''); }}>Start again</button>
         </div>}
-        <p><Link key={String(signup)} to={signup ? '/student/login' : '/student/signup'} state={location.state}>{signup ? 'Already have an account? Sign in' : 'Create a student account'}</Link></p>
+        {session?.enabled && <p><Link to={signup ? '/student/login' : '/student/signup'} state={location.state}>{signup ? 'Already have an account? Sign in' : 'Create a student account'}</Link></p>}
         <p><Link to="/explore/india">Continue as a guest</Link></p>
       </section>
       <StudentPrivacy/>
@@ -128,6 +137,7 @@ export function StudentProfile() {
     setStudent(null);
     navigate('/', { replace: true });
   }
+  if (session?.enabled === false) return <StudentAccountsUnavailable/>;
   return <div className="workspace-page container"><WorkspaceHero icon={Bookmark} title="Student profile">Manage your saved items and privacy settings.</WorkspaceHero>
     {sessionError && <p role="alert">{sessionError}</p>}
     {!session && !sessionError && <p role="status">Opening your profile…</p>}

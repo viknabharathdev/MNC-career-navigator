@@ -2,12 +2,21 @@
 
 The public site works without an account. Student sign-in uses passwordless SMS and administrator sign-in uses a password followed by authenticator MFA. Live configuration requires an approved AWS account, credentials, budget, sender identity and permitted destination countries. The implementation was developed using a fixture that sends no SMS.
 
+## College pilot without SMS
+
+Set `NODE_ENV=production`, `AUTH_MODE=cognito`, and `STUDENT_AUTH_ENABLED=false` on the backend. Student authentication is off by default. Guest browsing stays available, and student sign-in, signup and profile links lead to an availability message with a guest link.
+
+Configure the exact HTTPS `AUTH_ORIGIN`, random `AUTH_STATE_KEY`, `AWS_REGION`, the three `ADMIN_*` Cognito settings below, a scoped catalogue reader and a distinct admin SQL account. Retain the account schema and existing grants for administration. The pilot requires no student database credential, student pool or SMS settings. Grant the runtime IAM role `cognito-idp:DescribeUserPool` and `cognito-idp:GetUserPoolMfaConfig` on the admin pool only. Create an owner-managed pool with self-registration off, required TOTP, and no SMS configuration or SMS delivery role. Use the existing `ADMIN` and `SUPER_ADMIN` groups. [Administrator enrollment](#3-create-the-administrator-pool-and-your-first-super_admin)
+
+Verify `GET /api/account/session` reports `enabled: false`. Confirm student start, resend and verify requests return 404. Visit `/student/login`, `/student/signup` and `/student/profile` and follow **Continue as a guest**. Verify an administrator can sign in with a password and authenticator code. Enable `STUDENT_AUTH_ENABLED=true` only after separately approving the student pool, sender and destinations and completing the student setup below.
+
 ## Development fixture
 
 Use a disposable local catalogue and synthetic records. In a local shell, set the following development-only values before starting the app. On Windows PowerShell set the same variables with `$env:NAME = 'value'`. Run `node -p "require('node:crypto').randomBytes(32).toString('hex')"` to generate the state key.
 
 ```bash
 export NODE_ENV=development AUTH_MODE=fixture AUTH_ORIGIN=http://localhost:5173
+export STUDENT_AUTH_ENABLED=true
 export AUTH_STATE_KEY='<64 hexadecimal characters from the Node command>'
 export AUTH_SMS_DAILY_LIMIT=100
 export AUTH_FIXTURE_STUDENT_CODE=123456 AUTH_FIXTURE_ADMIN_CODE=654321
@@ -52,11 +61,12 @@ Open the Vite URL exactly as configured in `AUTH_ORIGIN`. Use `/student/signup` 
 | Setting | Value |
 | --- | --- |
 | `NODE_ENV`, `AUTH_MODE` | `production`, `cognito` after approval. |
+| `STUDENT_AUTH_ENABLED` | `false` by default. Set `true` only for an approved student SMS deployment or disposable local fixture. |
 | `AUTH_ORIGIN` | The exact HTTPS origin used by the browser, without a trailing slash. |
 | `AUTH_STATE_KEY` | A private, random 32-byte value encoded as 64 hexadecimal characters. Share it among backend instances. Rotating it makes unfinished challenges unreadable. |
-| `AUTH_SMS_COUNTRIES`, `AUTH_SMS_DAILY_LIMIT` | For example, `IN` for the first approved country and an approved daily request ceiling from 1 to 1000. Add international destinations after verifying delivery and cost. |
+| `AUTH_SMS_COUNTRIES`, `AUTH_SMS_DAILY_LIMIT` | Required only when students are enabled. Use approved destinations, such as `IN`, and a daily request ceiling from 1 to 1000. |
 | `AWS_REGION` | The Cognito pool region. |
-| `STUDENT_USER_POOL_ID`, `STUDENT_CLIENT_ID`, `STUDENT_CLIENT_SECRET` | The student pool and confidential app client. |
+| `STUDENT_USER_POOL_ID`, `STUDENT_CLIENT_ID`, `STUDENT_CLIENT_SECRET` | The student pool and confidential app client when students are enabled. |
 | `ADMIN_USER_POOL_ID`, `ADMIN_CLIENT_ID`, `ADMIN_CLIENT_SECRET` | The separate administrator pool and confidential app client. |
 | `DB_SECRET_ARN`, `STUDENT_DB_SECRET_ARN`, `ADMIN_DB_SECRET_ARN` | Three separate MySQL credentials. Local variables split similarly into `DB_USER/DB_PASSWORD`, `STUDENT_DB_USER/STUDENT_DB_PASSWORD` and `ADMIN_DB_USER/ADMIN_DB_PASSWORD`. |
 | `CATALOG_MODE`, `CATALOG_INCLUDE_SAMPLES`, `DB_SSL_CA_PATH`, `DB_SSL_VERIFY_IDENTITY` | `mysql`, `false`, regional RDS trust bundle path, and `true`. |

@@ -71,7 +71,7 @@ test('Cognito signup confirms phone proof and consumes the confirmation session 
     assert.equal(input.ClientId, config.STUDENT_CLIENT_ID);
     return {};
   });
-  const provider = await cognitoProvider(config);
+  const provider = await cognitoProvider(config, true);
   try {
     const identity = await provider.finishStudent(await provider.startStudent(phone, true), '123456');
     assert.deepEqual(identity, { sub: 'student-subject', providerName: 'verified-user', role: 'STUDENT' });
@@ -106,7 +106,7 @@ test('Cognito administrator MFA setup completes before a privileged identity is 
     assert.equal(input.ClientId, config.ADMIN_CLIENT_ID);
     return {};
   });
-  const provider = await cognitoProvider(config);
+  const provider = await cognitoProvider(config, true);
   try {
     const state = await provider.startAdmin('owner@example.test', 'locally-verified-password');
     assert.equal(state.setupKey, 'local-secret-key');
@@ -115,18 +115,67 @@ test('Cognito administrator MFA setup completes before a privileged identity is 
   } finally { provider.close(); }
 });
 
+test('administrator-only Cognito uses the admin pool and TOTP without a student configuration', async t => {
+  const adminConfig = {
+    AWS_REGION: config.AWS_REGION, ADMIN_USER_POOL_ID: config.ADMIN_USER_POOL_ID,
+    ADMIN_CLIENT_ID: config.ADMIN_CLIENT_ID, ADMIN_CLIENT_SECRET: config.ADMIN_CLIENT_SECRET
+  };
+  let adminPoolSms;
+  const calls = [];
+  t.mock.method(CognitoIdentityProviderClient.prototype, 'send', async command => {
+    const name = command.constructor.name;
+    calls.push(name);
+    const { input } = command;
+    if (name === 'GetUserPoolMfaConfigCommand') {
+      assert.equal(input.UserPoolId, config.ADMIN_USER_POOL_ID);
+      return adminMfa;
+    }
+    if (name === 'DescribeUserPoolCommand') {
+      assert.equal(input.UserPoolId, config.ADMIN_USER_POOL_ID);
+      return { UserPool: { AdminCreateUserConfig: { AllowAdminCreateUserOnly: true }, SmsConfiguration: adminPoolSms } };
+    }
+    assert.equal(input.ClientId, config.ADMIN_CLIENT_ID);
+    if (name === 'InitiateAuthCommand') {
+      assert.equal(input.AuthFlow, 'USER_PASSWORD_AUTH');
+      return { Session: 'mfa-session', ChallengeName: 'SOFTWARE_TOKEN_MFA' };
+    }
+    if (name === 'RespondToAuthChallengeCommand') {
+      assert.equal(input.ChallengeName, 'SOFTWARE_TOKEN_MFA');
+      return tokens;
+    }
+    assert.equal(name, 'RevokeTokenCommand');
+    return {};
+  });
+  t.mock.method(CognitoJwtVerifier, 'create', options => {
+    assert.equal(options.userPoolId, config.ADMIN_USER_POOL_ID);
+    return { verify: async () => ({ sub: 'editor', username: 'editor', 'cognito:groups': ['ADMIN'] }) };
+  });
+  const provider = await cognitoProvider(adminConfig, false);
+  try {
+    assert.equal(provider.startStudent, undefined);
+    assert.equal(provider.finishStudent, undefined);
+    assert.equal(provider.deleteStudent, undefined);
+    const mfa = await provider.startAdmin('editor@example.test', 'password-from-admin');
+    assert.equal((await provider.finishAdmin(mfa, '402058')).identity.role, 'ADMIN');
+    assert.deepEqual(calls, ['GetUserPoolMfaConfigCommand', 'DescribeUserPoolCommand', 'InitiateAuthCommand',
+      'RespondToAuthChallengeCommand', 'RevokeTokenCommand']);
+  } finally { provider.close(); }
+  adminPoolSms = { SnsCallerArn: 'arn:aws:iam::123456789012:role/example-sms-role' };
+  await assert.rejects(cognitoProvider(adminConfig, false), /must not configure SMS/);
+});
+
 test('Cognito rejects optional admin MFA and password-only authentication results', async t => {
   await t.test('startup rejects an optional pool', async context => {
     providerFixture(context, () => assert.fail('Unexpected auth call'), { ...adminMfa, MfaConfiguration: 'OPTIONAL' });
-    await assert.rejects(cognitoProvider(config), /must enforce authenticator MFA/);
+    await assert.rejects(cognitoProvider(config, true), /must enforce authenticator MFA/);
   });
   await t.test('startup rejects administrator self-registration', async context => {
     providerFixture(context, () => assert.fail('Unexpected auth call'), adminMfa, false);
-    await assert.rejects(cognitoProvider(config), /must disable self-registration/);
+    await assert.rejects(cognitoProvider(config, true), /must disable self-registration/);
   });
   await t.test('login rejects tokens returned before any TOTP challenge', async context => {
     providerFixture(context, () => tokens);
-    const provider = await cognitoProvider(config);
+    const provider = await cognitoProvider(config, true);
     try { await assert.rejects(provider.startAdmin('owner@example.test', 'password-only'), { status: 401 }); }
     finally { provider.close(); }
   });
@@ -162,7 +211,7 @@ test('Cognito verifies signed admin access tokens before accepting group claims'
       default: assert.fail('Unexpected Cognito request');
     }
   });
-  const provider = await cognitoProvider(config);
+  const provider = await cognitoProvider(config, true);
   const state = { stage: 'SOFTWARE_TOKEN_MFA', username: 'owner', session: 'local-fixture' };
   try {
     for (const overrides of [{ iss: 'https://other.example' }, { client_id: config.STUDENT_CLIENT_ID },

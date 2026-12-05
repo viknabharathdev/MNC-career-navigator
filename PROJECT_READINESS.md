@@ -28,7 +28,7 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 | Check | Result |
 | --- | --- |
-| Automated tests and production build | 45 tests passed on the current security review. Vite built successfully. |
+| Automated tests and production build | 47 tests passed, including 21 targeted authentication tests. Vite built successfully. |
 | MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
 | Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
 | Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
@@ -64,6 +64,8 @@ Accounts require the two Cognito pools, confidential clients, an HTTPS same-orig
 MySQL 8.4.13 passed local imports, scoped account and column grants, TLS hostname verification, pooled connections, restart persistence and admin publication with rollback and audit. TiDB v8.5.3 passed local guest reads, catalogue imports, TLS, pooling, restart persistence and individually tested publish transactions. The account-enabled application is incompatible with TiDB at this checkpoint. TiDB accepted the column grant statements but denied the required admin queries, rejected the app's read-only snapshot syntax and omitted coordinate checks under default settings.
 
 PingCAP documents v8.5.3 as the default for new Starter instances. The local self-managed test does not establish the version or settings of a hosted instance. Oracle HeatWave Always Free is the leading managed MySQL candidate. Its actual engine, free-tier eligibility, networking and effective privileges remain unverified. The pilot database decision is pending. [Compatibility results and provider research](DEVELOPMENT_PROGRESS.md#free-database-compatibility--5-december-2026)
+
+The pilot can run Cognito administrator password and required TOTP with student accounts disabled. Chromium passed the guest and disabled-account flows, direct SMS endpoint rejection, fixture-credential rejection and admin sign-in against MySQL over TLS with mocked Cognito. Hosted database eligibility and live Cognito enrollment still need validation. [Pilot authentication setup](AUTHENTICATION_SETUP.md#college-pilot-without-sms)
 
 ## Owner approvals and exact next step
 

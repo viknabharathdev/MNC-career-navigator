@@ -26,15 +26,19 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
   app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8',
     legacyHeaders: false, message: { error: 'Too many requests. Please try again shortly.' } }));
   const readCatalog = catalogReader(db, { trackRevision: Boolean(accounts) });
-  if (accounts) {
-    const { studentDb, adminDb, provider, config: identityConfig } = accounts;
-    const admin = adminAuthentication({ db: adminDb, provider, config: identityConfig });
+  if (accounts?.studentDb) {
+    const { studentDb, provider, config: identityConfig } = accounts;
     app.use('/api/account', express.json({ limit: '8kb' }), studentRoutes({ db: studentDb, provider, config: identityConfig, readCatalog }));
+  } else {
+    app.get('/api/account/session', (_req, res) => res.json({ enabled: false, student: null }));
+  }
+  if (accounts) {
+    const { adminDb, provider, config: identityConfig } = accounts;
+    const admin = adminAuthentication({ db: adminDb, provider, config: identityConfig });
     app.use('/api/admin/auth', express.json({ limit: '8kb' }), admin.router);
     app.use('/api/admin', express.json({ limit: '128kb' }), managementRoutes({ db: adminDb,
       origin: identityConfig.origin, requireAdmin: admin.requireAdmin, readCatalog }));
   } else {
-    app.get('/api/account/session', (_req, res) => res.json({ enabled: false, student: null }));
     app.get('/api/admin/auth/session', (_req, res) => res.json({ enabled: false, admin: null }));
   }
   app.use('/api', (req, res, next) => {

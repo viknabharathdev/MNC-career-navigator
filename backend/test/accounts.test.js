@@ -7,6 +7,7 @@ import { configureAccounts } from '../src/account/configuration.js';
 
 const fixture = {
   NODE_ENV: 'test', AUTH_MODE: 'fixture', AUTH_ORIGIN: 'https://review.example',
+  STUDENT_AUTH_ENABLED: 'true',
   AUTH_STATE_KEY: '2'.repeat(64), AUTH_SMS_DAILY_LIMIT: '50',
   AUTH_FIXTURE_STUDENT_CODE: '123456', AUTH_FIXTURE_ADMIN_CODE: '654321',
   AUTH_FIXTURE_ADMIN_EMAIL: 'owner@example.test', AUTH_FIXTURE_ADMIN_PASSWORD: 'testing-only-passphrase'
@@ -46,7 +47,29 @@ test('accounts are optional, and the production process rejects a fixture', asyn
   try {
     assert.equal(await configureAccounts(db, {}), undefined);
     await assert.rejects(configureAccounts(db, { ...fixture, NODE_ENV: 'production' }), /explicit development/);
+    await assert.rejects(configureAccounts(db, { ...fixture, NODE_ENV: 'production', STUDENT_AUTH_ENABLED: 'false' }), /explicit development/);
+    await assert.rejects(configureAccounts(db, { ...fixture, STUDENT_AUTH_ENABLED: 'yes' }), /must be true or false/);
   } finally { await db.close(); }
+});
+
+test('student accounts default to unavailable while guest browsing and admin MFA remain active', async t => {
+  const { call, provider } = await setup(t, {
+    STUDENT_AUTH_ENABLED: undefined, AUTH_SMS_DAILY_LIMIT: undefined, AUTH_FIXTURE_STUDENT_CODE: undefined
+  });
+  t.mock.method(provider, 'startStudent', () => assert.fail('Student provider was called'));
+  t.mock.method(provider, 'finishStudent', () => assert.fail('Student provider was called'));
+  assert.deepEqual((await call('/account/session')).value, { enabled: false, student: null });
+  assert.equal((await call('/companies')).status, 200);
+  assert.equal((await call('/account/start', 'POST', start)).status, 404);
+  assert.equal((await call('/account/start', 'POST', { ...start, intent: 'login' })).status, 404);
+  assert.equal((await call('/account/resend', 'POST', { challenge: 'stale' })).status, 404);
+  assert.equal((await call('/account/verify', 'POST', { challenge: 'stale', code: '123456' })).status, 404);
+  assert.equal((await call('/account/bookmarks')).status, 404);
+  assert.equal((await call('/account/profile', 'PUT', { name: 'Test' })).status, 404);
+  assert.equal((await call('/admin/dashboard')).status, 401);
+  const cookie = await administrator(call);
+  assert.deepEqual((await call('/admin/auth/session', 'GET', null, cookie)).value.admin, { role: 'SUPER_ADMIN' });
+  assert.equal((await call('/admin/dashboard', 'GET', null, cookie)).status, 200);
 });
 
 test('guest access stays open and signup requires eligibility, consent and a valid number', async t => {
