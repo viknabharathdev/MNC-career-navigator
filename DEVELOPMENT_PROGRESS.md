@@ -14,16 +14,18 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Final catalogue enrichment and pre-deployment preparation. The company, office-address, 50-role and learning-resource milestones are complete. The 50-pin milestone is complete. Verified Indian office-level salary evidence remains outstanding.
+Final catalogue enrichment and local production-readiness checks are complete. The catalogue has 25 companies, 173 addresses, 50 sourced pins, 75 roles and 33 verified learning resources. The project is ready for owner review and approved staging.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
 - The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Fifty offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
+- Accenture's verified World Trade Center Kochi address lists Units 603 and 604. Both tower footprints are documented. Tenant-to-tower evidence is still missing, so that office is address-only.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 75 career roles across 15 companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
+- Native Windows setup, Firefox and Safari remain outside the local validation environment.
 
 ## Pending tasks
 
@@ -33,7 +35,7 @@ Final catalogue enrichment and pre-deployment preparation. The company, office-a
 
 ## Exact next development step
 
-Find a tenant directory, lease disclosure, or office contact page that explicitly ties Accenture’s Units 603 and 604 to Tower A or Tower B at World Trade Center Kochi. The tower footprints are independently identified. After confirming the tenant connection, attach the matching tower source to the existing office record and test nearby discovery. Continue with the Zoho Tenkasi survey-number match and four pending Infosys offices as evidence becomes available.
+Review the private preview and obtain approval for the staging account, region, budget and scoped AWS role. After approval, confirm the operator identity and test HTTPS health, RDS hostname verification, CORS, Amplify deep links and CloudWatch using `AWS_SETUP_CHECKLIST.md`. Keep draft PR #1 in review until merge approval. For the next catalogue batch, update Accenture Kochi only after a tenant directory, lease disclosure or official contact page ties Units 603 and 604 to a specific tower. Revisit Zoho Tenkasi and the four pending Infosys offices when new evidence is available.
 
 ## Completed after recovery
 
@@ -192,3 +194,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Fixed stale manual location results. The browser journey now checks granted and denied device permission, stale lookup, nearby radius and map controls, India and worldwide filters, retry and empty states, role and learning navigation, assistant citations, ATS guidance, the Overleaf starter, and theme persistence. The starter compiled and produced selectable PDF text.
 - Preserved the Bento layout and palette. Re-encoded the home atlas losslessly, reducing it from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily.
 - Enabling database hostname verification now requires a CA path. Local MySQL accepted a read-only TLS connection and rejected a certificate whose hostname did not match. The 25-test suite, AWS adapter fixtures, both MySQL import paths, production build and production/development dependency audits passed.
+
+### Owner readiness and deployment handoff
+
+- Added the Windows setup guide to `README.md` and a step-by-step AWS staging runbook to `AWS_SETUP_CHECKLIST.md`. Added `PROJECT_READINESS.md` with catalogue coverage, release checks, remaining limitations and owner approvals.
+- A clean archived checkout passed the 25-test suite and production build. Verified the backend ZIP includes the application entry points, built frontend and Overleaf starter while excluding local environment values and installed dependencies.
+- Completed 50 desktop, tablet and mobile route captures. The 30 automated WCAG A/AA page checks found no violations. The full Chromium student journey and all verified learning destinations passed.
+- Started the private preview with a verified-only MySQL catalogue over TLS. The running health check reported `catalog=mysql`. Live AWS staging requires approved credentials, permissions and budget.

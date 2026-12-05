@@ -59,3 +59,55 @@ Start the backend and verify `curl --fail "$STAGING_API_BASE/health"` with `STAG
 - Obtain account-owner approval for budgets and charges. Configure actual-spend alerts at 50%, 80% and 100%, and a forecast alert at 100%. Review service quotas and dashboard latency. Alerts can arrive after usage.
 - RDS instances, backups, storage, backend compute, load balancers and networking can charge while idle. Amplify builds and transfer, Bedrock tokens, Location requests, Secrets Manager storage and calls, KMS and CloudWatch can also incur charges.
 - Use a separate tagged staging environment, small approved instance sizes, log retention, and request throttles. Keep optional model inference and remote geocoding disabled until tested. Remove unused staging resources and review retained snapshots and log groups after the demo.
+
+## Staging console runbook
+
+Use an owner-approved account and a single region for the backend, database, secrets and optional services. Record the selected region, application hostnames, named IAM roles and monthly spending ceiling in your deployment notes.
+
+1. **Billing and identity.** In Billing and Cost Management → Budgets, create the approved monthly cost budget and confirm its email recipients. In IAM, create the backend EC2 instance profile and Elastic Beanstalk service role separately. Attach the platform's web-tier permissions to the instance role. Add the scoped application permissions above only for enabled features. Use a separate operator role to deploy.
+2. **RDS and migration.** In RDS → Databases → Create database, select MySQL, private subnets, **Public access → No**, encryption, automated backups and the approved DB instance class. Allow port 3306 from the backend security group and a controlled migration security group. Use RDS-managed master credentials for administration if approved. Create a distinct catalogue reader with `SELECT` on the catalogue database. From the migration host, set `RDS_ENDPOINT` to the database DNS hostname, `MIGRATION_USER` to the database migration account, and `RDS_CA` to the regional CA bundle path. For a new database called `career_navigator`, run the following from the repository root.
+
+   ```sh
+   mysql --host="$RDS_ENDPOINT" --user="$MIGRATION_USER" --password \
+     --ssl-mode=VERIFY_IDENTITY --ssl-ca="$RDS_CA" \
+     --execute='CREATE DATABASE career_navigator CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci'
+   cat database/schema.sql database/verified/*.sql | mysql --host="$RDS_ENDPOINT" --user="$MIGRATION_USER" --password \
+     --ssl-mode=VERIFY_IDENTITY --ssl-ca="$RDS_CA" \
+     --default-character-set=utf8mb4 career_navigator
+   ```
+
+   Confirm that the importer can prompt for a password on its terminal or use an approved MySQL login path. For an upgrade, take a backup, verify the currently applied schema and data batch numbers, and apply only pending files in order.
+3. **Secrets Manager.** Choose **Store a new secret → Other type of secret**. Store the catalogue reader's `username` and `password`, with `host`, `port` and `dbname` if desired. Record the ARN and restrict access to the instance role and approved operators. Keep the master credentials separate.
+4. **Backend package.** Build from a clean checkout of the exact reviewed commit. The following commands create a ZIP with repository files and the built frontend at the expected paths. The app starts from the ZIP root.
+
+   ```sh
+   release_dir=$(mktemp -d)
+   release_zip=$(mktemp -d)/mnc-career-staging.zip
+   git archive HEAD | tar -xf - -C "$release_dir"
+   (
+     cd "$release_dir" || exit 1
+     npm ci && npm run build &&
+       zip -qr "$release_zip" . -x 'node_modules/*' '*/node_modules/*'
+   )
+   unzip -Z1 "$release_zip" | grep -E '^(package.json|backend/src/server.js|frontend/dist/index.html)$'
+   ```
+
+   In Elastic Beanstalk → **Create application**, select a managed Node.js platform that runs Node 24, upload the ZIP, and choose the reviewed service role and EC2 instance profile. If Node 24 is unavailable in that region, use an approved EC2 Node 24 service with a supervised `npm start` process and HTTPS reverse proxy. For load-balanced staging, configure the application load balancer's 443 listener with an ACM certificate, HTTP to HTTPS redirect, and health path `/api/health`. Use the platform's assigned backend port. Under **Configuration → Updates, monitoring, and logging → Environment properties**, set the backend variables above and mount the regional RDS CA bundle on the deployment. Use `TRUST_PROXY_HOPS` only after verifying the proxy chain and blocking access that bypasses it.
+5. **Amplify Hosting.** Choose **Deploy an app → GitHub**, connect the repository and reviewed branch, and use the repository root as the build location. Paste the contents of the included build specification and confirm that Node 24 is available. Set `VITE_API_BASE_URL` in **Hosting → Environment variables** before building. In **Rewrites and redirects**, add the following 200 rewrites for client routes. Static requests, including the `.tex` download, use their own URLs. [Amplify build specification](infrastructure/aws/amplify.yml)
+
+   ```json
+   [
+     {"source":"/explore/<*>","target":"/index.html","status":"200","country":null},
+     {"source":"/companies/<*>","target":"/index.html","status":"200","country":null},
+     {"source":"/roles/<*>","target":"/index.html","status":"200","country":null},
+     {"source":"/roles","target":"/index.html","status":"200","country":null},
+     {"source":"/assistant","target":"/index.html","status":"200","country":null},
+     {"source":"/resources","target":"/index.html","status":"200","country":null},
+     {"source":"/resume","target":"/index.html","status":"200","country":null}
+   ]
+   ```
+
+   Add the exact Amplify HTTPS origin to backend `ALLOWED_ORIGINS`, apply the backend configuration, and check the browser's Network panel after refreshing each kind of deep link.
+6. **Optional Bedrock and Location.** With the base deployment healthy, confirm Bedrock model access and availability in the account and region, grant the scoped invocation permission, and set `BEDROCK_MODEL_ID`. Test a source-cited question. Check the fallback by temporarily disabling that model setting. Separately grant Places geocoding, set `LOCATION_ENABLED=true`, and test an address outside the catalogue so the request reaches the adapter.
+7. **CloudWatch and acceptance.** In Elastic Beanstalk enable instance log streaming; on EC2 configure the CloudWatch agent. Set log retention and health and 5xx alarms in CloudWatch. Verify a real log arrival and an approved test alarm. Check that logs omit queries containing coordinates, chat content and credentials. Confirm the read-only TLS API, browser workflows, and both optional service tests before any public launch.
+8. **Estimate and retire.** In AWS Pricing Calculator, enter the selected region, approximately 730 hours per always-on compute or database instance per month, database storage and backup storage, load balancer hours and capacity units, any NAT hours and traffic, Amplify build minutes and transfer, CloudWatch ingestion and retention, and projected Bedrock tokens and Places requests. Review the estimate with the owner. At teardown, disable optional service usage, delete or disconnect the Amplify branch, terminate compute environments, remove unused load balancers and NAT, and follow the approved retention plan for the RDS instance and snapshots, secrets and log groups. Recheck Cost Explorer for resources that continue billing. [AWS Pricing Calculator](https://calculator.aws/)

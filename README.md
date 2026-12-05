@@ -2,23 +2,98 @@
 
 MNC Career Navigator helps students discover companies, learn what people do in different roles, and find resources for the skills that interest them. Explore anonymously by distance, across India, or around the world. The sample catalogue includes illustrative office, role and pay information. Company profiles link to sources for further research.
 
-## Run locally
+## Run locally on Windows
 
-Use Node.js 24 and npm 11. From the root of this repository, run the following commands.
+### 1. Install the tools
 
-```sh
-npm ci
-npm run dev
+Install Git for Windows, Node.js 24 LTS, and Visual Studio Code. Node.js includes npm. Install MySQL Community Server 8.4 and the command-line client if you want to run the verified MySQL catalogue. Start the MySQL Windows service and add the client’s `bin` directory to your user PATH. Reopen PowerShell after installing these tools.
+
+```powershell
+git --version
+node --version
+npm.cmd --version
+git clone https://github.com/viknabharathdev/MNC-career-navigator.git
+cd MNC-career-navigator
+code .
+npm.cmd ci
 ```
 
-Open the frontend address printed by Vite. The web app calls the Express API through the development proxy. The API also serves a health check at `/api/health`. The default sample catalogue works locally with no cloud account. Choose a nearby location manually or grant device location permission. Device location requires localhost or HTTPS.
+If the owner has given you the draft branch to review, run `git switch development/resume-checkpoint` before installing dependencies. If `code` is unavailable, open VS Code and use **File → Open Folder**.
 
-| Command | Purpose |
+### 2. Start the app
+
+```powershell
+npm.cmd run dev
+```
+
+Open the URL printed by Vite, usually `http://localhost:5173`. Express runs at `http://localhost:4000`, with a health endpoint at `/api/health`. The sample mode starts with no database server or AWS account. It includes source-verified records and labelled examples.
+
+To run each process in a separate PowerShell terminal, run these from the repository root.
+
+| Process | Command |
 | --- | --- |
-| `npm run dev` | Run the React development server and Express API together. |
-| `npm test` | Run the repository test suite. |
-| `npm run build` | Produce the production web bundle in `frontend/dist`. |
-| `npm start` | Start the production server after building. |
+| Backend | `npm.cmd run dev --workspace backend` |
+| Frontend | `npm.cmd run dev --workspace frontend` |
+
+### 3. Optional verified MySQL catalogue
+
+Check that `mysql --version` works. Open the MySQL client with `mysql --user=root --password`. Create a fresh database and a read-only account for the application. Replace the password placeholder with a password you choose for this local account.
+
+```sql
+CREATE DATABASE career_navigator CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'career_reader'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_A_LOCAL_PASSWORD';
+GRANT SELECT ON career_navigator.* TO 'career_reader'@'127.0.0.1';
+EXIT;
+```
+
+From the repository root, import the schema and verified batches in order. The client prompts for the administrator password once. Use these commands for a fresh database.
+
+```powershell
+$files = @('database/schema.sql') + @(Get-ChildItem database/verified/*.sql |
+    Sort-Object Name | Select-Object -ExpandProperty FullName)
+$importFile = [IO.Path]::GetTempFileName()
+$sql = $files | ForEach-Object { Get-Content -LiteralPath $_ -Raw -Encoding UTF8 }
+[IO.File]::WriteAllText($importFile, ($sql -join "`n"), [Text.UTF8Encoding]::new($false))
+try {
+    $command = "mysql --user=root --password --default-character-set=utf8mb4 --database=career_navigator < `"$importFile`""
+    cmd.exe /d /c $command
+    if ($LASTEXITCODE -ne 0) { throw 'MySQL import failed. Check the first error above.' }
+} finally {
+    Remove-Item -LiteralPath $importFile
+}
+```
+
+Copy the example environment file once with `Copy-Item backend/.env.example backend/.env`. If you already have a local file, edit it in place. Set these entries, keeping the password in that ignored file.
+
+```dotenv
+CATALOG_MODE=mysql
+CATALOG_INCLUDE_SAMPLES=false
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=career_navigator
+DB_USER=career_reader
+DB_PASSWORD="REPLACE_WITH_A_LOCAL_PASSWORD"
+```
+
+Restart the API and open `http://localhost:4000/api/health`. The response should report `"catalog":"mysql"`. Upgrading an existing catalogue requires only its pending migrations and evidence batches. [Catalogue verification and imports](docs/catalogue-verification.md)
+
+### 4. Test and build
+
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd start
+```
+
+Stop the development API before starting the production process on the same port. After the build, Express serves both the website and API at `http://localhost:4000`. Use a separate terminal to run `Invoke-RestMethod http://localhost:4000/api/health`.
+
+### Troubleshooting
+
+- If PowerShell blocks `npm.ps1`, use `npm.cmd` as shown above.
+- If `mysql` is missing, check the MySQL client installation and PATH. If access fails, confirm the Windows service is running and that the runtime account, password and host match `backend/.env`.
+- If MySQL reports duplicate tables or records on import, check that you selected the fresh database. Import each batch once.
+- If port 4000 or 5173 is busy, stop the older local process. The development proxy expects the API on port 4000.
+- Use `localhost` or HTTPS for device location. You can also choose a location by city or PIN without granting permission.
 
 ## Project layout
 
@@ -59,7 +134,7 @@ The defaults serve the UI on port 5173 during development and the API on port 40
 | `AWS_REGION`, `BEDROCK_MODEL_ID` | Select the service region and the permitted Amazon Bedrock model or inference profile. |
 | `LOCATION_ENABLED` | Set to `true` to enable server-side Amazon Location geocoding. |
 
-### Use MySQL
+### Use MySQL from Bash
 
 Start with an empty MySQL 8 database and an account allowed to create the schema and load example data. For a database named `mnc_career`, the following commands prompt for the database owner's password.
 
@@ -74,4 +149,4 @@ done
 
 Set `CATALOG_MODE=mysql` and configure the runtime database connection in `backend/.env`, then restart the API. Use separate credentials for migrations and runtime reads. Review migration history in `database/migrations/` before upgrading an existing database.
 
-See [catalogue verification](docs/catalogue-verification.md) for the evidence and import rules.
+See the [AWS setup checklist](AWS_SETUP_CHECKLIST.md) and [production readiness report](PROJECT_READINESS.md) for release requirements.

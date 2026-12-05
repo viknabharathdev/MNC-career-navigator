@@ -1,0 +1,55 @@
+# Project readiness
+
+MNC Career Navigator is ready for owner review and staging after approval. The application has been built and exercised against a verified-only MySQL catalogue. AWS production and staging deployments are pending.
+
+## Completed requirements
+
+- Anonymous nearby company discovery defaults to 500 km and measures approximate straight-line distance to sourced office points. India and worldwide explorers support company, role, location, salary and experience filters where the available evidence supports them.
+- Company and role profiles show evidence for addresses, responsibilities, qualifications, skills and experience. Published role locations and exact office assignments have separate evidence. The assistant retrieves catalogue records and returns their sources, with optional Bedrock ranking and a local fallback.
+- Career and resume guidance includes published fresher and leadership roles, skill-linked learning resources, ATS shortlisting awareness and a downloadable LaTeX starter for Overleaf.
+- The existing React and Tailwind interface uses the original palette, Inter typography, rounded Bento cards and responsive layouts. Express, MySQL, source batches, AWS documentation and GitHub CI remain in their existing modules.
+
+## Verified catalogue
+
+| Record type | Verified coverage |
+| --- | ---: |
+| Companies | 25 |
+| Published office addresses | 173 |
+| Address- or building-level map pins | 50 |
+| Career roles | 75 across 15 employers |
+| Learning resources | 33 |
+
+The address catalogue covers 13 countries and 17 Indian states and union territories. Fifty addresses can be used in radius results. Accenture's World Trade Center Kochi address lists Units 603 and 604, and its tower remains unconfirmed. Zoho Tenkasi and the four pending Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 also remain searchable by address while their exact map points are pending. [Catalogue evidence and import rules](docs/catalogue-verification.md)
+
+Of the 75 role records, 52 contain experience evidence, 46 contain education evidence and 51 contain source-backed skills. One has a sourced progression path. TCS publishes national programme compensation for Prime and Digital. Reliable office-specific salary ranges remain unavailable in the verified catalogue. The site explains missing pay and defines CTC, LPA, gross pay and take-home pay separately from employer figures.
+
+## Validation and visual review
+
+| Check | Result |
+| --- | --- |
+| Automated tests and production build | 25 tests passed. Vite built successfully. The entry JavaScript was 402.60 kB before compression and 130.19 kB gzip. |
+| MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
+| Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
+| Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
+| Learning links and resume | All 33 verified publisher destinations responded. The LaTeX starter compiled locally and its PDF contained extractable text. |
+| AWS packages and SDK adapters | An archive of a clean checkout installed, tested and built, and the backend ZIP contained the expected entry points and resume download. Bedrock Converse, Places Geocode and Secrets Manager passed local SDK fixture checks. |
+
+The landing atlas uses lossless WebP with the same pixels, reducing that asset from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily. Browser layout and compatibility checks used Chromium. Firefox, Safari and real mobile devices remain outside this validation.
+
+## Security review
+
+- Reviewed bound MySQL queries, request validation, per-client limits, CORS and proxy settings, external link handling, and the separation between public Vite settings and server credentials.
+- Database identity verification requires a CA path, and the verified preview uses a read-only account over TLS. Production should use the regional RDS CA and the endpoint's DNS hostname.
+- The full and production-only npm audits reported zero known vulnerabilities at review time. A targeted Git-history check found no matching common credential or private-key patterns.
+
+## Local setup and AWS staging
+
+The Windows guide covers Git, VS Code, Node 24, separate React and Express processes, a fresh verified MySQL import, environment settings and troubleshooting. The dependency install, production build and equivalent MySQL import were exercised on Linux. The Windows PowerShell commands await a native Windows run. [Local setup](README.md)
+
+The AWS checklist specifies Amplify Hosting, Node backend hosting, private RDS for MySQL, IAM, Secrets Manager, CloudWatch and the optional Bedrock and Location integrations. It includes console settings, scope, deployment commands, cost inputs and cleanup. Live AWS identity, service endpoints, hosting, dashboard delivery and alarms require staging credentials and successful smoke tests. [AWS setup checklist](AWS_SETUP_CHECKLIST.md)
+
+## Owner approvals and exact next step
+
+1. Review the private preview and draft PR. Approve the staging account, region, spending ceiling, AWS configuration and short-lived operator role before incurring costs.
+2. With staging approval, confirm the AWS identity and validate RDS TLS, HTTPS health, CORS, Amplify deep links and CloudWatch using the checklist. Enable and smoke-test Bedrock and Location separately if approved.
+3. Review the staging results and approve the merge separately. Continue adding office coordinates and compensation when evidence meets the catalogue rules. [Draft PR #1](https://github.com/viknabharathdev/MNC-career-navigator/pull/1)
