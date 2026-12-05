@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: mnc-career-navigator
+    runtime: node
+    plan: free
+    branch: development/resume-checkpoint
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_INCLUDE
+        value: dev
+      - key: VITE_API_BASE_URL
+        value: /api
+      - key: CATALOG_MODE
+        value: mysql
+      - key: CATALOG_INCLUDE_SAMPLES
+        value: "false"
+      - key: DB_SSL_VERIFY_IDENTITY
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: career_navigator
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL_CA_PATH
+        sync: false
+      - key: AUTH_MODE
+        value: disabled
+      - key: FREE_PILOT
+        value: "true"
+      - key: STUDENT_AUTH_ENABLED
+        value: "false"
+      - key: LOCATION_ENABLED
+        value: "false"

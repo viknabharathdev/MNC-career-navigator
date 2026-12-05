@@ -1,0 +1,38 @@
+# AWS monthly cost estimate
+
+Pricing pages reviewed on 5 December 2026. The estimates use Mumbai (`ap-south-1`), 730 hours per month for always-on resources and a planning exchange rate of ₹90 per US dollar. Amounts exclude GST. The tax column illustrates the effect of 18% GST where applicable. Use the account's actual billing currency, tax treatment and exchange rate to approve spend.
+
+| Environment | Monthly usage | US dollars | INR before tax | INR with illustrative 18% GST |
+| --- | --- | ---: | ---: | ---: |
+| Development | Existing local development, disposable MySQL and authentication fixtures | $0 | ₹0 | ₹0 |
+| Staging | One backend and Single-AZ DB, up to 200 approved India SMS segments, optional integrations off | $77.35 | ₹6,962 | ₹8,215 |
+| Small production | Single backend and Single-AZ DB, 2,000 direct MAUs including admins, 5,000 SMS segments | $201.97 | ₹18,177 | ₹21,449 |
+| Growing production | Two backend instances, Multi-AZ DB, 15,000 direct MAUs including admins, 20,000 SMS segments | $780.94 | ₹70,285 | ₹82,936 |
+
+Cloud development is already available in the current workspace. The development row counts AWS charges only. Staging's SMS line represents the envelope after sandbox access is lifted. Keep actual sandbox sends within its approved account limit. The growing estimate averages 667 segments per day at one segment per message. Check peak daily starts against the app's configured ceiling of at most 1,000 starts and verify provider throughput before expanding.
+
+## Monthly inputs in USD
+
+The official pricing pages were accessible. The regional Price List API, Calculator and AWS SMS download were blocked by the workspace network policy. Hardware, networking, SMS and optional service rates below are planning assumptions unless explicitly identified as published rates. Reprice all selected SKUs, the approved SMS route and applicable Amplify plan before provisioning. [AWS Pricing Calculator](https://calculator.aws/)
+
+| Meter | Staging | Small | Growing | Calculation or price reference |
+| --- | ---: | ---: | ---: | --- |
+| Linux EC2 | $16.35 | $32.85 | $65.70 | 1 × 730 hours × $0.0224, 1 × 730 × $0.045, then 2 × 730 × $0.045. Confirm burstable sizes, CPU credit charges and platform compatibility. Elastic Beanstalk has no additional service charge. [EC2](https://aws.amazon.com/ec2/pricing/on-demand/) · [Elastic Beanstalk](https://aws.amazon.com/elasticbeanstalk/pricing/) |
+| Backend block storage | $2.28 | $4.56 | $9.12 | 20, 40 and 80 total gp3 GB × $0.114; add retained snapshots or extra IOPS as needed. [EBS](https://aws.amazon.com/ebs/pricing/) |
+| RDS MySQL compute | $16.79 | $34.31 | $73.00 | 730 × $0.023, $0.047 and $0.10 respectively. Growing assumes a Multi-AZ instance deployment. [RDS MySQL](https://aws.amazon.com/rds/mysql/pricing/) |
+| RDS storage | $2.80 | $7.00 | $28.00 | 20 GB × $0.14, 50 GB × $0.14, 100 GB × $0.28. Includes no excess backup, snapshot export, IOPS or extended support. Confirm storage and backup coverage for the deployment and engine version. [RDS MySQL](https://aws.amazon.com/rds/mysql/pricing/) |
+| Application Load Balancer | $19.78 | $21.90 | $30.66 | 730 × $0.026 plus 100, 365 and 1,460 LCU-hours × $0.008. [ELB](https://aws.amazon.com/elasticloadbalancing/pricing/) |
+| Public IPv4 | $10.95 | $10.95 | $14.60 | Published $0.005 per hour per address. Three addresses for early environments (two ALB and one backend egress), four for growing (two ALB and two NAT). Verify the actual address count. [VPC](https://aws.amazon.com/vpc/pricing/) |
+| NAT | $0 | $0 | $87.36 | Early scenario uses an ALB-only ingress rule and public egress on the app instance. Growing places app instances in private subnets behind two NAT gateways at $0.056 per hour and assumes 100 GB processed at $0.056 per GB. Add inter-AZ transfer where applicable. [VPC](https://aws.amazon.com/vpc/pricing/) |
+| Internet and inter-AZ transfer | $1.00 | $10.00 | $60.00 | Planning reserves for approximately 10, 100 and 600 billable GB at a blended $0.10 per GB. Account-wide allowances and source/destination rates affect the invoice. Amplify hosting traffic is costed separately. [EC2 data transfer](https://aws.amazon.com/ec2/pricing/on-demand/#Data_Transfer) |
+| Secrets Manager | $2.40 | $2.40 | $2.50 | Six secrets: three DB accounts, two app-client secrets and one state key. AWS pricing examples use $0.40 per secret per month and $0.05 per 10,000 API calls. Add RDS master, backups, KMS or rotation usage where enabled. [Secrets Manager](https://aws.amazon.com/secrets-manager/pricing/) |
+| CloudWatch | $3.00 | $8.00 | $25.00 | Budget for 2, 8 and 25 GB ingestion plus short retention, metrics, alarms and limited queries. Reprice each meter using the log class and region. [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
+| Amplify Hosting | $0 | $0 | $20.00 | Assumes a separate static guest build within Basic allowances for staging and small, and Pro at growing. AWS lists $0 / $20 / $45 monthly for Basic / Pro / Pro Plus with usage limits. Confirm which plan or legacy billing schedule the app offers. [Amplify](https://aws.amazon.com/amplify/pricing/) |
+| Cognito Essentials | $0 | $0 | $75.00 | Published 10,000 direct MAUs monthly across the account or organization, then $0.015 per Essentials MAU. Assumes the full allowance is available and the two pools together generate 15,000 MAUs in the growing scenario. Plus has no free MAUs. [Cognito](https://aws.amazon.com/cognito/pricing/) |
+| End User Messaging SMS | $2.00 | $50.00 | $200.00 | 200 / 5,000 / 20,000 India segments × an unquoted $0.01 approved-local-route planning rate. Include signup, repeat login, resend, message encoding and carrier fees. Reprice any registration, sender or configuration charges separately. [SMS pricing and India routing](https://aws.amazon.com/end-user-messaging/pricing/) |
+| Bedrock | $0 | $5.00 | $30.00 | Optional. 2,500 or 15,000 calls × 1,000 input and 250 output tokens; $1 and $4 per million for planning. Replace with approved model or inference-profile rates and measured usage. [Bedrock](https://aws.amazon.com/bedrock/pricing/) |
+| Location Service | $0 | $15.00 | $60.00 | Optional. 3,000 or 12,000 Places geocodes × $0.005 for planning. Bundled catalogue maps are served with the frontend. [Location Service](https://aws.amazon.com/location/pricing/) |
+
+At an unquoted higher SMS rate of $0.08 per segment, the same usage would bring total monthly costs before tax to about ₹8,222, ₹49,677 and ₹1,96,285. AWS defaults India traffic to the international long distance route. Confirm local-route approval and obtain an exact per-carrier tariff before enabling real delivery. Keep the application limit, provider spend limits, country protections and AWS Budget alerts in place. Budget alerts can arrive after charges accrue. [India registration](https://docs.aws.amazon.com/sms-voice/latest/userguide/registrations-sms-senderid-india.html) · [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
+
+The totals exclude promotional credits, domain registration, AWS Support, separate WAF charges, DLT/operator fees, cross-region inference, extra snapshots, data exports and custom KMS keys. AWS lists a time-limited Location allowance of 20,000 monthly core Places requests for three months. Confirm account eligibility for that allowance and any temporary AWS Free Tier credits. NAT, ALB, RDS, IP and Secrets Manager can incur charges while the application is idle. [AWS Free Tier](https://aws.amazon.com/free/) · [Location allowances](https://aws.amazon.com/location/pricing/)

@@ -1,0 +1,52 @@
+# Render supplies PORT. Leave the dashboard's Root Directory empty.
+NODE_VERSION=24.22.3
+NODE_ENV=production
+NPM_CONFIG_INCLUDE=dev
+VITE_API_BASE_URL=/api
+# Same-origin deployment has no separate public CORS origins.
+ALLOWED_ORIGINS=
+# Fill only after verifying the trusted proxy chain on the deployed service.
+TRUST_PROXY_HOPS=
+
+# External MySQL. Fill the DNS hostname and scoped reader credentials.
+CATALOG_MODE=mysql
+CATALOG_INCLUDE_SAMPLES=false
+DB_HOST=
+DB_PORT=3306
+DB_NAME=career_navigator
+DB_USER=
+DB_PASSWORD=
+DB_SSL_VERIFY_IDENTITY=true
+DB_SSL_CA_PATH=
+# Secrets Manager is disabled in the free pilot. Use direct credentials above.
+DB_SECRET_ARN=
+
+# Start with guest access. Switch AUTH_MODE to cognito for approved admin access.
+AUTH_MODE=disabled
+FREE_PILOT=true
+STUDENT_AUTH_ENABLED=false
+AUTH_ORIGIN=
+AUTH_STATE_KEY=
+AWS_REGION=ap-south-1
+ADMIN_USER_POOL_ID=
+ADMIN_CLIENT_ID=
+ADMIN_CLIENT_SECRET=
+ADMIN_DB_USER=
+ADMIN_DB_PASSWORD=
+ADMIN_DB_SECRET_ARN=
+# Supply approved scoped AWS SDK credentials through Render settings if needed.
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_SESSION_TOKEN=
+
+# Leave these unset for the college pilot. Student SMS requires separate approval.
+STUDENT_USER_POOL_ID=
+STUDENT_CLIENT_ID=
+STUDENT_CLIENT_SECRET=
+STUDENT_DB_USER=
+STUDENT_DB_PASSWORD=
+STUDENT_DB_SECRET_ARN=
+AUTH_SMS_COUNTRIES=
+AUTH_SMS_DAILY_LIMIT=
+BEDROCK_MODEL_ID=
+LOCATION_ENABLED=false
