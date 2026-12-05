@@ -15,8 +15,8 @@ async function shutdown() {
   if (closing) return;
   closing = true;
   server.close(async () => {
-    await db.close();
     await accounts?.close();
+    await db.close();
     cloud.close();
   });
 }

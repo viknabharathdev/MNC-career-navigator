@@ -79,6 +79,7 @@ export function StudentLogin({ signup = false }) {
         {sessionError && <p role="alert">{sessionError}</p>}
         {!session && !sessionError && <p role="status">Checking account availability…</p>}
         {session && !session.enabled && <p>Student accounts are unavailable here. You can still browse as a guest.</p>}
+        {session?.fixture && <p>Development preview. Use a synthetic phone number. No SMS will be sent.</p>}
         {session?.enabled && <form className="workspace-form" onSubmit={submit}>
           {!request ? <>
             <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required maxLength={32} value={phone} onChange={e => setPhone(e.target.value)} aria-describedby="phone-format"/></label>

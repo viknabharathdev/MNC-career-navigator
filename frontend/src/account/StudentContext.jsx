@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark } from 'lucide-react';
 import { privateApi } from './client';
+import './workspace.css';
 
 const StudentContext = createContext(null);
 export const useStudent = () => useContext(StudentContext);

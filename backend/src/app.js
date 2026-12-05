@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { catalogueRoutes } from './routes/catalogue.js';
 import { catalogReader } from './models/catalog.js';
 import { studentRoutes, adminAuthentication } from './account/routes.js';
+import { managementRoutes } from './management/routes.js';
 
 const frontend = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
 
@@ -25,12 +26,14 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
     res.set('Cache-Control', 'no-store');
     next();
   });
-  const readCatalog = catalogReader(db);
+  const readCatalog = catalogReader(db, { trackRevision: Boolean(accounts) });
   if (accounts) {
     const { studentDb, adminDb, provider, config: identityConfig } = accounts;
     const admin = adminAuthentication({ db: adminDb, provider, config: identityConfig });
     app.use('/api/account', express.json({ limit: '8kb' }), studentRoutes({ db: studentDb, provider, config: identityConfig, readCatalog }));
     app.use('/api/admin/auth', express.json({ limit: '8kb' }), admin.router);
+    app.use('/api/admin', express.json({ limit: '128kb' }), managementRoutes({ db: adminDb,
+      origin: identityConfig.origin, requireAdmin: admin.requireAdmin, readCatalog }));
   } else {
     app.get('/api/account/session', (_req, res) => res.json({ enabled: false, student: null }));
     app.get('/api/admin/auth/session', (_req, res) => res.json({ enabled: false, admin: null }));

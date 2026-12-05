@@ -28,7 +28,7 @@ function publicUrl(value) {
 async function readCatalog(db) {
   const includeSamples = db.includeSamples ?? db.mode === 'sample';
   const [companyRows, ...related] = await Promise.all([
-    db.query('SELECT c.*, i.name AS industry FROM companies c JOIN industries i ON i.id = c.industry_id WHERE c.data_status IN (?, ?) ORDER BY c.name', ['sample', 'verified']),
+    db.query('SELECT c.*, i.name AS industry FROM companies c JOIN industries i ON i.id = c.industry_id WHERE c.data_status IN (?, ?, ?) ORDER BY c.name', ['sample', 'verified', 'archived']),
     ...relatedTables.map(table => db.query(`SELECT * FROM ${table}`))
   ]);
   const tables = Object.fromEntries(relatedTables.map((table, index) => [table, related[index]]));
@@ -43,7 +43,9 @@ async function readCatalog(db) {
   };
 
   const companySources = groups(tables.company_sources, 'company_id');
+  const archived = new Set(companyRows.filter(row => row.data_status === 'archived').map(row => row.id));
   const companies = companyRows.flatMap(row => {
+    if (archived.has(row.id)) return [];
     const links = companySources(row.id);
     const evidence = links.map(link => verifiedSource(link.source_id)).filter(Boolean);
     if (row.data_status === 'verified' && evidence.length) return [{ ...row, status: 'verified', evidence }];
@@ -94,6 +96,8 @@ async function readCatalog(db) {
   const roles = tables.roles.flatMap(row => {
     const source = verifiedSource(row.source_id);
     if (!source && !includeSamples) return [];
+    const affiliations = roleCompanies(row.id);
+    if (affiliations.length && affiliations.every(link => archived.has(link.company_id))) return [];
     const required = roleSkills(row.id).map(link => skills.get(link.skill_id).name);
     const details = roleDetails(row.id).sort((a, b) => a.position_no - b.position_no);
     const detailList = type => details.filter(detail => detail.detail_type === type).map(detail => detail.detail);
@@ -131,7 +135,7 @@ async function readCatalog(db) {
       progression: careerPaths(row.id)
         .sort((a, b) => (a.position_no ?? Infinity) - (b.position_no ?? Infinity))
         .map(link => link.next_role),
-      companies: roleCompanies(row.id).flatMap(link => {
+      companies: affiliations.flatMap(link => {
         const company = companyLookup.get(link.company_id);
         if (!company) return [];
         const companyRoleSource = verifiedSource(link.source_id);
@@ -177,12 +181,19 @@ async function readCatalog(db) {
 }
 
 // Coalesce concurrent reads. Retry a failed read on the next request.
-export function catalogReader(db) {
-  let pending, expires = 0;
-  return () => {
-    if (!pending || Date.now() >= expires) {
+export function catalogReader(db, { trackRevision = false } = {}) {
+  let pending, expires = 0, version = -1;
+  return async () => {
+    const observed = trackRevision ? Number((await db.query('SELECT version_no FROM catalogue_revision WHERE id=1'))[0].version_no) : 0;
+    if (!pending || observed > version || Date.now() >= expires) {
       expires = Date.now() + 60_000;
-      pending = readCatalog(db).catch(error => { pending = undefined; throw error; });
+      version = Math.max(observed, version);
+      const work = trackRevision ? db.transaction(tx => readCatalog({ ...db, query: tx.query }), { readOnly: true }) : readCatalog(db);
+      const attempt = work.catch(error => {
+        if (pending === attempt) pending = undefined;
+        throw error;
+      });
+      pending = attempt;
     }
     return pending;
   };

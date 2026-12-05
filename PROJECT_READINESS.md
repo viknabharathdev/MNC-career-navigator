@@ -1,6 +1,6 @@
 # Project readiness
 
-MNC Career Navigator is ready for owner review and staging after approval. The application has been built and exercised against a verified-only MySQL catalogue. AWS production and staging deployments are pending.
+MNC Career Navigator is ready for owner review with the development-only account fixture. The application and administration workflow have been exercised against MySQL. Live authentication and AWS deployments require approved staging credentials, provider settings and budget.
 
 ## Completed requirements
 
@@ -8,6 +8,7 @@ MNC Career Navigator is ready for owner review and staging after approval. The a
 - Company and role profiles show evidence for addresses, responsibilities, qualifications, skills and experience. Published role locations and exact office assignments have separate evidence. The assistant retrieves catalogue records and returns their sources, with optional Bedrock ranking and a local fallback.
 - Career and resume guidance includes published fresher and leadership roles, skill-linked learning resources, ATS shortlisting awareness and a downloadable LaTeX starter for Overleaf.
 - The existing React and Tailwind interface uses the original palette, Inter typography, rounded Bento cards and responsive layouts. Express, MySQL, source batches, AWS documentation and GitHub CI remain in their existing modules.
+- Optional student accounts support phone verification, consent, bookmarks, profiles, sessions and deletion. The separate administrator portal supports source and catalogue maintenance, draft review, publication, CSV preview and import, audit history and student session revocation. Publication reaches the public catalogue and assistant without a redeploy.
 
 ## Verified catalogue
 
@@ -27,12 +28,15 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 | Check | Result |
 | --- | --- |
-| Automated tests and production build | 25 tests passed. Vite built successfully. The entry JavaScript was 402.60 kB before compression and 130.19 kB gzip. |
+| Automated tests and production build | 40 tests passed. Vite built successfully. The entry JavaScript was 406.70 kB before compression and 131.65 kB gzip. |
 | MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
 | Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
 | Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
 | Learning links and resume | All 33 verified publisher destinations responded. The LaTeX starter compiled locally and its PDF contained extractable text. |
 | AWS packages and SDK adapters | An archive of a clean checkout installed, tested and built, and the backend ZIP contained the expected entry points and resume download. Bedrock Converse, Places Geocode and Secrets Manager passed local SDK fixture checks. |
+| Student and admin modules | Tests cover eligibility and signup, session isolation, codes and throttling, bookmarks, deletion, MFA, role checks, CSV preview, draft and approval, rollback, and published data and citations. Cognito API request sequences were checked with fixtures. |
+| Account and admin browser review | Desktop and mobile Chromium passed both login flows, student bookmarks and deletion, admin access controls, import preview and publication. Axe found no WCAG A/AA violations on 16 reviewed account and admin screens. |
+| MySQL account permissions | Applied the grant template to three local MySQL 8.4 TLS accounts. Confirmed public catalogue access, denied access across credential boundaries, atomic publish and rollback, and immediate public search and assistant updates. |
 
 The landing atlas uses lossless WebP with the same pixels, reducing that asset from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily. Browser layout and compatibility checks used Chromium. Firefox, Safari and real mobile devices remain outside this validation.
 
@@ -41,6 +45,7 @@ The landing atlas uses lossless WebP with the same pixels, reducing that asset f
 - Reviewed bound MySQL queries, request validation, per-client limits, CORS and proxy settings, external link handling, and the separation between public Vite settings and server credentials.
 - Database identity verification requires a CA path, and the verified preview uses a read-only account over TLS. Production should use the regional RDS CA and the endpoint's DNS hostname.
 - The full and production-only npm audits reported zero known vulnerabilities at review time. A targeted Git-history check found no matching common credential or private-key patterns.
+- Cognito access tokens are verified server-side. Separate HttpOnly cookie sessions use hashed tokens and expire on a fixed schedule. Provider challenge state is encrypted. Exact-origin protection, per-IP and per-number quotas and an approved country allowlist cover private requests and SMS starts. Administrator permissions come from the dedicated pool's groups.
 
 ## Local setup and AWS staging
 
@@ -48,8 +53,10 @@ The Windows guide covers Git, VS Code, Node 24, separate React and Express proce
 
 The AWS checklist specifies Amplify Hosting, Node backend hosting, private RDS for MySQL, IAM, Secrets Manager, CloudWatch and the optional Bedrock and Location integrations. It includes console settings, scope, deployment commands, cost inputs and cleanup. Live AWS identity, service endpoints, hosting, dashboard delivery and alarms require staging credentials and successful smoke tests. [AWS setup checklist](AWS_SETUP_CHECKLIST.md)
 
+Accounts require the two Cognito pools, confidential clients, an HTTPS same-origin API, scoped SQL credentials and Cognito's approved SMS delivery configuration. No real OTPs were sent in local testing. Approve carrier registration and destination coverage before enabling public SMS. Younger students can use guest access while accounts are restricted to self-attested adults. [Authentication setup](AUTHENTICATION_SETUP.md) · [Admin user guide](ADMIN_USER_GUIDE.md)
+
 ## Owner approvals and exact next step
 
 1. Review the private preview and draft PR. Approve the staging account, region, spending ceiling, AWS configuration and short-lived operator role before incurring costs.
-2. With staging approval, confirm the AWS identity and validate RDS TLS, HTTPS health, CORS, Amplify deep links and CloudWatch using the checklist. Enable and smoke-test Bedrock and Location separately if approved.
+2. With staging approval, confirm the AWS identity, apply the account migrations and scoped grants, create the separate Cognito pools and complete the approved SMS registration. Validate real signup, administrator enrollment, deletion, publication, RDS TLS, same-origin hosting and CloudWatch. Enable and smoke-test Bedrock and Location separately if approved.
 3. Review the staging results and approve the merge separately. Continue adding office coordinates and compensation when evidence meets the catalogue rules. [Draft PR #1](https://github.com/viknabharathdev/MNC-career-navigator/pull/1)

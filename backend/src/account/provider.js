@@ -1,7 +1,7 @@
 import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 import {
   AdminDeleteUserCommand, AssociateSoftwareTokenCommand, CognitoIdentityProviderClient,
-  ConfirmSignUpCommand, GetUserPoolMfaConfigCommand, InitiateAuthCommand, ResendConfirmationCodeCommand,
+  ConfirmSignUpCommand, DescribeUserPoolCommand, GetUserPoolMfaConfigCommand, InitiateAuthCommand, ResendConfirmationCodeCommand,
   RespondToAuthChallengeCommand, RevokeTokenCommand, SignUpCommand, VerifySoftwareTokenCommand
 } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
@@ -21,10 +21,19 @@ export async function cognitoProvider(config) {
   const client = new CognitoIdentityProviderClient({ region });
   const send = command => client.send(command, { abortSignal: AbortSignal.timeout(8_000) });
   try {
-    const mfa = await send(new GetUserPoolMfaConfigCommand({ UserPoolId: adminPool }));
+    const [mfa, studentConfiguration] = await Promise.all([
+      send(new GetUserPoolMfaConfigCommand({ UserPoolId: adminPool })),
+      send(new DescribeUserPoolCommand({ UserPoolId: studentPool }))
+    ]);
     if (mfa.MfaConfiguration !== 'ON' || !mfa.SoftwareTokenMfaConfiguration?.Enabled ||
         mfa.SmsMfaConfiguration || mfa.EmailMfaConfiguration) {
       throw new Error('Administrator Cognito pool must enforce authenticator MFA as its only factor.');
+    }
+    const pool = studentConfiguration.UserPool;
+    const firstFactors = pool?.Policies?.SignInPolicy?.AllowedFirstAuthFactors;
+    if (pool?.MfaConfiguration !== 'OFF' || !pool.UsernameAttributes?.includes('phone_number') ||
+        firstFactors?.length !== 1 || firstFactors[0] !== 'SMS_OTP') {
+      throw new Error('Use a dedicated student pool with phone sign-in, SMS_OTP as the only first factor and MFA disabled.');
     }
   } catch (error) {
     client.destroy();

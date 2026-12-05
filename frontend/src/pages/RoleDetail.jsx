@@ -30,9 +30,10 @@ function SalaryCard({ salaries }) {
 function ProgrammeCompensation({ bands }) {
   if (!bands.length) return null;
   return <Panel icon={Wallet} title="Employer-published programme compensation" wide>
-    <p>These ranges apply to the India-wide hiring programme. TCS says actual compensation depends on relevant experience and job location.</p>
+    <p>These ranges apply to the published programmes in the listed countries.</p>
+    {bands.some(band => band.companyId === 'tcs') && <p>TCS says actual compensation depends on relevant experience and job location.</p>}
     <div className="salary-grid">{bands.map(band => <div className="salary-item" key={band.id}>
-      <p>{band.qualification} · {band.experience}</p>
+      <p>{band.companyName} · {band.country} · {band.qualification} · {band.experience}</p>
       <strong>{band.currency} {band.min.toFixed(2)}–{band.max.toFixed(2)} {band.unit}</strong>
       <a className="guide-inline-link" href={band.source.url} target="_blank" rel="noopener noreferrer">
         Employer programme source <ArrowUpRight size={14}/></a>

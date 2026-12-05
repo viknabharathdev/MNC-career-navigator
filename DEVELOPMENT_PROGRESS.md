@@ -14,7 +14,7 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Final catalogue enrichment and local production-readiness checks are complete. The catalogue has 25 companies, 173 addresses, 50 sourced pins, 75 roles and 33 verified learning resources. The project is ready for owner review and approved staging.
+The student identity and administrator modules are complete for local review. The verified catalogue still has 25 companies, 173 addresses, 50 sourced pins, 75 roles and 33 verified learning resources. Live authentication and AWS deployment are pending owner-approved staging.
 
 ## Known errors and limitations
 
@@ -25,6 +25,7 @@ Final catalogue enrichment and local production-readiness checks are complete. T
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 75 career roles across 15 companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
+- Real Cognito sign-ins, SMS delivery and carrier approval require an approved staging configuration. Student account eligibility is 18+ while verifiable parental consent and age assurance for younger students remain unimplemented. Guest access is available to younger students.
 - Native Windows setup, Firefox and Safari remain outside the local validation environment.
 
 ## Pending tasks
@@ -32,10 +33,11 @@ Final catalogue enrichment and local production-readiness checks are complete. T
 - Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
+- Validate the two Cognito pools, direct SMS delivery, approved country coverage, production MySQL grants, and separate administrator enrollment in staging. Complete Indian DLT registration before enabling India local-route messaging.
 
 ## Exact next development step
 
-Review the private preview and obtain approval for the staging account, region, budget and scoped AWS role. After approval, confirm the operator identity and test HTTPS health, RDS hostname verification, CORS, Amplify deep links and CloudWatch using `AWS_SETUP_CHECKLIST.md`. Keep draft PR #1 in review until merge approval. For the next catalogue batch, update Accenture Kochi only after a tenant directory, lease disclosure or official contact page ties Units 603 and 604 to a specific tower. Revisit Zoho Tenkasi and the four pending Infosys offices when new evidence is available.
+Review the private fixture preview. After the owner approves the staging account, region, budget, operator role and SMS destinations, apply migrations 008 and 009, configure the scoped MySQL accounts, provision the two separate Cognito pools and complete the India registration in `AUTHENTICATION_SETUP.md`. Confirm HTTPS health, real authentication and deletion, publishing, RDS hostname verification and CloudWatch in staging. Keep draft PR #1 for separate merge approval.
 
 ## Completed after recovery
 
@@ -208,3 +210,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Implemented the Cognito passwordless phone challenge and dedicated administrator password and authenticator challenges, with verified tokens, confidential app clients and revocable application sessions. Added the development-only fixture, student profile, bookmarks and deletion workflow.
 - Passed 31 backend tests and the production build. The new tests cover guest access, consent, international numbers, cooldown, expiry, replay, account data, deletion and the distinct MFA stage.
 - Next in this phase, build the admin catalogue editor, review and publishing workflow on the existing MySQL tables. Then verify the full browser and MySQL workflows and document deployment.
+
+### Administrator catalogue management and readiness
+
+- Added all requested admin routes with role-based controls, actual counts, source references, offices, roles, salaries, skills, learning resources, student session revocation and read-only audit history. Draft, review, approval and publication use migration 009 and the published catalogue's relational tables. Archive is reversible. Publishing increments a shared MySQL revision so the existing explorers and assistant immediately read the new records.
+- Added bounded CSV imports with duplicate and relation checks. Preview rolls back its transaction, and an invalid or stale publish leaves existing data unchanged. Database grants separate public reads, student writes and administration. The public reader cannot read account tables, and the admin role cannot read the student's provider username.
+- Verified the flow in MySQL 8.4 over TLS with three scoped accounts. Checked draft isolation, published coordinates, office-scoped salary filters, assistant sources, failed batch rollback and company archival. Desktop and mobile Chromium passed the complete student and administrator workflows and 16 automated WCAG A/AA screen checks without findings.
+- Passed all 40 automated tests, including local Cognito request fixtures for passwordless signup and mandatory admin MFA. The production build and npm dependency audit passed.
+- Checked current AWS documentation for passwordless authentication, authenticator MFA, regional SMS delivery, pricing, sandbox restrictions and DLT. Added `AUTHENTICATION_SETUP.md` and `ADMIN_USER_GUIDE.md`, and updated the staging checklist and local setup documentation. Live Cognito, SMS and deployment remain pending owner approval.

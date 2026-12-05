@@ -1,5 +1,6 @@
 import { connectDatabase } from '../config/database.js';
 import { cognitoProvider, fixtureProvider } from './provider.js';
+import { getCountries } from 'libphonenumber-js';
 
 export async function configureAccounts(db, config = process.env) {
   const mode = config.AUTH_MODE || 'disabled';
@@ -17,12 +18,16 @@ export async function configureAccounts(db, config = process.env) {
   if (!Number.isInteger(smsDailyLimit) || smsDailyLimit < 1 || smsDailyLimit > 1000) {
     throw new Error('Set AUTH_SMS_DAILY_LIMIT to an approved daily limit from 1 to 1000.');
   }
-  const settings = { origin: url.origin, key: Buffer.from(config.AUTH_STATE_KEY, 'hex'), smsDailyLimit };
-  if (mode === 'fixture') {
-    return { studentDb: db, adminDb: db, provider: fixtureProvider(config), config: settings, fixture: true, close() {} };
+  const destinations = config.AUTH_SMS_COUNTRIES?.split(',').map(country => country.trim().toUpperCase());
+  if (mode === 'cognito' && (!destinations?.length || destinations.some(country => !getCountries().includes(country)))) {
+    throw new Error('Set AUTH_SMS_COUNTRIES to the approved two-letter destination country codes.');
   }
-  if (db.mode !== 'mysql' || config.DB_SSL_VERIFY_IDENTITY !== 'true' || !config.DB_SSL_CA_PATH ||
-      config.CATALOG_INCLUDE_SAMPLES === 'true') {
+  const settings = { origin: url.origin, key: Buffer.from(config.AUTH_STATE_KEY, 'hex'), smsDailyLimit,
+    allowedCountries: destinations ? new Set(destinations) : null, fixture: mode === 'fixture' };
+  const fixture = mode === 'fixture' ? fixtureProvider(config) : null;
+  if (fixture && config.AUTH_FIXTURE_SCOPED_DB !== 'true') return accountRuntime(db, db, fixture, settings);
+  if (db.mode !== 'mysql' || !fixture && (config.DB_SSL_VERIFY_IDENTITY !== 'true' || !config.DB_SSL_CA_PATH ||
+      config.CATALOG_INCLUDE_SAMPLES === 'true')) {
     throw new Error('Cognito requires a verified-only MySQL catalogue with database hostname verification.');
   }
   function credential(prefix) {
@@ -39,24 +44,39 @@ export async function configureAccounts(db, config = process.env) {
   if (new Set(arns).size !== arns.length || new Set(users).size !== users.length) {
     throw new Error('Catalogue, student and administrator database credentials must be distinct.');
   }
-  const provider = await cognitoProvider(config);
+  const provider = fixture || await cognitoProvider(config);
   const stores = [];
   try {
     stores.push(await connectDatabase('mysql', studentCredential));
     stores.push(await connectDatabase('mysql', adminCredential));
-    await Promise.all([
+    const [first, second, third] = await Promise.all([
+      db.query('SELECT CURRENT_USER() AS name'), stores[0].query('SELECT CURRENT_USER() AS name'),
+      stores[1].query('SELECT CURRENT_USER() AS name'),
       stores[0].query('SELECT id FROM student_accounts LIMIT 1'),
-      stores[1].query('SELECT digest FROM admin_sessions LIMIT 1')
+      stores[1].query('SELECT digest FROM admin_sessions LIMIT 1'),
+      stores[1].query('SELECT version_no FROM catalogue_revision WHERE id=1')
     ]);
+    if (new Set([first, second, third].map(rows => rows[0].name)).size !== 3) {
+      throw new Error('Catalogue, student and administrator must use different MySQL users.');
+    }
   } catch (error) {
     await Promise.allSettled(stores.map(store => store.close()));
     provider.close();
     throw error;
   }
-  return { studentDb: stores[0], adminDb: stores[1], provider, config: settings,
-    async close() {
-      provider.close();
-      await Promise.all(stores.map(store => store.close()));
-    }
-  };
+  return accountRuntime(stores[0], stores[1], provider, settings, stores);
+}
+
+function accountRuntime(studentDb, adminDb, provider, settings, separateStores = []) {
+  const interval = setInterval(() => {
+    const time = Date.now();
+    const purges = [['student', studentDb], ['admin', adminDb]].flatMap(([realm, database]) =>
+      ['sessions', 'challenges', 'auth_limits'].map(table => database.query(`DELETE FROM ${realm}_${table} WHERE expires_at<=?`, [time])));
+    Promise.all(purges).catch(error => console.error('Authentication expiry cleanup failed:', error.code || error.name));
+  }, 3_600_000).unref();
+  return { studentDb, adminDb, provider, config: settings, async close() {
+    clearInterval(interval);
+    provider.close();
+    await Promise.all(separateStores.map(store => store.close()));
+  } };
 }

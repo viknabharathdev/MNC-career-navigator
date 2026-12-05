@@ -14,6 +14,7 @@ This repository has an Amplify build specification, an Express entry point, MySQ
 | Amazon Location Service | Optional. Enable Places geocoding in the chosen region. Verify the attribution shown with returned results and an address outside the locally indexed catalogue. |
 | AWS IAM | Use an operator identity for deployment and a separate backend IAM execution role. Keep credentials out of browser assets and environment files committed to Git. |
 | Amazon CloudWatch | Configure a dedicated log group, retention, and alarms for repeated 5xx and health failures. Avoid logging chat text, coordinates or database credentials. |
+| Cognito and AWS End User Messaging SMS | Before enabling accounts, configure independent student and administrator pools, confidential clients, authenticator MFA, permitted SMS destinations, approved spending and the applicable carrier registration. Use three distinct MySQL credentials and serve private APIs on the browser's origin. [Authentication setup](AUTHENTICATION_SETUP.md) |
 
 ## Environment configuration
 
@@ -36,6 +37,7 @@ Use the AWS SDK credential chain with the backend's execution role. For staging 
 - Grant `bedrock:InvokeModel` only for the approved model or inference profile and required backing model ARNs. For Location, grant `geo-places:Geocode` as required by the service, with region constraints where applicable.
 - Allow the process log agent to create log streams and write events only in the designated CloudWatch log group. Use the operator role to create and configure the group and alarms.
 - Use a MySQL migration account for schema changes and a distinct runtime account with only catalogue `SELECT`. The Amplify build role needs no database, Bedrock or secret permissions.
+- For accounts, use the table-specific public reader and separate writers. Give the Cognito runtime role only its documented pool permissions and use a separate SMS delivery role. [MySQL grants](database/account-grants.sql) · [Cognito roles and configuration](AUTHENTICATION_SETUP.md)
 
 ## Build, migrate and verify
 
@@ -65,7 +67,7 @@ Start the backend and verify `curl --fail "$STAGING_API_BASE/health"` with `STAG
 Use an owner-approved account and a single region for the backend, database, secrets and optional services. Record the selected region, application hostnames, named IAM roles and monthly spending ceiling in your deployment notes.
 
 1. **Billing and identity.** In Billing and Cost Management → Budgets, create the approved monthly cost budget and confirm its email recipients. In IAM, create the backend EC2 instance profile and Elastic Beanstalk service role separately. Attach the platform's web-tier permissions to the instance role. Add the scoped application permissions above only for enabled features. Use a separate operator role to deploy.
-2. **RDS and migration.** In RDS → Databases → Create database, select MySQL, private subnets, **Public access → No**, encryption, automated backups and the approved DB instance class. Allow port 3306 from the backend security group and a controlled migration security group. Use RDS-managed master credentials for administration if approved. Create a distinct catalogue reader with `SELECT` on the catalogue database. From the migration host, set `RDS_ENDPOINT` to the database DNS hostname, `MIGRATION_USER` to the database migration account, and `RDS_CA` to the regional CA bundle path. For a new database called `career_navigator`, run the following from the repository root.
+2. **RDS and migration.** In RDS → Databases → Create database, select MySQL, private subnets, **Public access → No**, encryption, automated backups and the approved DB instance class. Allow port 3306 from the backend security group and a controlled migration security group. Use RDS-managed master credentials for administration if approved. From the migration host, set `RDS_ENDPOINT` to the database DNS hostname, `MIGRATION_USER` to the database migration account, and `RDS_CA` to the regional CA bundle path. For a new database called `career_navigator`, run the following from the repository root.
 
    ```sh
    mysql --host="$RDS_ENDPOINT" --user="$MIGRATION_USER" --password \
@@ -76,7 +78,7 @@ Use an owner-approved account and a single region for the backend, database, sec
      --default-character-set=utf8mb4 career_navigator
    ```
 
-   Confirm that the importer can prompt for a password on its terminal or use an approved MySQL login path. For an upgrade, take a backup, verify the currently applied schema and data batch numbers, and apply only pending files in order.
+   Confirm that the importer can prompt for a password on its terminal or use an approved MySQL login path. For an upgrade, take a backup, verify the currently applied schema and data batch numbers, and apply only pending files in order. Create the distinct runtime users and apply the table-specific grants. [MySQL grants](database/account-grants.sql)
 3. **Secrets Manager.** Choose **Store a new secret → Other type of secret**. Store the catalogue reader's `username` and `password`, with `host`, `port` and `dbname` if desired. Record the ARN and restrict access to the instance role and approved operators. Keep the master credentials separate.
 4. **Backend package.** Build from a clean checkout of the exact reviewed commit. The following commands create a ZIP with repository files and the built frontend at the expected paths. The app starts from the ZIP root.
 
@@ -107,7 +109,7 @@ Use an owner-approved account and a single region for the backend, database, sec
    ]
    ```
 
-   Add the exact Amplify HTTPS origin to backend `ALLOWED_ORIGINS`, apply the backend configuration, and check the browser's Network panel after refreshing each kind of deep link.
+   Add the exact Amplify HTTPS origin to backend `ALLOWED_ORIGINS`, apply the backend configuration, and check the browser's Network panel after refreshing each kind of deep link. The separate-origin Amplify setup can serve the guest site. For accounts, use Express on one HTTPS origin or route `/api/account` and `/api/admin` through an approved same-origin proxy before SPA rewrites. Include `/student/<*>` and `/admin/<*>` in the relevant SPA rewrites, preserve cookies and origin on API requests, and disable caching for private responses. [Authenticated hosting](AUTHENTICATION_SETUP.md)
 6. **Optional Bedrock and Location.** With the base deployment healthy, confirm Bedrock model access and availability in the account and region, grant the scoped invocation permission, and set `BEDROCK_MODEL_ID`. Test a source-cited question. Check the fallback by temporarily disabling that model setting. Separately grant Places geocoding, set `LOCATION_ENABLED=true`, and test an address outside the catalogue so the request reaches the adapter.
 7. **CloudWatch and acceptance.** In Elastic Beanstalk enable instance log streaming; on EC2 configure the CloudWatch agent. Set log retention and health and 5xx alarms in CloudWatch. Verify a real log arrival and an approved test alarm. Check that logs omit queries containing coordinates, chat content and credentials. Confirm the read-only TLS API, browser workflows, and both optional service tests before any public launch.
 8. **Estimate and retire.** In AWS Pricing Calculator, enter the selected region, approximately 730 hours per always-on compute or database instance per month, database storage and backup storage, load balancer hours and capacity units, any NAT hours and traffic, Amplify build minutes and transfer, CloudWatch ingestion and retention, and projected Bedrock tokens and Places requests. Review the estimate with the owner. At teardown, disable optional service usage, delete or disconnect the Amplify branch, terminate compute environments, remove unused load balancers and NAT, and follow the approved retention plan for the RDS instance and snapshots, secrets and log groups. Recheck Cost Explorer for resources that continue billing. [AWS Pricing Calculator](https://calculator.aws/)

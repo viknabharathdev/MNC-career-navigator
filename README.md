@@ -28,6 +28,8 @@ npm.cmd run dev
 
 Open the URL printed by Vite, usually `http://localhost:5173`. Express runs at `http://localhost:4000`, with a health endpoint at `/api/health`. The sample mode starts with no database server or AWS account. It includes source-verified records and labelled examples.
 
+Guest browsing is available without authentication. To test student signup, bookmarks, or the separate administrator portal at `/admin/login`, enable the local fixture and use synthetic records. The fixture sends no SMS. [Authentication setup](AUTHENTICATION_SETUP.md) · [Admin user guide](ADMIN_USER_GUIDE.md)
+
 To run each process in a separate PowerShell terminal, run these from the repository root.
 
 | Process | Command |
@@ -101,7 +103,7 @@ Stop the development API before starting the production process on the same port
 | --- | --- |
 | `frontend/` | React Router pages, shared Bento components and theme tokens, accessibility and client-side interaction. |
 | `backend/` | Express REST endpoints, catalogue queries, geographic calculations and optional AWS adapter calls. |
-| `database/` | MySQL schema, migrations and sample data. |
+| `database/` | MySQL schema, migrations, verified batches, sample data and SQL account grants. |
 | `infrastructure/aws/` | Hosting build specification, deployment instructions, access boundaries and cost controls. |
 | `docs/` | Development phases, validation and architecture notes. |
 | `.github/workflows/` | Dependency installation, automated checks and production build on pushes and pull requests. |
@@ -113,6 +115,8 @@ React renders the same component system in light and dark themes. The browser se
 The backend owns the catalogue and its links between offices, roles, salary estimates, skills, learning resources and sources. The assistant retrieves matching records before returning recommendations. It can also return catalogue search results when optional AI integration is unavailable. Treat example salary ranges as role and office illustrations. Confirm current details using each profile's source links.
 
 Use the local catalogue to work on the UI and API, and a MySQL database to exercise persistence. Deployments can connect the frontend on Amplify Hosting to an Express service on Elastic Beanstalk, with RDS for MySQL and an instance role for supported AWS operations. Review costs and permissions before creating cloud resources. [AWS deployment guide](infrastructure/aws/README.md)
+
+Authenticated deployments serve the account APIs on the application's HTTPS origin. Student sign-in uses Cognito SMS OTP. A separate Cognito pool requires authenticator MFA for administrators. Published reviews update the public catalogue and assistant through MySQL. Use table-specific MySQL grants for authenticated deployments. [Authentication setup](AUTHENTICATION_SETUP.md) · [MySQL grant template](database/account-grants.sql)
 
 ## Development workflow
 

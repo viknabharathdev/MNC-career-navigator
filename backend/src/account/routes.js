@@ -4,6 +4,7 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
 import { providerRequest } from './provider.js';
 import { accountSecurity, consentVersion, protectWrites, RequestError } from './security.js';
+import { recordAudit } from '../management/audit.js';
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -25,9 +26,12 @@ const missingSession = () => new RequestError(401, 'Please sign in to continue.'
 const badPhone = () => new RequestError(400, 'Enter a valid mobile number with its country code.');
 const profileFields = 'id,display_name,consent_version,consent_at,deleting';
 
-function phoneNumber(value) {
+function phoneNumber(value, allowedCountries) {
   const phone = parsePhoneNumberFromString(value, { defaultCountry: 'IN', extract: false });
   if (!phone?.isValid() || phone.ext) throw badPhone();
+  if (allowedCountries && !allowedCountries.has(phone.country)) {
+    throw new RequestError(400, 'SMS verification is unavailable for this destination. Guest browsing is still available.');
+  }
   return phone.number;
 }
 
@@ -64,10 +68,10 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
   router.get('/session', async (req, res) => {
     try {
       const { profile } = await account(req);
-      res.json({ enabled: true, student: publicProfile(profile) });
+      res.json({ enabled: true, fixture: config.fixture, student: publicProfile(profile) });
     } catch (error) {
       if (error.status !== 401) throw error;
-      res.json({ enabled: true, student: null });
+      res.json({ enabled: true, fixture: config.fixture, student: null });
     }
   });
   router.post('/start', async (req, res) => {
@@ -76,7 +80,7 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
     if (input.intent === 'signup' && (!input.consent || !input.adult)) {
       throw new RequestError(400, 'Adult eligibility and the current privacy notice must be confirmed.');
     }
-    res.json(await begin(phoneNumber(input.phone), input.intent, ipKeyGenerator(req.ip)));
+    res.json(await begin(phoneNumber(input.phone, config.allowedCountries), input.intent, ipKeyGenerator(req.ip)));
   });
   router.post('/resend', async (req, res) => {
     const { challenge } = parse(z.strictObject({ challenge: z.string().max(43) }), req.body);
@@ -92,9 +96,13 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
       if (state.intent === 'signup') {
         await db.query('INSERT IGNORE INTO student_accounts (id,provider_name,consent_version,consent_at) VALUES (?,?,?,?)',
           [identity.sub, identity.providerName, consentVersion, security.now()]);
+        await db.query('UPDATE student_accounts SET consent_version=?,consent_at=? WHERE id=? AND deleting=0 AND consent_version<>?',
+          [consentVersion, security.now(), identity.sub, consentVersion]);
       }
       const [profile] = await db.query(`SELECT ${profileFields} FROM student_accounts WHERE id=?`, [identity.sub]);
-      if (!profile) throw new RequestError(403, 'Complete student signup and consent before signing in.');
+      if (!profile || profile.consent_version !== consentVersion) {
+        throw new RequestError(403, 'Complete student signup and consent before signing in.');
+      }
       await security.login(req, res, identity);
       return publicProfile(profile);
     });
@@ -166,7 +174,7 @@ export function adminAuthentication({ db, provider, config }) {
   router.use(protectWrites(config.origin));
   router.get('/session', async (req, res) => {
     const session = await security.session(req);
-    res.json({ enabled: true, admin: session ? { role: session.role_name } : null });
+    res.json({ enabled: true, fixture: config.fixture, admin: session ? { role: session.role_name } : null });
   });
   function nextStep(state) {
     // The authenticator setup key is shown once and is never stored as plaintext.
@@ -190,12 +198,15 @@ export function adminAuthentication({ db, provider, config }) {
       if (state.stage !== 'NEW_PASSWORD_REQUIRED') parse(code, input.answer);
       const result = await providerRequest(() => provider.finishAdmin(state, input.answer));
       if (result.state) return nextStep(result.state);
+      await recordAudit(db, { subject: result.identity.sub, role_name: result.identity.role }, 'admin_mfa_verified');
       await security.login(req, res, result.identity);
       return { admin: { role: result.identity.role } };
     }));
   });
   router.post('/logout', async (req, res) => {
+    const session = await security.session(req);
     await security.logout(req, res);
+    if (session) await recordAudit(db, session, 'admin_signed_out');
     res.json({ ok: true });
   });
   async function requireAdmin(req, _res, next) {

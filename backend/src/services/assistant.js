@@ -108,12 +108,15 @@ export async function recommend(catalog, message, origin, model) {
       const programme = localRequest ? [] : salaryRole?.programmeCompensation?.filter(band =>
         !namesIds.size || namesIds.has(band.companyId)) ?? [];
       if (programme.length) {
-        const first = programme[0];
-        parts.push(first.companyName + ' published these ' + first.country + '-wide programme ranges: ' +
-          programme.map(band => band.qualification + ', ' + band.experience + ': ' + band.currency + ' ' +
-            band.min.toFixed(2) + '–' + band.max.toFixed(2) + ' ' + band.unit).join('; ') +
-          '. The publication provides no office-specific range.');
-        programme.forEach(band => addSource(band.source));
+        const published = Map.groupBy(programme, band => JSON.stringify([band.companyId, band.country]));
+        for (const bands of published.values()) {
+          const first = bands[0];
+          parts.push(first.companyName + ' published these ' + first.country + '-wide programme ranges: ' +
+            bands.map(band => band.qualification + ', ' + band.experience + ': ' + band.currency + ' ' +
+              band.min.toFixed(2) + '–' + band.max.toFixed(2) + ' ' + band.unit).join('; ') +
+            '. The publication provides no office-specific range.');
+          bands.forEach(band => addSource(band.source));
+        }
       } else {
         parts.push('Salary for that role and office is not publicly available from the catalogue sources.');
       }

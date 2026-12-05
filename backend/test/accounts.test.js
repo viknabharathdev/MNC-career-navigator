@@ -22,6 +22,7 @@ async function setup(t, overrides = {}) {
   await once(server, 'listening');
   t.after(async () => {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    await accounts.close();
     await db.close();
   });
   async function call(path, method = 'GET', data, cookie, origin = fixture.AUTH_ORIGIN) {
@@ -50,7 +51,7 @@ test('accounts are optional, and the production process rejects a fixture', asyn
 test('guest access stays open and signup requires eligibility, consent and a valid number', async t => {
   const { call } = await setup(t);
   assert.equal((await call('/companies')).status, 200);
-  assert.deepEqual((await call('/account/session')).value, { enabled: true, student: null });
+  assert.deepEqual((await call('/account/session')).value, { enabled: true, fixture: true, student: null });
   assert.equal((await call('/account/bookmarks')).status, 401);
   assert.equal((await call('/account/start', 'POST', { ...start, adult: false })).status, 400);
   assert.equal((await call('/account/start', 'POST', { ...start, consent: undefined })).status, 400);
@@ -131,4 +132,130 @@ test('administrator authentication requires the separate MFA challenge', async t
   assert.equal((await call('/account/session', 'GET', null, admin.cookie)).value.student, null);
   assert.equal((await call('/admin/auth/logout', 'POST', {}, admin.cookie)).status, 200);
   assert.equal((await call('/admin/auth/session', 'GET', null, admin.cookie)).value.admin, null);
+});
+
+async function administrator(call) {
+  const login = await call('/admin/auth/login', 'POST', { email: fixture.AUTH_FIXTURE_ADMIN_EMAIL, password: fixture.AUTH_FIXTURE_ADMIN_PASSWORD });
+  const verified = await call('/admin/auth/verify', 'POST', { challenge: login.value.challenge, answer: fixture.AUTH_FIXTURE_ADMIN_CODE });
+  assert.equal(verified.status, 200);
+  return verified.cookie;
+}
+const sourceEntry = { entity: 'sources', operation: 'save', record: {
+  id:'fixture-official', label:'Fixture catalogue evidence', url:'https://example.org/evidence', verified_at:'2026-01-01'
+} };
+const companyEntry = { entity:'companies', operation:'save', record:{
+  id:'fixture-bento', name:'Fixture Bento Systems', description:'Fixture company for catalogue workflow testing.',
+  industry_id:'technology', classification:'Product-based', website:'https://example.org', sources:['fixture-official']
+} };
+const officeEntry = { entity:'offices', operation:'save', record:{
+  id:'fixture-bento-blr', company_id:'fixture-bento', city:'Bengaluru', district:'Bengaluru Urban', state:'Karnataka',
+  country:'India', street_address:'1 Fixture Road', address_source_id:'fixture-official',
+  lat:12.971599, lng:77.594563, coordinate_source_id:'fixture-official'
+} };
+const roleEntry = { entity:'roles', operation:'save', record:{
+  id:'fixture-bento-dev', name:'Fixture Engineer', department_id:'software-development', description:'Fixture engineering role.',
+  experience:'0–2 years', level_name:'Fresher', education:'Degree in engineering', source_id:'fixture-official',
+  companies:[{company_id:'fixture-bento',source_id:'fixture-official'}],
+  offices:[{company_id:'fixture-bento',location_id:'fixture-bento-blr',source_id:'fixture-official'}],
+  details:[{detail_type:'responsibilities',position_no:0,detail:'Maintain documented fixtures.'}]
+} };
+
+async function createDraft(call, cookie, entries, label = 'Verified catalogue fixture') {
+  const response = await call('/admin/changes', 'POST', { label, entries }, cookie);
+  assert.equal(response.status, 201, JSON.stringify(response.value));
+  return response.value.id;
+}
+
+async function transition(call, cookie, id, action) {
+  return call('/admin/changes/' + id + '/' + action, 'POST', {}, cookie);
+}
+
+async function publish(call, cookie, id) {
+  for (const action of ['submit','approve']) {
+    const result = await transition(call, cookie, id, action);
+    assert.equal(result.status, 200, JSON.stringify(result.value));
+  }
+  return transition(call, cookie, id, 'publish');
+}
+
+test('admin writes reject guests and students, and regular admins cannot approve or publish', async t => {
+  const { call, signup } = await setup(t, { AUTH_FIXTURE_ADMIN_ROLE: 'ADMIN' });
+  assert.equal((await call('/admin/dashboard')).status, 401);
+  const student = await signup();
+  assert.equal((await call('/admin/dashboard', 'GET', null, student.cookie)).status, 401);
+  const cookie = await administrator(call);
+  assert.equal((await call('/admin/users', 'GET', null, cookie)).status, 403);
+  assert.equal((await call('/admin/audit-logs', 'GET', null, cookie)).status, 403);
+  assert.equal((await call('/admin/changes', 'POST', { label: 'Bad role', entries: [sourceEntry], role: 'SUPER_ADMIN' }, cookie)).status, 400);
+  assert.equal((await call('/admin/changes', 'POST', { label: 'Cross origin', entries: [sourceEntry] }, cookie, 'https://other.example')).status, 403);
+  const id = await createDraft(call, cookie, [sourceEntry]);
+  assert.equal((await transition(call, cookie, id, 'submit')).status, 200);
+  assert.equal((await transition(call, cookie, id, 'approve')).status, 403);
+  assert.equal((await transition(call, cookie, id, 'publish')).status, 403);
+});
+
+test('reviewed writes reach company, nearby, role and assistant APIs with citations immediately', async t => {
+  const { call } = await setup(t);
+  const cookie = await administrator(call);
+  const baseline = await call('/admin/dashboard', 'GET', null, cookie);
+  assert.equal(baseline.value.companies, 25);
+  assert.equal(baseline.value.pins, 50);
+  const id = await createDraft(call, cookie, [sourceEntry, companyEntry, officeEntry, roleEntry]);
+  assert.equal((await call('/companies/fixture-bento')).status, 404);
+  const published = await publish(call, cookie, id);
+  assert.equal(published.status, 200, JSON.stringify(published.value));
+  const nearby = await call('/companies?mode=nearby&lat=12.971599&lng=77.594563&radius=25&status=verified');
+  assert.ok(nearby.value.some(company => company.id === 'fixture-bento'));
+  assert.equal((await call('/roles/fixture-bento-dev')).value.locations[0].id, 'fixture-bento-blr');
+  const answer = await call('/assistant', 'POST', { message:'What skills and experience do I need for Fixture Engineer?' });
+  assert.match(JSON.stringify(answer.value), /https:\/\/example\.org\/evidence/);
+  const revised = { ...companyEntry, record: { ...companyEntry.record, description: 'Edited and published.' } };
+  const firstEdit = await createDraft(call, cookie, [revised], 'First edit');
+  const staleEdit = await createDraft(call, cookie, [revised], 'Stale edit');
+  assert.equal((await publish(call, cookie, firstEdit)).status, 200);
+  assert.equal((await call('/companies/fixture-bento')).value.description, 'Edited and published.');
+  assert.equal((await publish(call, cookie, staleEdit)).status, 409);
+  const archived = await createDraft(call, cookie, [{ entity:'companies',operation:'archive',record:{id:'fixture-bento'} }]);
+  assert.equal((await publish(call, cookie, archived)).status, 200);
+  assert.equal((await call('/companies/fixture-bento')).status, 404);
+  assert.equal((await call('/roles/fixture-bento-dev')).status, 404);
+  const logs = await call('/admin/audit-logs', 'GET', null, cookie);
+  assert.ok(logs.value.some(row => row.action_name === 'publish' && row.target_id === archived));
+  assert.doesNotMatch(JSON.stringify(logs.value), /testing-only|123456|654321|career-admin/);
+});
+
+test('bulk import detects duplicates and relationship failures do not partially write a batch', async t => {
+  const { call } = await setup(t);
+  const cookie = await administrator(call);
+  const csv = 'id,name\nfixture-first,Fixture First\nfixture-second,Fixture Second\n';
+  const imported = await call('/admin/import/preview', 'POST', { entity:'skills', csv }, cookie);
+  assert.equal(imported.status, 200, JSON.stringify(imported.value));
+  assert.equal(imported.value.count, 2);
+  assert.equal((await call('/admin/records/skills/fixture-first', 'GET', null, cookie)).status, 404);
+  assert.equal((await call('/admin/import/preview', 'POST', { entity:'skills', csv:csv + 'fixture-first,Duplicate' }, cookie)).status, 409);
+  const draft = await call('/admin/import/draft', 'POST', { entity:'skills', csv, label:'Fixture skills' }, cookie);
+  assert.equal(draft.status, 201);
+  assert.equal((await publish(call, cookie, draft.value.id)).status, 200);
+  assert.equal((await call('/admin/import/preview', 'POST', { entity:'skills', csv }, cookie)).status, 409);
+  const impossible = { ...officeEntry, record: { ...officeEntry.record, company_id:'missing-company' } };
+  const id = await createDraft(call, cookie, [sourceEntry, companyEntry, impossible]);
+  assert.equal((await publish(call, cookie, id)).status, 409);
+  assert.equal((await call('/admin/records/sources/fixture-official', 'GET', null, cookie)).status, 404);
+  assert.equal((await call('/companies/fixture-bento')).status, 404);
+});
+
+test('salaries require verified office role evidence, and super administrators can revoke a student session', async t => {
+  const { call, signup } = await setup(t);
+  const cookie = await administrator(call);
+  const student = await signup();
+  const rows = await call('/admin/users', 'GET', null, cookie);
+  assert.equal(rows.value[0].id, student.value.id);
+  assert.equal(rows.value[0].provider_name, undefined);
+  assert.equal((await call('/admin/users/' + student.value.id + '/revoke', 'POST', {}, cookie)).status, 200);
+  assert.equal((await call('/account/session', 'GET', null, student.cookie)).value.student, null);
+  const salary = { entity:'salaries', operation:'save', record:{ id:'fixture-salary', company_id:'infosys',
+    role_id:'infosys-ceo', location_id:'infosys-bengaluru-hq', min_amount:10, max_amount:12, currency:'INR',
+    unit:'LPA', experience:'20 years', source_id:'fixture-official', evidence_kind:'employer-published' } };
+  const id = await createDraft(call, cookie, [sourceEntry, salary]);
+  assert.equal((await publish(call, cookie, id)).status, 409);
 });
