@@ -18,11 +18,12 @@ DB_USER=
 DB_PASSWORD=
 DB_SSL_VERIFY_IDENTITY=true
 DB_SSL_CA_PATH=
-# Optional Secrets Manager alternative to direct DB_USER and DB_PASSWORD.
+# Secrets Manager is disabled in the free pilot. Use direct credentials above.
 DB_SECRET_ARN=
 
 # Start with guest access. Switch AUTH_MODE to cognito for approved admin access.
 AUTH_MODE=disabled
+FREE_PILOT=true
 STUDENT_AUTH_ENABLED=false
 AUTH_ORIGIN=
 AUTH_STATE_KEY=

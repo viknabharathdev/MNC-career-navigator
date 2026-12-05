@@ -61,6 +61,13 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Local Express used the assigned port on `0.0.0.0` and served the compiled UI, a company deep link and the résumé download. Health now checks the database even with a warm catalogue. The running process recovered after MySQL closed idle connections and after a database restart. Verified catalogue rows remained in MySQL. All 54 tests passed.
 - Chromium passed same-origin guest and admin flows with scoped local MySQL and mocked Cognito. Render's actual HTTPS edge, Free-plan Secret Files availability and managed database connectivity remain unverified. The runbook includes a public CA file option that requires no persistent disk. [Render deployment guide](infrastructure/render/README.md)
 
+### Free pilot cost review
+
+- Verified Render's published 750 Free instance hours per workspace and 15-minute idle spin-down, Oracle's Always Free HeatWave meters and account terms, and the Cognito Lite direct-sign-in allowance and TOTP support. Render's exact bandwidth and build limits and Oracle's allocation-specific storage, request and inactivity limits remain launch checks. Oracle HeatWave is still a candidate. [Allowances and INR estimates](FREE_DEPLOYMENT_GUIDE.md)
+- The Render Blueprint now sets `FREE_PILOT=true`. Startup blocks student SMS, Bedrock, paid geocoding and Secrets Manager settings in this mode. Local catalogue responses, maps and location lookup stay available. The separate AWS deployment retains its existing configuration.
+- All 55 tests and the production build passed. Local MySQL over TLS served the free-pilot health check, catalogue lookup and assistant fallback. The student SMS endpoint returned 404 and a conflicting Bedrock setting failed startup.
+- The cohort estimates require 1.4, 3, 5 and 21 GB of monthly Render outbound traffic for 100, 500, 1,000 and 5,000 students respectively under the guide's assumptions. All are conditional on the verified limits and approved zero-cost database route. No providers were provisioned.
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
@@ -82,7 +89,7 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 
 ## Exact next development step
 
-Confirm whether an approved Oracle HeatWave tenancy offers an Always Free MySQL endpoint in the selected region and a zero-cost route from the pilot app. If available, run the schema and import, three-account grant, TLS, pool, persistence and publish smoke tests against that endpoint before selecting a provider. Verify the hosted engine with `SELECT VERSION()` and require positive and negative checks for both column grants. Validate live administrator TOTP with `AUTH_MODE=cognito` and `STUDENT_AUTH_ENABLED=false` on the approved pilot. See the [AWS staging checklist](AWS_SETUP_CHECKLIST.md) for the separate production track.
+Confirm Render's workspace bandwidth, build limits and overage rules and the Oracle Always Free shape's exact quota and inactivity rules before enrolling students. Then verify a zero-cost database route and run the schema, scoped grants, verified TLS, pooling and persistence smoke tests against the approved endpoint. Validate live administrator TOTP separately with `AUTH_MODE=cognito`, `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. See the [free pilot guide](FREE_DEPLOYMENT_GUIDE.md) and the separate [AWS staging checklist](AWS_SETUP_CHECKLIST.md).
 
 ## Completed after recovery
 

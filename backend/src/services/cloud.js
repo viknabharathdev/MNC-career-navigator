@@ -1,3 +1,14 @@
+export function validateFreePilot(config) {
+  if (!config.FREE_PILOT || config.FREE_PILOT === 'false') return;
+  if (config.FREE_PILOT !== 'true') throw new Error('FREE_PILOT must be true or false.');
+  const blocked = [
+    config.STUDENT_AUTH_ENABLED === 'true' && 'STUDENT_AUTH_ENABLED',
+    config.LOCATION_ENABLED === 'true' && 'LOCATION_ENABLED',
+    ...['BEDROCK_MODEL_ID', 'DB_SECRET_ARN', 'ADMIN_DB_SECRET_ARN', 'STUDENT_DB_SECRET_ARN'].filter(key => config[key])
+  ].filter(Boolean);
+  if (blocked.length) throw new Error(`Disable these settings for the free pilot: ${blocked.join(', ')}.`);
+}
+
 export function cloudServices(config = process.env) {
   const clients = [];
   return {

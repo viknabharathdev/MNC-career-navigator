@@ -36,6 +36,8 @@ services:
         sync: false
       - key: AUTH_MODE
         value: disabled
+      - key: FREE_PILOT
+        value: "true"
       - key: STUDENT_AUTH_ENABLED
         value: "false"
       - key: LOCATION_ENABLED

@@ -4,7 +4,19 @@ import { createServer as createHttp2Server } from 'node:http2';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { connectDatabase } from '../src/config/database.js';
-import { cloudServices } from '../src/services/cloud.js';
+import { cloudServices, validateFreePilot } from '../src/services/cloud.js';
+
+test('free pilot allows optional admin Cognito and rejects billable integrations before startup', () => {
+  const pilot = { FREE_PILOT: 'true', AUTH_MODE: 'cognito', STUDENT_AUTH_ENABLED: 'false', LOCATION_ENABLED: 'false' };
+  assert.doesNotThrow(() => validateFreePilot(pilot));
+  const integrations = { STUDENT_AUTH_ENABLED: 'true', LOCATION_ENABLED: 'true', BEDROCK_MODEL_ID: 'model',
+    DB_SECRET_ARN: 'catalogue-secret', ADMIN_DB_SECRET_ARN: 'admin-secret', STUDENT_DB_SECRET_ARN: 'student-secret' };
+  for (const [key, value] of Object.entries(integrations)) {
+    assert.throws(() => validateFreePilot({ ...pilot, [key]: value }), new RegExp(key));
+  }
+  assert.doesNotThrow(() => validateFreePilot(integrations));
+  assert.throws(() => validateFreePilot({ FREE_PILOT: 'yes' }), /must be true or false/);
+});
 
 test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', async () => {
   for (const name of ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE', 'AWS_SESSION_TOKEN']) delete process.env[name];

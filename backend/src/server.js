@@ -1,8 +1,9 @@
 import { createApp } from './app.js';
 import { connectDatabase } from './config/database.js';
-import { cloudServices } from './services/cloud.js';
+import { cloudServices, validateFreePilot } from './services/cloud.js';
 import { configureAccounts } from './account/configuration.js';
 
+validateFreePilot(process.env);
 const db = await connectDatabase();
 const cloud = cloudServices();
 const accounts = await configureAccounts(db);
