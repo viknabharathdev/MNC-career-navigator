@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SaveButton } from '../account/StudentContext';
 import { ArrowUpRight, BookOpen, BriefcaseBusiness, Check, ChevronRight, CircuitBoard, CodeXml, FileText, Layers3, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import '../styles/guidance.css';
 
@@ -40,6 +41,7 @@ export function LearningResourceCard({ resource }) {
     <div><p className="guide-meta">{resource.provider}</p><h3><a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title}</a></h3></div>
     <div className="guide-small"><span>{resource.level}</span><span>{resource.certification}</span><span>{resource.source ? 'Checked ' + resource.source.verifiedAt : 'Link pending verification'}</span></div>
     <div className="guide-card-bottom"><div className="guide-tags">{resource.skills.map(skill => <SkillCard key={skill} skill={skill}/>)}</div><a className="guide-circle" aria-label={'Open ' + resource.title} href={resource.url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a></div>
+    <SaveButton category="resources" id={resource.id} label={resource.title}/>
   </article>;
 }
 

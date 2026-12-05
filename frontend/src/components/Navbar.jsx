@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Sparkles, Moon, Sun, ChevronDown, Menu, X } from 'lucide-react';
+import { Sparkles, Moon, Sun, ChevronDown, Menu, X, UserRound } from 'lucide-react';
+import { useStudent } from '../account/StudentContext';
 import { useTheme } from '../context/Theme';
 import { explorers, toolkit } from './navigation';
 import '../styles/navigation.css';
@@ -11,6 +12,7 @@ export function Brand() {
 export default function Navbar() {
   const [open,setOpen] = useState(''), [mobile,setMobile] = useState(false);
   const nav = useRef(null), location = useLocation(), {dark,toggle} = useTheme();
+  const { session, student } = useStudent();
   useEffect(() => { setOpen(''); setMobile(false); }, [location.key]);
   useEffect(() => {
     function outside(e) { if (!nav.current?.contains(e.target)) { setOpen(''); setMobile(false); } }
@@ -32,6 +34,7 @@ export default function Navbar() {
     </nav>
     <div className="nav-actions"><button type="button" className="theme-switch" aria-label={dark?'Use light theme':'Use dark theme'} title={dark?'Use light theme':'Use dark theme'} onClick={toggle}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
     <Link to="/assistant" className="assistant-shortcut"><Sparkles size={16}/>AI Assistant</Link>
+    {session?.enabled && <Link className="theme-switch" to={student ? '/student/profile' : '/student/login'} aria-label={student ? 'Student profile' : 'Student sign-in'} title={student ? 'Student profile' : 'Student sign-in'}><UserRound size={18}/></Link>}
     <button className="mobile-menu theme-switch" onClick={()=>setMobile(!mobile)} aria-label={mobile?'Close navigation':'Open navigation'} aria-expanded={mobile}>{mobile?<X/>:<Menu/>}</button></div>
   </div></header>;
 }

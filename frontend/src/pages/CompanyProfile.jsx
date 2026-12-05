@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Check, ChevronRight, CircleHelp, Globe2, Link as LinkIcon, MapPin, Package, UsersRound } from 'lucide-react';
 import CompanyMark from '../components/explorer/CompanyMark';
+import { SaveButton } from '../account/StudentContext';
 import { useCatalog } from '../components/explorer/useCatalog';
 import { formatDistance, readOrigin, unique } from '../utilities/explorerLocation';
 import '../styles/explore.css';
@@ -56,7 +57,7 @@ function ProfileContent({ company, back, origin }) {
     <nav className="ex-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={13}/><Link to={back}>Company explorer</Link><ChevronRight size={13}/><span>{company.name}</span></nav>
     <header className="ex-profile-hero"><div className="ex-profile-heading"><CompanyMark company={company}/><div><span className="ex-category">{company.industry}{company.status === 'verified' && ' · Source verified'}</span><h1>{company.name}</h1></div></div>
       <div className="ex-profile-details"><span><Building2 size={16}/>{company.type}</span><span><MapPin size={16}/>{company.headquarters ? company.headquarters : 'Headquarters not verified'}</span>{company.founded && <span><CalendarDays size={16}/>Founded {company.founded}</span>}</div>
-      <div className="ex-profile-actions"><External href={company.website} className="ex-solid-link">Official website</External><External href={company.linkedin} className="ex-ghost">LinkedIn</External></div>
+      <div className="ex-profile-actions"><External href={company.website} className="ex-solid-link">Official website</External><External href={company.linkedin} className="ex-ghost">LinkedIn</External><SaveButton category="companies" id={company.id} label={company.name}/></div>
     </header>
     <div className="ex-profile-grid"><section className="ex-profile-card"><SectionTitle icon={Building2}>Company overview</SectionTitle><p className="ex-prose">{company.description}</p>
       <h3 className="ex-small-heading"><Package size={16}/>Products and services</h3><ul className="ex-products">{company.products.map(product => <li key={product}><Check size={15}/>{product}</li>)}</ul>

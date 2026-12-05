@@ -201,3 +201,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - A clean archived checkout passed the 25-test suite and production build. Verified the backend ZIP includes the application entry points, built frontend and Overleaf starter while excluding local environment values and installed dependencies.
 - Completed 50 desktop, tablet and mobile route captures. The 30 automated WCAG A/AA page checks found no violations. The full Chromium student journey and all verified learning destinations passed.
 - Started the private preview with a verified-only MySQL catalogue over TLS. The running health check reported `catalog=mysql`. Live AWS staging requires approved credentials, permissions and budget.
+
+### Student identity and administrator MFA checkpoint
+
+- Resumed the clean `c35686e` checkpoint. Added migration 008 and isolated student and administrator session, challenge and rate-limit tables. Student signup uses adult eligibility and versioned consent, and guests retain public catalogue access.
+- Implemented the Cognito passwordless phone challenge and dedicated administrator password and authenticator challenges, with verified tokens, confidential app clients and revocable application sessions. Added the development-only fixture, student profile, bookmarks and deletion workflow.
+- Passed 31 backend tests and the production build. The new tests cover guest access, consent, international numbers, cooldown, expiry, replay, account data, deletion and the distinct MFA stage.
+- Next in this phase, build the admin catalogue editor, review and publishing workflow on the existing MySQL tables. Then verify the full browser and MySQL workflows and document deployment.

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, BriefcaseBusiness, Building2, Chevro
 import useCareerCatalog from '../hooks/useCareerCatalog';
 import { CatalogState, LearningResourceCard, SkillCard } from '../components/GuidanceLayout';
 import SalaryTerms from '../components/SalaryTerms';
+import { SaveButton } from '../account/StudentContext';
 
 function Panel({ icon: Icon, title, children, wide }) {
   return <section className={'guide-panel' + (wide ? ' guide-panel-wide' : '')}><div className="guide-panel-title"><span className="guide-icon small"><Icon/></span><h2>{title}</h2></div>{children}</section>;
@@ -54,7 +55,7 @@ export default function RoleDetail() {
     <CatalogState query={query}/>
     {role && <>
       <header className="role-detail-hero"><span className="guide-icon"><BriefcaseBusiness/></span><div className="guide-crumb"><span>{role.department}</span><ChevronRight size={12}/><span>{role.level}</span></div><h1>{role.name}</h1><p>{role.description}</p>
-        <div className="guide-tags"><span className="guide-label">{role.experience}</span>{role.status === 'sample' && <span className="guide-label">Sample career profile</span>}{role.source && <a className="guide-label" href={role.source.url} target="_blank" rel="noopener noreferrer">Role source · Checked {role.source.verifiedAt}</a>}{role.publishedAt && <span className="guide-label">Published {role.publishedAt}</span>}</div>
+        <div className="guide-tags"><span className="guide-label">{role.experience}</span>{role.status === 'sample' && <span className="guide-label">Sample career profile</span>}{role.source && <a className="guide-label" href={role.source.url} target="_blank" rel="noopener noreferrer">Role source · Checked {role.source.verifiedAt}</a>}{role.publishedAt && <span className="guide-label">Published {role.publishedAt}</span>}<SaveButton category="roles" id={role.id} label={role.name}/></div>
       </header>
       <div className="guide-detail-grid">
         {duties.length > 0 && <Panel icon={Layers3} title="What the work involves" wide><ul className="guide-checklist">{duties.map(line => <li key={line}><CircleCheck size={18}/>{line}</li>)}</ul></Panel>}

@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const dbFile = name => new URL(`../../../database/${name}`, import.meta.url);
 
-export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample') {
+export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample', config = process.env) {
   if (mode === 'sample') {
     const { DatabaseSync } = await import('node:sqlite');
     const db = new DatabaseSync(':memory:');
@@ -13,23 +13,45 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
       const sql = await readFile(dbFile(filename), 'utf8');
       db.exec(sql.replace('START TRANSACTION;', 'BEGIN TRANSACTION;'));
     }
+    const query = async (sql, params = []) => {
+      const statement = db.prepare(sql.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE').replace(/ FOR UPDATE$/i, ''));
+      return /^(SELECT|WITH|PRAGMA)\b/i.test(sql) ? statement.all(...params) : { affectedRows: Number(statement.run(...params).changes) };
+    };
+    let pending = Promise.resolve();
+    const exclusive = work => {
+      const next = pending.then(work);
+      pending = next.catch(() => {});
+      return next;
+    };
     return {
       mode,
-      query: async (sql, params = []) => db.prepare(sql).all(...params),
+      includeSamples: config.CATALOG_INCLUDE_SAMPLES !== 'false',
+      query: (sql, params) => exclusive(() => query(sql, params)),
+      transaction: action => exclusive(async () => {
+        db.exec('BEGIN');
+        try {
+          const result = await action({ query });
+          db.exec('COMMIT');
+          return result;
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
+        }
+      }),
       close: async () => db.close()
     };
   }
   if (mode !== 'mysql') throw new Error('CATALOG_MODE must be sample or mysql.');
-  const caPath = process.env.DB_SSL_CA_PATH;
-  const verifyIdentity = process.env.DB_SSL_VERIFY_IDENTITY === 'true';
+  const caPath = config.DB_SSL_CA_PATH;
+  const verifyIdentity = config.DB_SSL_VERIFY_IDENTITY === 'true';
   if (verifyIdentity && !caPath) throw new Error('DB_SSL_CA_PATH is required when DB_SSL_VERIFY_IDENTITY=true.');
   const { default: mysql } = await import('mysql2/promise');
   let secret = {};
-  if (process.env.DB_SECRET_ARN) {
+  if (config.DB_SECRET_ARN) {
     const { SecretsManagerClient, GetSecretValueCommand } = await import('@aws-sdk/client-secrets-manager');
-    const client = new SecretsManagerClient({});
+    const client = new SecretsManagerClient({ region: config.AWS_REGION });
     try {
-      const result = await client.send(new GetSecretValueCommand({SecretId: process.env.DB_SECRET_ARN}));
+      const result = await client.send(new GetSecretValueCommand({SecretId: config.DB_SECRET_ARN}));
       secret = JSON.parse(result.SecretString);
     } finally { client.destroy(); }
   }
@@ -41,17 +63,31 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     }
     : undefined;
   const pool = mysql.createPool({
-    host: secret.host || process.env.DB_HOST || 'localhost',
-    port: Number(secret.port || process.env.DB_PORT || 3306),
-    database: secret.dbname || process.env.DB_NAME || 'career_navigator',
-    user: secret.username || process.env.DB_USER,
-    password: secret.password || process.env.DB_PASSWORD,
+    host: secret.host || config.DB_HOST || 'localhost',
+    port: Number(secret.port || config.DB_PORT || 3306),
+    database: secret.dbname || config.DB_NAME || 'career_navigator',
+    user: secret.username || config.DB_USER,
+    password: secret.password || config.DB_PASSWORD,
     ssl, connectionLimit: 6, decimalNumbers: true, dateStrings: true, charset: 'utf8mb4'
   });
   return {
     mode,
-    includeSamples: process.env.CATALOG_INCLUDE_SAMPLES === 'true',
+    includeSamples: config.CATALOG_INCLUDE_SAMPLES === 'true',
     query: async (sql, params = []) => (await pool.execute(sql, params))[0],
+    async transaction(action, { readOnly = false } = {}) {
+      const connection = await pool.getConnection();
+      try {
+        await connection.query(readOnly ? 'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY' : 'START TRANSACTION');
+        const result = await action({ query: async (sql, params = []) => (await connection.execute(sql, params))[0] });
+        await connection.commit();
+        return result;
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+    },
     close: () => pool.end()
   };
 }
