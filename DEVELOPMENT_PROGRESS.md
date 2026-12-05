@@ -14,12 +14,12 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Final catalogue enrichment and pre-deployment preparation. The company, office-address, 50-role and learning-resource milestones are complete. Three map pins and verified Indian office-level salary evidence remain outstanding.
+Final catalogue enrichment and pre-deployment preparation. The company, office-address, 50-role and learning-resource milestones are complete. The 50-pin milestone is complete. Verified Indian office-level salary evidence remains outstanding.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Forty-seven offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Fifty offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 75 career roles across 15 companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
@@ -27,7 +27,7 @@ Final catalogue enrichment and pre-deployment preparation. The company, office-a
 
 ## Pending tasks
 
-- Verify three additional exact office pins to reach 50. Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
+- Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
 
@@ -178,3 +178,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - No new India office-level ranges met the salary evidence requirement. Reused the previous national programme bands and educational guidance. Tests cover Amazon role answers, citations, and suppression of unverified local pay.
 - Added loopback tests for the real SDK adapters with fixture responses and local-only test credentials. Bedrock ranking, Places coordinate conversion and Secrets Manager request handling passed. Live IAM, service configuration, hosting, CloudWatch and RDS checks remain pending an approved staging account.
 - Both disposable MySQL 8.4 import paths and the verified API over read-only TLS passed. The production build and mobile student journey passed, including all explorer modes, career and learning navigation, the Overleaf download, and desktop dark-mode checks for salary guidance.
+
+
+### Fifty verified office pins
+
+- Batch 020 matches Freshworks in Boston, Intel's Santa Clara headquarters, and TCS investor relations in Mumbai to three independently identified building footprints. The verified catalogue has 50 pins for 173 official addresses.
+- One focused follow-up did not corroborate Accenture's World Trade Center Kochi tower, Zoho's Tenkasi site, or the four pending Infosys locations. Their published addresses remain available in regional discovery.
+- Passed 24 tests, the production build, both MySQL 8.4 import paths, and the production catalogue API over a read-only TLS connection.

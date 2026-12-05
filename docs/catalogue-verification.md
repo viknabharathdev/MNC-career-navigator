@@ -62,3 +62,8 @@ Employer postings are reviewed examples of responsibilities and qualifications. 
 ## World Trade Center Kochi
 
 Accenture publishes units 603 and 604 in the complex without identifying a tower. The property developer confirms the two operating towers, and the two OpenStreetMap footprints identify them individually. The Infopark search did not corroborate a tenant-to-tower assignment. [Accenture office directory](https://www.accenture.com/en/about/location) · [Brigade project](https://www.brigadegroup.com/commercial/projects/kochi/world-trade-center) · [Tower A footprint](https://www.openstreetmap.org/way/1095581944) · [Tower B footprint](https://www.openstreetmap.org/way/1095581943) · [Infopark directory](https://infopark.in/companies?search=Accenture)
+
+
+## Fifty-pin milestone
+
+The Boston Freshworks address matches One Federal at 1 Federal Street. Intel's 2200 Mission College Boulevard filing address matches the Intel Museum address point inside the Robert Noyce Building. TCS investor relations publishes the Nirmal Building address, where a second mapped tenant confirms the building name and postcode. All three stored coordinates are named OpenStreetMap polygon centroids. [Freshworks locations](https://www.freshworks.com/contact/) · [Boston building](https://www.openstreetmap.org/way/29611456) · [Intel Museum](https://www.intel.com/content/www/us/en/company-overview/intel-museum.html) · [Santa Clara building](https://www.openstreetmap.org/way/37947213) · [TCS investor contacts](https://www.tcs.com/investor-relations/ir-contact-us) · [Mumbai building](https://www.openstreetmap.org/way/229154097)

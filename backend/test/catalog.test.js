@@ -176,8 +176,10 @@ test('published addresses and national compensation never become map pins or off
   assert.ok(india.some(company => company.id === 'tcs'));
   const nearbyMumbai = await get('companies?mode=nearby&lat=18.9318&lng=72.8331&radius=25&status=verified');
   const pinnedTcs = nearbyMumbai.find(company => company.id === 'tcs');
-  assert.deepEqual(pinnedTcs.locations.map(office => office.id), ['tcs-verified-house']);
-  assert.ok(pinnedTcs.locations[0].distanceKm > 0.6 && pinnedTcs.locations[0].distanceKm < 0.8);
+  assert.deepEqual(new Set(pinnedTcs.locations.map(office => office.id)),
+    new Set(['tcs-verified-house', 'tcs-verified-investor-relations-mumbai']));
+  const houseDistance = pinnedTcs.locations.find(office => office.id === tcsHouse.id).distanceKm;
+  assert.ok(houseDistance > 0.6 && houseDistance < 0.8);
   const salaryFilter = await get('companies?mode=india&salary=8-12&city=Mumbai&status=verified');
   assert.ok(!salaryFilter.some(company => company.id === 'tcs'));
 
@@ -323,7 +325,7 @@ test('new building pins drive nearby discovery and attribute shared office build
     assert.ok(point.coordinateSource.url.endsWith('/way/1125133455'), id);
   }
   const all = await get('companies?mode=worldwide&status=verified');
-  assert.ok(all.flatMap(company => company.locations).filter(place => place.coordinateSource).length >= 29);
+  assert.ok(all.flatMap(company => company.locations).filter(place => place.coordinateSource).length >= 50);
 });
 
 test('verified career examples distinguish posting cities from office and salary evidence', async () => {
