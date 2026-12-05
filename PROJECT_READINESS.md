@@ -1,6 +1,6 @@
 # Project readiness
 
-MNC Career Navigator is ready for owner review with the development-only account fixture. The application and administration workflow have been exercised against MySQL. Live authentication and AWS deployments require approved staging credentials, provider settings and budget.
+MNC Career Navigator is ready for owner review before staging. The production guest catalogue and development-only account workflows have been exercised against disposable MySQL. Live authentication and AWS deployment require the approved account, spending ceiling and SMS destinations.
 
 ## Completed requirements
 
@@ -28,7 +28,7 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 | Check | Result |
 | --- | --- |
-| Automated tests and production build | 40 tests passed. Vite built successfully. The entry JavaScript was 406.70 kB before compression and 131.65 kB gzip. |
+| Automated tests and production build | 45 tests passed on the current security review. Vite built successfully. |
 | MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
 | Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
 | Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
@@ -40,18 +40,22 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 The landing atlas uses lossless WebP with the same pixels, reducing that asset from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily. Browser layout and compatibility checks used Chromium. Firefox, Safari and real mobile devices remain outside this validation.
 
+The staging review rechecked the production guest API, both MySQL 8.4.13 import paths, role grants, failed-publication rollback, desktop and mobile public routes, mobile fixture student flows and desktop fixture admin publishing. Its 16 Axe scans covered six public routes and two account entry routes at each viewport and found no violations. [Development progress](DEVELOPMENT_PROGRESS.md#pre-deployment-security-and-staging-review)
+
 ## Security review
 
 - Reviewed bound MySQL queries, request validation, per-client limits, CORS and proxy settings, external link handling, and the separation between public Vite settings and server credentials.
 - Database identity verification requires a CA path, and the verified preview uses a read-only account over TLS. Production should use the regional RDS CA and the endpoint's DNS hostname.
 - The full and production-only npm audits reported zero known vulnerabilities at review time. A targeted Git-history check found no matching common credential or private-key patterns.
-- Cognito access tokens are verified server-side. Separate HttpOnly cookie sessions use hashed tokens and expire on a fixed schedule. Provider challenge state is encrypted. Exact-origin protection, per-IP and per-number quotas and an approved country allowlist cover private requests and SMS starts. Administrator permissions come from the dedicated pool's groups.
+- Cognito access tokens are verified server-side. Signed fixtures check issuer, client, expiry, token use and signature. Startup verifies owner-only enrollment in the administrator pool and required authenticator MFA. Separate HttpOnly cookie sessions use hashed tokens and expire on a fixed schedule. Provider challenge state is encrypted. Exact-origin protection, per-IP and per-number quotas and an approved country allowlist cover private requests and SMS starts. Administrator permissions come from the dedicated pool's groups.
 
 ## Local setup and AWS staging
 
 The Windows guide covers Git, VS Code, Node 24, separate React and Express processes, a fresh verified MySQL import, environment settings and troubleshooting. The dependency install, production build and equivalent MySQL import were exercised on Linux. The Windows PowerShell commands await a native Windows run. [Local setup](README.md)
 
 The AWS checklist specifies Amplify Hosting, Node backend hosting, private RDS for MySQL, IAM, Secrets Manager, CloudWatch and the optional Bedrock and Location integrations. It includes console settings, scope, deployment commands, cost inputs and cleanup. Live AWS identity, service endpoints, hosting, dashboard delivery and alarms require staging credentials and successful smoke tests. [AWS setup checklist](AWS_SETUP_CHECKLIST.md)
+
+The monthly AWS planning estimates before tax are ₹0 for local development, ₹6,962 for staging, ₹18,177 for small production and ₹70,285 for growing production. Reprice the chosen Mumbai resources and SMS route before approval. [Usage and pricing assumptions](docs/aws-cost-estimate.md)
 
 Accounts require the two Cognito pools, confidential clients, an HTTPS same-origin API, scoped SQL credentials and Cognito's approved SMS delivery configuration. No real OTPs were sent in local testing. Approve carrier registration and destination coverage before enabling public SMS. Younger students can use guest access while accounts are restricted to self-attested adults. [Authentication setup](AUTHENTICATION_SETUP.md) · [Admin user guide](ADMIN_USER_GUIDE.md)
 

@@ -37,7 +37,7 @@ The student identity and administrator modules are complete for local review. Th
 
 ## Exact next development step
 
-Review the private fixture preview. After the owner approves the staging account, region, budget, operator role and SMS destinations, apply migrations 008 and 009, configure the scoped MySQL accounts, provision the two separate Cognito pools and complete the India registration in `AUTHENTICATION_SETUP.md`. Confirm HTTPS health, real authentication and deletion, publishing, RDS hostname verification and CloudWatch in staging. Keep draft PR #1 for separate merge approval.
+After the owner approves the Mumbai staging account, operator role and final quote, deploy the reviewed build on one HTTPS origin with authentication disabled. Verify the RDS DNS certificate, scoped MySQL grants, guest catalogue and CloudWatch, then complete the two Cognito pools and India DLT registration. Enable real OTP only for separately approved staging destinations. Record acceptance and restore-drill results before seeking merge approval. [Staging checklist](AWS_SETUP_CHECKLIST.md) · [Cost estimate](docs/aws-cost-estimate.md)
 
 ## Completed after recovery
 
@@ -218,3 +218,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Verified the flow in MySQL 8.4 over TLS with three scoped accounts. Checked draft isolation, published coordinates, office-scoped salary filters, assistant sources, failed batch rollback and company archival. Desktop and mobile Chromium passed the complete student and administrator workflows and 16 automated WCAG A/AA screen checks without findings.
 - Passed all 40 automated tests, including local Cognito request fixtures for passwordless signup and mandatory admin MFA. The production build and npm dependency audit passed.
 - Checked current AWS documentation for passwordless authentication, authenticator MFA, regional SMS delivery, pricing, sandbox restrictions and DLT. Added `AUTHENTICATION_SETUP.md` and `ADMIN_USER_GUIDE.md`, and updated the staging checklist and local setup documentation. Live Cognito, SMS and deployment remain pending owner approval.
+
+### Pre-deployment security and staging review
+
+- Verified draft PR #1 and the development branch both started at `c06bdf3`. Its two GitHub checks had passed.
+- Added a Cognito startup check for admin-only account creation, rejected IP literals in database identity verification, isolated private API routes from public CORS and enabled authenticated retries of partially completed deletion. Signed JWT regression checks cover invalid signature, issuer, client, token use, expiry and absent admin groups.
+- Passed 45 automated tests and the production build. The npm dependency audit reported zero known vulnerabilities. MySQL 8.4.13 passed clean-schema and migration imports, TLS and mismatched DNS checks, scoped grant checks and a failed publication that rolled back its source insert. Production-mode Express served the verified catalogue on a read-only TLS connection.
+- Desktop and mobile Chromium passed public route checks, fixture signup, bookmark, deletion, administrator MFA and CSV publication. Axe found no WCAG A/AA violations in 16 automated scans. The Cloud preview uses a separate read-only database and serves the verified guest site.
+- Documented owner provisioning, Mumbai service checks, backup, restore and rollback, and a four-environment cost estimate. No AWS resources were provisioned and no SMS messages were sent. Final Mumbai SKU selection, sender pricing, carrier delivery and live staging remain owner-gated.

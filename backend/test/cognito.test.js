@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import test from 'node:test';
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
@@ -129,4 +130,55 @@ test('Cognito rejects optional admin MFA and password-only authentication result
     try { await assert.rejects(provider.startAdmin('owner@example.test', 'password-only'), { status: 401 }); }
     finally { provider.close(); }
   });
+});
+
+test('Cognito verifies signed admin access tokens before accepting group claims', async t => {
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' };
+  const issuer = `https://cognito-idp.${config.AWS_REGION}.amazonaws.com/${config.ADMIN_USER_POOL_ID}`;
+  const claims = { iss: issuer, client_id: config.ADMIN_CLIENT_ID, token_use: 'access',
+    exp: Math.floor(Date.now() / 1000) + 60, sub: 'owner-subject', username: 'owner',
+    'cognito:groups': ['SUPER_ADMIN'] };
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  function jwt(overrides = {}) {
+    const data = encode({ kid: jwk.kid, alg: 'RS256' }) + '.' + encode({ ...claims, ...overrides });
+    return data + '.' + sign('RSA-SHA256', Buffer.from(data), privateKey).toString('base64url');
+  }
+  const createVerifier = CognitoJwtVerifier.create.bind(CognitoJwtVerifier);
+  t.mock.method(CognitoJwtVerifier, 'create', options => {
+    const verifier = createVerifier(options);
+    verifier.cacheJwks({ keys: [jwk] });
+    return verifier;
+  });
+  let accessToken;
+  let revoked = 0;
+  t.mock.method(CognitoIdentityProviderClient.prototype, 'send', async command => {
+    switch (command.constructor.name) {
+      case 'GetUserPoolMfaConfigCommand': return adminMfa;
+      case 'DescribeUserPoolCommand': return { UserPool: command.input.UserPoolId === config.STUDENT_USER_POOL_ID
+        ? studentPool : { AdminCreateUserConfig: { AllowAdminCreateUserOnly: true } } };
+      case 'RespondToAuthChallengeCommand': return { AuthenticationResult: { AccessToken: accessToken, RefreshToken: 'local-fixture' } };
+      case 'RevokeTokenCommand': revoked++; return {};
+      default: assert.fail('Unexpected Cognito request');
+    }
+  });
+  const provider = await cognitoProvider(config);
+  const state = { stage: 'SOFTWARE_TOKEN_MFA', username: 'owner', session: 'local-fixture' };
+  try {
+    for (const overrides of [{ iss: 'https://other.example' }, { client_id: config.STUDENT_CLIENT_ID },
+      { token_use: 'id' }, { exp: 1 }]) {
+      accessToken = jwt(overrides);
+      await assert.rejects(provider.finishAdmin(state, '654321'));
+    }
+    const [header, , signature] = jwt().split('.');
+    accessToken = [header, encode({ ...claims, sub: 'other' }), signature].join('.');
+    await assert.rejects(provider.finishAdmin(state, '654321'));
+    assert.equal(revoked, 0);
+
+    accessToken = jwt({ 'cognito:groups': [] });
+    await assert.rejects(provider.finishAdmin(state, '654321'), { status: 401 });
+    accessToken = jwt();
+    assert.equal((await provider.finishAdmin(state, '654321')).identity.role, 'SUPER_ADMIN');
+    assert.equal(revoked, 2);
+  } finally { provider.close(); }
 });

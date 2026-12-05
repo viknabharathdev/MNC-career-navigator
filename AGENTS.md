@@ -10,3 +10,5 @@ Work in this checkout and read DEVELOPMENT_PROGRESS.md before editing. Resume at
 - Keep roles, skills, learning resources, resumes, ATS and Overleaf guidance informational. Do not add applications, examinations, tracking, placement or assessment workflows.
 - Keep data access in the backend with parameterized queries. Keep MySQL and AWS credentials server-side. Use the sample catalogue for local checks and obtain explicit approval before provisioning paid resources.
 - Keep secrets and generated output out of Git. See docs/development.md and infrastructure/aws/README.md for architecture and deployment.
+- Use the Express HTTPS origin for private APIs. Require the RDS DNS hostname for verified TLS and check both Cognito pools against the scoped IAM configuration in AUTHENTICATION_SETUP.md.
+- Follow the staging gates and recovery drill in AWS_SETUP_CHECKLIST.md. Obtain separate approval for paid resources, live SMS destinations and merging draft PR #1.

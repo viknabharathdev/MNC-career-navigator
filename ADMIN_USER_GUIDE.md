@@ -2,6 +2,8 @@
 
 The admin portal is separate from the student experience. Open `/admin/login` on the deployment's HTTPS origin and sign in with your organisation's administrator email, password and authenticator code. Use the owner provisioning procedure for the initial account. Only Cognito operators can grant group membership. [Authentication setup](AUTHENTICATION_SETUP.md)
 
+Treat a temporary password as enrollment access. Deliver it through an approved channel to the named administrator and confirm with them when they finish TOTP enrollment. If an administrator leaves or loses access to their device, the operator should disable the provider account or remove its group and revoke its existing application sessions. [Administrator enrollment and revocation](AUTHENTICATION_SETUP.md#3-create-the-administrator-pool-and-your-first-super_admin)
+
 | Role | Access |
 | --- | --- |
 | STUDENT | Optional private profile and bookmarks. Public browsing remains available to guests. |
