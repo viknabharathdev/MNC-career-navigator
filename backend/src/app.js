@@ -14,11 +14,19 @@ const frontend = fileURLToPath(new URL('../../frontend/dist/', import.meta.url))
 export function createApp({ db, cloud = {}, accounts, config = process.env }) {
   const app = express();
   app.disable('x-powered-by');
-  if (config.TRUST_PROXY_HOPS) app.set('trust proxy', Number(config.TRUST_PROXY_HOPS));
+  const proxyHops = config.TRUST_PROXY_HOPS;
+  if (proxyHops) {
+    const count = Number(proxyHops);
+    if (!/^\d+$/.test(proxyHops) || !Number.isSafeInteger(count)) {
+      throw new Error('TRUST_PROXY_HOPS must be a nonnegative integer.');
+    }
+    app.set('trust proxy', count);
+  }
   app.use(helmet({ contentSecurityPolicy: { directives: {
     upgradeInsecureRequests: null
   }}}));
-  const allowed = (config.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:3000').split(',').map(origin => origin.trim());
+  const defaultOrigins = config.NODE_ENV === 'production' ? '' : 'http://localhost:5173,http://localhost:3000';
+  const allowed = (config.ALLOWED_ORIGINS ?? defaultOrigins).split(',').map(origin => origin.trim()).filter(Boolean);
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -28,15 +36,15 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
   const readCatalog = catalogReader(db, { trackRevision: Boolean(accounts) });
   if (accounts?.studentDb) {
     const { studentDb, provider, config: identityConfig } = accounts;
-    app.use('/api/account', express.json({ limit: '8kb' }), studentRoutes({ db: studentDb, provider, config: identityConfig, readCatalog }));
+    app.use('/api/account', studentRoutes({ db: studentDb, provider, config: identityConfig, readCatalog }));
   } else {
     app.get('/api/account/session', (_req, res) => res.json({ enabled: false, student: null }));
   }
   if (accounts) {
     const { adminDb, provider, config: identityConfig } = accounts;
     const admin = adminAuthentication({ db: adminDb, provider, config: identityConfig });
-    app.use('/api/admin/auth', express.json({ limit: '8kb' }), admin.router);
-    app.use('/api/admin', express.json({ limit: '128kb' }), managementRoutes({ db: adminDb,
+    app.use('/api/admin/auth', admin.router);
+    app.use('/api/admin', managementRoutes({ db: adminDb,
       origin: identityConfig.origin, requireAdmin: admin.requireAdmin, readCatalog }));
   } else {
     app.get('/api/admin/auth/session', (_req, res) => res.json({ enabled: false, admin: null }));

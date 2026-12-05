@@ -141,6 +141,23 @@ test('API security headers protect coordinate-bearing requests and enforce CORS'
   assert.equal(invalid.status, 400);
 });
 
+test('production public CORS has no implicit development origins', async t => {
+  const production = createApp({ db, config: { NODE_ENV: 'production' } }).listen(0, '127.0.0.1');
+  await once(production, 'listening');
+  t.after(() => new Promise(resolve => production.close(resolve)));
+  const response = await fetch(`http://127.0.0.1:${production.address().port}/api/health`, {
+    headers: { origin: 'http://localhost:5173' }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
+});
+
+test('proxy hop configuration rejects ambiguous and unrestricted counts', () => {
+  for (const value of ['Infinity', 'true', '-1', '1.5', '1e2', '9007199254740992']) {
+    assert.throws(() => createApp({ db, config: { TRUST_PROXY_HOPS: value } }), /must be a nonnegative integer/, value);
+  }
+});
+
 test('verified Chandigarh office and CEO biography keep office and career scope separate', async () => {
   const entries = await get('companies?mode=nearby&lat=28.6139&lng=77.2090&radius=500&state=Chandigarh&status=verified');
   assert.deepEqual(entries.map(item => item.id), ['infosys']);

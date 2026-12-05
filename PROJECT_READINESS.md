@@ -28,7 +28,7 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 | Check | Result |
 | --- | --- |
-| Automated tests and production build | 47 tests passed, including 21 targeted authentication tests. Vite built successfully. |
+| Automated tests and production build | 53 tests passed. The 28-test account, Cognito and cloud subset passed separately. Vite built successfully. |
 | MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
 | Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
 | Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
@@ -48,6 +48,22 @@ The staging review rechecked the production guest API, both MySQL 8.4.13 import 
 - Database identity verification requires a CA path, and the verified preview uses a read-only account over TLS. Production should use the regional RDS CA and the endpoint's DNS hostname.
 - The full and production-only npm audits reported zero known vulnerabilities at review time. A targeted Git-history check found no matching common credential or private-key patterns.
 - Cognito access tokens are verified server-side. Signed fixtures check issuer, client, expiry, token use and signature. Startup verifies owner-only enrollment in the administrator pool and required authenticator MFA. Separate HttpOnly cookie sessions use hashed tokens and expire on a fixed schedule. Provider challenge state is encrypted. Exact-origin protection, per-IP and per-number quotas and an approved country allowlist cover private requests and SMS starts. Administrator permissions come from the dedicated pool's groups.
+
+### Production security findings · 5 December 2026
+
+| Severity | Findings and status |
+| --- | --- |
+| Critical | None confirmed in source review or local validation. |
+| High | None confirmed. No public administrator registration route exists. Guest and student sessions were denied at every catalogue and administration write checked. Production refused the development fixture. |
+| Medium | **Fixed.** Guest-only production MySQL could start without TLS hostname verification. Production MySQL now requires certificate and hostname verification in all auth modes. |
+| Medium | **Fixed.** Unvalidated proxy-hop values could undermine IP-based throttling. Startup now rejects malformed and non-finite counts. The actual Render hop count and forwarded-address behavior remain deployment checks. |
+| Medium | **Fixed.** A malformed Secrets Manager payload could surface secret text in a startup parse error. Startup now reports a generic error and rejects incomplete credential payloads. |
+| Medium | **Operational control.** Cognito role changes do not rewrite active application sessions. Demotions and offboarding require immediate MySQL session revocation by Cognito subject. Without revocation, the original role expires within 30 minutes. [Revocation procedure](AUTHENTICATION_SETUP.md#3-create-the-administrator-pool-and-your-first-super_admin) |
+| Low | **Fixed.** Private requests now pass origin and applicable session checks before JSON decoding. Production public CORS has no implicit development origins. Cognito roles now require an exact group name in an array-valued claim. |
+
+Local checks verified admin MFA challenge replay and expiration, ADMIN draft ownership and SUPER_ADMIN-only transitions, secure host-only cookies on a simulated trusted proxy path, per-client authentication throttles and disabled student SMS endpoints. MySQL 8.4 over TLS rejected an incorrect DNS hostname and enforced reader, student, administrator column and append-only audit grants. Administrative values are SQL parameters and dynamic table or column names come from server-owned definitions. Audit rows contain actor and target references, roles, actions and timestamps. They exclude credentials, OTPs, tokens and request bodies. The production dependency audit reported zero known vulnerabilities at review time.
+
+Chromium exercised the production configuration with mocked Cognito and local MySQL. Live Render HTTPS, edge IP handling and logging, live Cognito enrollment and production SQL grants remain release checks. Keep optional paid adapters off for the pilot. Public API quotas are per process and authentication attempt quotas are database-backed. [Pilot checks](AUTHENTICATION_SETUP.md#college-pilot-without-sms)
 
 ## Local setup and AWS staging
 

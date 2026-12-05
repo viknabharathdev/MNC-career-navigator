@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, json } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
@@ -43,7 +43,7 @@ function publicProfile(profile) {
 export function studentRoutes({ db, provider, config, readCatalog }) {
   const security = accountSecurity(db, 'student', config);
   const router = Router();
-  router.use(protectWrites(config.origin));
+  router.use(protectWrites(config.origin), json({ limit: '8kb' }));
   async function account(req) {
     const session = await security.session(req);
     if (!session || session.role_name !== 'STUDENT') throw missingSession();
@@ -172,7 +172,7 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
 export function adminAuthentication({ db, provider, config }) {
   const security = accountSecurity(db, 'admin', config);
   const router = Router();
-  router.use(protectWrites(config.origin));
+  router.use(protectWrites(config.origin), json({ limit: '8kb' }));
   router.get('/session', async (req, res) => {
     const session = await security.session(req);
     res.json({ enabled: true, fixture: config.fixture, admin: session ? { role: session.role_name } : null });

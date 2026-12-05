@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Router } from 'express';
+import { Router, json } from 'express';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import { parse, recordId } from '../account/routes.js';
@@ -114,7 +114,7 @@ async function previewChanges(db, entries) {
 
 export function managementRoutes({ db, origin, requireAdmin, readCatalog }) {
   const router = Router();
-  router.use(requireAdmin, protectWrites(origin));
+  router.use(requireAdmin, protectWrites(origin), json({ limit: '128kb' }));
   router.get('/dashboard', async (_req, res) => {
     const [catalog, changes, students] = await Promise.all([
       readCatalog(), db.query('SELECT status_name,COUNT(*) AS total FROM catalogue_changes GROUP BY status_name'),

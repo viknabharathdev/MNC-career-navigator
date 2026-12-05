@@ -65,7 +65,8 @@ export async function cognitoProvider(config, studentEnabled) {
     const clientSecret = realm === 'student' ? studentSecret : adminSecret;
     const claims = await verifiers[realm].verify(auth.AccessToken);
     await send(new RevokeTokenCommand({ ClientId: clientId, ClientSecret: clientSecret, Token: auth.RefreshToken }));
-    const groups = claims['cognito:groups'] || [];
+    const groupClaim = claims['cognito:groups'];
+    const groups = Array.isArray(groupClaim) ? groupClaim : [];
     const role = realm === 'student' ? 'STUDENT' : groups.includes('SUPER_ADMIN') ? 'SUPER_ADMIN' :
       groups.includes('ADMIN') ? 'ADMIN' : null;
     if (!role || !claims.sub || !claims.username) throw failed();

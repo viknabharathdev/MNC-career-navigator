@@ -19,17 +19,18 @@ async function setup(t, overrides = {}) {
   const accounts = await configureAccounts(db, { ...fixture, ...overrides });
   let time = 1_800_000_000_000;
   accounts.config.now = () => time;
-  const server = createApp({ db, accounts }).listen(0, '127.0.0.1');
+  const server = createApp({ db, accounts, config: overrides }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(async () => {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     await accounts.close();
     await db.close();
   });
+  const base = `http://127.0.0.1:${server.address().port}/api`;
   async function call(path, method = 'GET', data, cookie, origin = fixture.AUTH_ORIGIN) {
     const headers = cookie ? { cookie: cookie.split(';', 1)[0] } : {};
     if (method !== 'GET') Object.assign(headers, { 'content-type': 'application/json', 'x-career-request': '1', origin });
-    const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`,
+    const response = await fetch(base + path,
       { method, headers, ...(method !== 'GET' && { body: JSON.stringify(data ?? {}) }) });
     return { status: response.status, value: await response.json(), headers: response.headers,
       cookie: response.headers.getSetCookie().at(-1) ?? null };
@@ -39,7 +40,7 @@ async function setup(t, overrides = {}) {
     assert.equal(challenge.status, 200);
     return call('/account/verify', 'POST', { challenge: challenge.value.challenge, code: '123456' });
   }
-  return { db, call, signup, provider: accounts.provider, tick: ms => { time += ms; } };
+  return { db, base, call, signup, provider: accounts.provider, tick: ms => { time += ms; } };
 }
 
 test('accounts are optional, and the production process rejects a fixture', async () => {
@@ -168,21 +169,93 @@ test('bookmarks are scoped to the student and account deletion cascades', async 
 });
 
 test('administrator authentication requires the separate MFA challenge', async t => {
-  const { call, signup } = await setup(t);
+  const { call, signup, tick } = await setup(t);
   const student = await signup();
   assert.equal((await call('/admin/auth/session', 'GET', null, student.cookie)).value.admin, null);
-  const login = await call('/admin/auth/login', 'POST', {
+  const credentials = {
     email: fixture.AUTH_FIXTURE_ADMIN_EMAIL, password: fixture.AUTH_FIXTURE_ADMIN_PASSWORD
-  });
+  };
+  const login = await call('/admin/auth/login', 'POST', credentials);
   assert.equal(login.value.stage, 'SOFTWARE_TOKEN_MFA');
   assert.equal(login.cookie, null);
   assert.equal((await call('/admin/auth/verify', 'POST', { challenge: login.value.challenge, answer: '123456' })).status, 401);
   const admin = await call('/admin/auth/verify', 'POST', { challenge: login.value.challenge, answer: '654321' });
   assert.equal(admin.value.admin.role, 'SUPER_ADMIN');
+  assert.equal((await call('/admin/auth/verify', 'POST', { challenge: login.value.challenge, answer: '654321' })).status, 400);
   assert.equal((await call('/admin/auth/session', 'GET', null, admin.cookie)).value.admin.role, 'SUPER_ADMIN');
   assert.equal((await call('/account/session', 'GET', null, admin.cookie)).value.student, null);
   assert.equal((await call('/admin/auth/logout', 'POST', {}, admin.cookie)).status, 200);
   assert.equal((await call('/admin/auth/session', 'GET', null, admin.cookie)).value.admin, null);
+  const expired = await call('/admin/auth/login', 'POST', credentials);
+  assert.equal(expired.status, 200);
+  tick(180_000);
+  assert.equal((await call('/admin/auth/verify', 'POST', { challenge: expired.value.challenge, answer: '654321' })).status, 400);
+});
+
+test('private requests require authorization and write protection before JSON parsing', async t => {
+  const { base, call } = await setup(t, { ALLOWED_ORIGINS: 'https://public.example' });
+  const cookie = await administrator(call);
+  async function post(path, overrides = {}, body = '{') {
+    return fetch(base + path, { method: 'POST', body,
+      headers: { 'content-type': 'application/json', origin: fixture.AUTH_ORIGIN, 'x-career-request': '1', ...overrides } });
+  }
+  assert.equal((await post('/admin/changes')).status, 401);
+  assert.equal((await post('/admin/changes', { cookie, 'x-career-request': '0' })).status, 403);
+  assert.equal((await post('/admin/changes', { cookie, origin: 'https://public.example' })).status, 403);
+  assert.equal((await post('/admin/changes', { cookie, 'content-type': 'text/plain' })).status, 403);
+  assert.equal((await post('/admin/auth/login', { origin: 'https://public.example' })).status, 403);
+  assert.equal((await post('/account/start', { origin: 'https://public.example' })).status, 403);
+  const malformed = await post('/admin/changes', { cookie });
+  assert.equal(malformed.status, 400);
+  assert.deepEqual(await malformed.json(), { error: 'Invalid JSON.' });
+  const approvedOrigin = { origin: 'https://public.example' };
+  const publicResponse = await fetch(base + '/companies', { headers: approvedOrigin });
+  assert.equal(publicResponse.headers.get('access-control-allow-origin'), approvedOrigin.origin);
+  const privateResponse = await fetch(base + '/admin/auth/session', { headers: approvedOrigin });
+  assert.equal(privateResponse.headers.get('access-control-allow-origin'), null);
+  assert.equal(privateResponse.headers.get('cache-control'), 'no-store');
+});
+
+test('HTTPS administrator cookies and fixed expiration work behind a trusted proxy', async t => {
+  const { base, call, tick } = await setup(t, { TRUST_PROXY_HOPS: '1' });
+  const headers = {
+    'x-forwarded-for': '192.0.2.10', 'x-forwarded-proto': 'https',
+    'content-type': 'application/json', 'x-career-request': '1', origin: fixture.AUTH_ORIGIN
+  };
+  async function post(path, data) {
+    const response = await fetch(base + path, { method: 'POST', headers, body: JSON.stringify(data) });
+    assert.equal(response.status, 200);
+    return response;
+  }
+  const login = await post('/admin/auth/login', { email: fixture.AUTH_FIXTURE_ADMIN_EMAIL, password: fixture.AUTH_FIXTURE_ADMIN_PASSWORD });
+  const verified = await post('/admin/auth/verify', { challenge: (await login.json()).challenge, answer: fixture.AUTH_FIXTURE_ADMIN_CODE });
+  const cookie = verified.headers.getSetCookie()[0];
+  assert.match(cookie, /^__Host-career-admin=/);
+  for (const attribute of ['Path=/', 'Max-Age=1800', 'HttpOnly', 'Secure', 'SameSite=Strict']) {
+    assert.ok(cookie.split('; ').includes(attribute), attribute);
+  }
+  assert.doesNotMatch(cookie, /(?:^|; )Domain=/i);
+  tick(1_799_999);
+  assert.equal((await call('/admin/dashboard', 'GET', null, cookie)).status, 200);
+  tick(1);
+  assert.equal((await call('/admin/dashboard', 'GET', null, cookie)).status, 401);
+});
+
+test('authentication rate limits use only the configured trusted proxy hop', async t => {
+  const { base } = await setup(t, { TRUST_PROXY_HOPS: '1' });
+  async function attempt(index, clientIp) {
+    return fetch(base + '/admin/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-career-request': '1', origin: fixture.AUTH_ORIGIN,
+        'x-forwarded-for': `198.51.100.${index}, ${clientIp}` },
+      body: JSON.stringify({ email: `reader-${index}@example.test`, password: 'invalid' })
+    });
+  }
+  for (let index = 1; index <= 12; index++) {
+    assert.equal((await attempt(index, '192.0.2.10')).status, 401);
+  }
+  assert.equal((await attempt(13, '192.0.2.10')).status, 429);
+  assert.equal((await attempt(13, '192.0.2.11')).status, 401);
 });
 
 async function administrator(call) {
@@ -230,19 +303,37 @@ async function publish(call, cookie, id) {
 }
 
 test('admin writes reject guests and students, and regular admins cannot approve or publish', async t => {
-  const { call, signup } = await setup(t, { AUTH_FIXTURE_ADMIN_ROLE: 'ADMIN' });
+  const { call, provider, signup } = await setup(t, { AUTH_FIXTURE_ADMIN_ROLE: 'ADMIN' });
   assert.equal((await call('/admin/dashboard')).status, 401);
   const student = await signup();
   assert.equal((await call('/admin/dashboard', 'GET', null, student.cookie)).status, 401);
+  const syntheticId = 'bce66966-babe-4420-8187-fd6cb0c8405e';
+  for (const session of [null, student.cookie]) {
+    assert.equal((await call('/admin/auth/signup', 'POST', {}, session)).status, 401);
+    for (const path of ['/admin/changes', '/admin/import/preview', '/admin/import/draft',
+      ...['submit', 'approve', 'reject', 'publish'].map(action => `/admin/changes/${syntheticId}/${action}`),
+      '/admin/users/student-fixture/revoke']) {
+      assert.equal((await call(path, 'POST', {}, session)).status, 401, path);
+    }
+    assert.equal((await call(`/admin/changes/${syntheticId}`, 'PUT', {}, session)).status, 401);
+  }
   const cookie = await administrator(call);
   assert.equal((await call('/admin/users', 'GET', null, cookie)).status, 403);
   assert.equal((await call('/admin/audit-logs', 'GET', null, cookie)).status, 403);
   assert.equal((await call('/admin/changes', 'POST', { label: 'Bad role', entries: [sourceEntry], role: 'SUPER_ADMIN' }, cookie)).status, 400);
   assert.equal((await call('/admin/changes', 'POST', { label: 'Cross origin', entries: [sourceEntry] }, cookie, 'https://other.example')).status, 403);
   const id = await createDraft(call, cookie, [sourceEntry]);
+  const edit = { label: 'Updated fixture', entries: [sourceEntry] };
+  assert.equal((await call(`/admin/changes/${id}`, 'PUT', edit, cookie)).status, 200);
+  t.mock.method(provider, 'finishAdmin', async () => ({ identity: { sub: 'other-fixture-admin', role: 'ADMIN' } }));
+  const otherCookie = await administrator(call);
+  assert.equal((await call(`/admin/changes/${id}`, 'PUT', edit, otherCookie)).status, 409);
+  assert.equal((await transition(call, otherCookie, id, 'submit')).status, 409);
   assert.equal((await transition(call, cookie, id, 'submit')).status, 200);
   assert.equal((await transition(call, cookie, id, 'approve')).status, 403);
+  assert.equal((await transition(call, cookie, id, 'reject')).status, 403);
   assert.equal((await transition(call, cookie, id, 'publish')).status, 403);
+  assert.equal((await call('/admin/users/student-fixture/revoke', 'POST', {}, cookie)).status, 403);
 });
 
 test('reviewed writes reach company, nearby, role and assistant APIs with citations immediately', async t => {

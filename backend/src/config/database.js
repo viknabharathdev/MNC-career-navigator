@@ -44,6 +44,9 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
   if (mode !== 'mysql') throw new Error('CATALOG_MODE must be sample or mysql.');
   const caPath = config.DB_SSL_CA_PATH;
   const verifyIdentity = config.DB_SSL_VERIFY_IDENTITY === 'true';
+  if (config.NODE_ENV === 'production' && !verifyIdentity) {
+    throw new Error('Production MySQL requires DB_SSL_VERIFY_IDENTITY=true.');
+  }
   if (verifyIdentity && !caPath) throw new Error('DB_SSL_CA_PATH is required when DB_SSL_VERIFY_IDENTITY=true.');
   const { default: mysql } = await import('mysql2/promise');
   let secret = {};
@@ -52,7 +55,15 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     const client = new SecretsManagerClient({ region: config.AWS_REGION });
     try {
       const result = await client.send(new GetSecretValueCommand({SecretId: config.DB_SECRET_ARN}));
-      secret = JSON.parse(result.SecretString);
+      try {
+        secret = JSON.parse(result.SecretString);
+      } catch {
+        // JSON parse errors can include excerpts from the secret.
+        throw new Error('The database secret must contain valid JSON.');
+      }
+      if (typeof secret?.username !== 'string' || !secret.username || typeof secret?.password !== 'string' || !secret.password) {
+        throw new Error('The database secret must contain a username and password.');
+      }
     } finally { client.destroy(); }
   }
   const host = secret.host || config.DB_HOST || 'localhost';

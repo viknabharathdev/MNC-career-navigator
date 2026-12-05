@@ -49,6 +49,12 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - `STUDENT_AUTH_ENABLED=false` is the default. In Cognito mode this registers only admin authentication, skips the student provider and SQL connection, and rejects an admin pool configured for SMS. The admin pool remains owner-created with required TOTP and existing `ADMIN` and `SUPER_ADMIN` roles. Student login, signup and profile deep links show an availability message and a guest link. The student code and data remain available for a later approved opt-in. [Pilot setup](AUTHENTICATION_SETUP.md#college-pilot-without-sms)
 - Passed 21 targeted tests, all 47 automated tests and the production build. Chromium exercised the three disabled routes, guest browsing, direct student API rejection, rejected fixture credentials and administrator TOTP using production configuration, scoped MySQL over TLS and mocked Cognito. Live Cognito and hosted MySQL validation are pending.
 
+### Production security review
+
+- Reviewed GitHub checkpoint `d4f2f84` and the admin credential, JWT, session, catalogue-write, database and audit paths. Verified that public users cannot register as administrators, student sessions have no admin access, and ADMIN cannot approve, reject, publish, edit another editor's draft or revoke student sessions. Production still refuses the auth fixture and the pilot does not mount student SMS endpoints.
+- Closed production MySQL TLS configuration gaps, sanitized invalid database secret errors, rejected invalid proxy-hop settings, moved private body parsing after request guards, removed implicit development origins from production CORS and required exact Cognito group membership in array claims.
+- Passed 28 targeted tests, all 53 automated tests and the production build. Local production-mode checks used a simulated proxy, disposable MySQL 8.4 with trusted TLS and mocked Cognito. Chromium passed guest access, disabled SMS and admin TOTP. Live provider validation is pending. [Severity and release checks](PROJECT_READINESS.md#production-security-findings--5-december-2026)
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.

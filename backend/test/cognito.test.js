@@ -224,10 +224,12 @@ test('Cognito verifies signed admin access tokens before accepting group claims'
     await assert.rejects(provider.finishAdmin(state, '654321'));
     assert.equal(revoked, 0);
 
-    accessToken = jwt({ 'cognito:groups': [] });
-    await assert.rejects(provider.finishAdmin(state, '654321'), { status: 401 });
+    for (const groups of [[], ['former-SUPER_ADMIN'], 'former-SUPER_ADMIN']) {
+      accessToken = jwt({ 'cognito:groups': groups });
+      await assert.rejects(provider.finishAdmin(state, '654321'), { status: 401 });
+    }
     accessToken = jwt();
     assert.equal((await provider.finishAdmin(state, '654321')).identity.role, 'SUPER_ADMIN');
-    assert.equal(revoked, 2);
+    assert.equal(revoked, 4);
   } finally { provider.close(); }
 });

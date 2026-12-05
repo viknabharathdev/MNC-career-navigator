@@ -9,6 +9,7 @@ import { cloudServices } from '../src/services/cloud.js';
 test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', async () => {
   for (const name of ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE', 'AWS_SESSION_TOKEN']) delete process.env[name];
   const requests = [];
+  let secretString = JSON.stringify({ username: 'fixture-reader', password: 'fixture-only' });
   async function reply(req, res) {
     let raw = '';
     for await (const part of req) raw += part;
@@ -27,9 +28,7 @@ test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', asyn
         ResultItems: [{ Title: 'Fixture Office', Position: [77.6, 12.97], Address: { Locality: 'Fixture' } }]
       }));
     } else {
-      res.end(JSON.stringify({
-        SecretString: JSON.stringify({ username: 'fixture-reader', password: 'fixture-only' })
-      }));
+      res.end(JSON.stringify({ SecretString: secretString }));
     }
   }
   const placesAndSecrets = createServer(reply).listen(0, '127.0.0.1');
@@ -60,6 +59,14 @@ test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', asyn
     const database = await connectDatabase('mysql');
     await database.close();
     assert.equal(requests[2].body.SecretId, 'fixture-secret');
+    secretString = 'private01';
+    await assert.rejects(connectDatabase('mysql'), error => {
+      assert.equal(error.message, 'The database secret must contain valid JSON.');
+      assert.doesNotMatch(error.stack, /private01/);
+      return true;
+    });
+    secretString = '{"username":"fixture-reader"}';
+    await assert.rejects(connectDatabase('mysql'), /must contain a username and password/);
   } finally {
     cloud.close();
     const closed = [once(placesAndSecrets, 'close'), once(bedrock, 'close')];
@@ -67,6 +74,13 @@ test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', asyn
     bedrock.close();
     await Promise.all(closed);
   }
+});
+
+test('production MySQL requires hostname verification even when accounts are disabled', async () => {
+  await assert.rejects(connectDatabase('mysql', { NODE_ENV: 'production', AUTH_MODE: 'disabled' }),
+    /Production MySQL requires DB_SSL_VERIFY_IDENTITY=true/);
+  await assert.rejects(connectDatabase('mysql', { NODE_ENV: 'production', DB_SSL_VERIFY_IDENTITY: 'true' }),
+    /DB_SSL_CA_PATH is required/);
 });
 
 test('MySQL rejects identity verification without a CA certificate', async () => {
