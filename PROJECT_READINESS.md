@@ -59,6 +59,12 @@ The monthly AWS planning estimates before tax are ₹0 for local development, �
 
 Accounts require the two Cognito pools, confidential clients, an HTTPS same-origin API, scoped SQL credentials and Cognito's approved SMS delivery configuration. No real OTPs were sent in local testing. Approve carrier registration and destination coverage before enabling public SMS. Younger students can use guest access while accounts are restricted to self-attested adults. [Authentication setup](AUTHENTICATION_SETUP.md) · [Admin user guide](ADMIN_USER_GUIDE.md)
 
+## ₹0 college pilot database
+
+MySQL 8.4.13 passed local imports, scoped account and column grants, TLS hostname verification, pooled connections, restart persistence and admin publication with rollback and audit. TiDB v8.5.3 passed local guest reads, catalogue imports, TLS, pooling, restart persistence and individually tested publish transactions. The account-enabled application is incompatible with TiDB at this checkpoint. TiDB accepted the column grant statements but denied the required admin queries, rejected the app's read-only snapshot syntax and omitted coordinate checks under default settings.
+
+PingCAP documents v8.5.3 as the default for new Starter instances. The local self-managed test does not establish the version or settings of a hosted instance. Oracle HeatWave Always Free is the leading managed MySQL candidate. Its actual engine, free-tier eligibility, networking and effective privileges remain unverified. The pilot database decision is pending. [Compatibility results and provider research](DEVELOPMENT_PROGRESS.md#free-database-compatibility--5-december-2026)
+
 ## Owner approvals and exact next step
 
 1. Review the private preview and draft PR. Approve the staging account, region, spending ceiling, AWS configuration and short-lived operator role before incurring costs.
