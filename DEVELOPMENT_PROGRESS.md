@@ -14,7 +14,7 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-The next target is a ₹0/month college pilot with anonymous browsing. The Render and TiDB compatibility and cost gates are below. The existing AWS production deployment remains a separate track.
+The next target is a ₹0/month college pilot with anonymous browsing for fewer than 1,000 expected users. The owner has no credit card. The Render preview is established and the hosted database remains open. The existing AWS production deployment remains a separate track.
 
 ### College pilot inspection · 5 December 2026
 
@@ -63,7 +63,7 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 
 ### Free pilot cost review
 
-- Verified Render's published 750 Free instance hours per workspace and 15-minute idle spin-down, Oracle's Always Free HeatWave meters and account terms, and the Cognito Lite direct-sign-in allowance and TOTP support. Render's exact bandwidth and build limits and Oracle's allocation-specific storage, request and inactivity limits remain launch checks. Oracle HeatWave is still a candidate. [Allowances and INR estimates](FREE_DEPLOYMENT_GUIDE.md)
+- Verified Render's published 750 Free instance hours per workspace and 15-minute idle spin-down, Oracle's Always Free HeatWave meters and account terms, and the Cognito Lite direct-sign-in allowance and TOTP support. Render's exact bandwidth and build limits remained launch checks. Oracle HeatWave was the candidate at this stage. [Allowances and traffic estimates](FREE_DEPLOYMENT_GUIDE.md)
 - The Render Blueprint now sets `FREE_PILOT=true`. Startup blocks student SMS, Bedrock, paid geocoding and Secrets Manager settings in this mode. Local catalogue responses, maps and location lookup stay available. The separate AWS deployment retains its existing configuration.
 - All 55 tests and the production build passed. Local MySQL over TLS served the free-pilot health check, catalogue lookup and assistant fallback. The student SMS endpoint returned 404 and a conflicting Bedrock setting failed startup.
 - The cohort estimates require 1.4, 3, 5 and 21 GB of monthly Render outbound traffic for 100, 500, 1,000 and 5,000 students respectively under the guide's assumptions. All are conditional on the verified limits and approved zero-cost database route. No providers were provisioned.
@@ -92,6 +92,12 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Local synthetic sizes 25, 100, 500, 1,000 and 5,000 passed card paging, search, totals and marker counts. At 5,000 companies, the first page was about 10 kB and all 5,025 compact points about 1.52 MB uncompressed. Wide maps still send all matching marker records for client-side clustering. The server filters a cached catalogue snapshot in memory. These checks measured local behavior and did not establish Render Free capacity.
 - The guest deployment still uses the owner's verified preview configuration. Render health was blocked by the workspace proxy before reaching the origin. Hosted MySQL and Cognito remain pending. Existing separate administrator auth, required TOTP, role enforcement and session controls were exercised with local fixtures. Student login and signup are visible when enabled and remain disabled in the pilot. AWS India carrier-rate CSV access was blocked. No SMS were sent.
 
+### Railway native MySQL · 5 December 2026
+
+- Evaluated the clean GitHub checkpoint `cd7453d`. The owner ruled out Oracle HeatWave because of its card requirement. Railway's live documentation returned a proxy CONNECT 403. Railway's signed 17 October documentation snapshot lists a card-free $5 trial for up to 30 days, then $1/month on Free with one replica, 0.5 GB RAM, 1 vCPU and a 0.5 GB persistent volume limit. Paid subscriptions require a credit card. The native template uses the official MySQL image and documents external access through a metered TCP proxy. [Archived Railway documentation](https://github.com/jamesmurdza/railway-docs/tree/72354493198302677fb6be6c692dd75c64cae2c6/content/docs) · [Free deployment guide](FREE_DEPLOYMENT_GUIDE.md#railway-mysql-and-continuous-operation)
+- **Local MySQL 8.4.13 passed** migrations 001–010 and the consolidated schema, verified-only import (25 companies, 173 addresses, 50 pins, 75 roles and 33 resources), separate users and column grants, transactions and rollback, CSV import and duplicate detection, company publishing and archival, dynamic filters and search, and administrator permissions and audit. Tests verified trusted hostname TLS through a local TCP forwarder and rejected a mismatched hostname and an IP endpoint. The catalogue and audit persisted after restart. The 196 KiB logical dump restored to a separate database, with matching exports before restart and after restoration.
+- **Decision.** The $1 monthly credit buys about 0.1 GB of continuous RAM before other meters. Local stock and reduced MySQL profiles used about 476 and 225 MiB of resident memory. Railway Free is unsuitable for the always-on pilot even with little traffic. Hosted Railway tests are pending access to an eligible account and endpoint. The deployed image version, owner verification, external TLS identity, actual metering, mounted-volume recovery and trial or Free-tier behavior were outside the local checks. No cloud resources were provisioned and the live Render service was left in place. [Plan terms and cost model](FREE_DEPLOYMENT_GUIDE.md#railway-mysql-and-continuous-operation)
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
@@ -113,7 +119,7 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 
 ## Exact next development step
 
-Confirm the Oracle HeatWave Always Free shape, exact quotas and a zero-cost TLS route from the current Render service. With an approved endpoint, run the hosted import, scoped grants, TLS, pooling, rollback, backup and restoration checks before switching the preview's data source. Then validate the separate Cognito Lite administrator pool and first SUPER_ADMIN over the Render HTTPS origin. Keep `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. [Database and administrator cutover](FREE_DEPLOYMENT_GUIDE.md#prepare-the-database-and-administrator-cutover)
+Keep the Render guest preview in service while comparing card-free native MySQL options with sufficient recurring resources. When a provider qualifies, run the hosted import, scoped grants, TLS, pooling, rollback, backup and restoration checks before switching the preview's data source. Then validate the separate Cognito Lite administrator pool and first SUPER_ADMIN over the Render HTTPS origin. Keep `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. [Database and administrator cutover](FREE_DEPLOYMENT_GUIDE.md#prepare-the-database-and-administrator-cutover)
 
 ## Completed after recovery
 
