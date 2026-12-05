@@ -19,13 +19,12 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
     upgradeInsecureRequests: null
   }}}));
   const allowed = (config.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:3000').split(',').map(origin => origin.trim());
-  app.use('/api', cors({ origin: (origin, callback) => callback(null, !origin || allowed.includes(origin)), methods: ['GET', 'POST'] }));
-  app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8',
-    legacyHeaders: false, message: { error: 'Too many requests. Please try again shortly.' } }));
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8',
+    legacyHeaders: false, message: { error: 'Too many requests. Please try again shortly.' } }));
   const readCatalog = catalogReader(db, { trackRevision: Boolean(accounts) });
   if (accounts) {
     const { studentDb, adminDb, provider, config: identityConfig } = accounts;
@@ -38,7 +37,16 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
     app.get('/api/account/session', (_req, res) => res.json({ enabled: false, student: null }));
     app.get('/api/admin/auth/session', (_req, res) => res.json({ enabled: false, admin: null }));
   }
-  app.use('/api', express.json({ limit: '8kb' }), catalogueRoutes(readCatalog, db.mode, cloud));
+  app.use('/api', (req, res, next) => {
+    // Keep private routes same-origin even when account handling is disabled.
+    if (/^\/(account|admin)(?:\/|$)/i.test(req.path)) {
+      return res.status(404).json({ error: 'API route not found.' });
+    }
+    next();
+  });
+  app.use('/api', cors({ origin: (origin, callback) => callback(null, !origin || allowed.includes(origin)), methods: ['GET', 'POST'] }),
+    express.json({ limit: '8kb' }), catalogueRoutes(readCatalog, db.mode, cloud));
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found.' }));
 
   if (existsSync(frontend + 'index.html')) {
     app.use(express.static(frontend, { index: false }));

@@ -16,10 +16,13 @@ const studentPool = {
 const adminMfa = { MfaConfiguration: 'ON', SoftwareTokenMfaConfiguration: { Enabled: true } };
 const tokens = { AuthenticationResult: { AccessToken: 'signed-token-fixture', RefreshToken: 'refresh-token-fixture' } };
 
-function providerFixture(t, operation, mfa = adminMfa) {
+function providerFixture(t, operation, mfa = adminMfa, adminCreateOnly = true) {
   t.mock.method(CognitoIdentityProviderClient.prototype, 'send', async command => {
     const name = command.constructor.name;
     if (name === 'DescribeUserPoolCommand') {
+      if (command.input.UserPoolId === config.ADMIN_USER_POOL_ID) {
+        return { UserPool: { AdminCreateUserConfig: { AllowAdminCreateUserOnly: adminCreateOnly } } };
+      }
       assert.equal(command.input.UserPoolId, config.STUDENT_USER_POOL_ID);
       return { UserPool: studentPool };
     }
@@ -115,6 +118,10 @@ test('Cognito rejects optional admin MFA and password-only authentication result
   await t.test('startup rejects an optional pool', async context => {
     providerFixture(context, () => assert.fail('Unexpected auth call'), { ...adminMfa, MfaConfiguration: 'OPTIONAL' });
     await assert.rejects(cognitoProvider(config), /must enforce authenticator MFA/);
+  });
+  await t.test('startup rejects administrator self-registration', async context => {
+    providerFixture(context, () => assert.fail('Unexpected auth call'), adminMfa, false);
+    await assert.rejects(cognitoProvider(config), /must disable self-registration/);
   });
   await t.test('login rejects tokens returned before any TOTP challenge', async context => {
     providerFixture(context, () => tokens);

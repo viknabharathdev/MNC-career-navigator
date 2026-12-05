@@ -83,3 +83,11 @@ test('MySQL rejects identity verification without a CA certificate', async () =>
     else process.env.DB_SSL_VERIFY_IDENTITY = previousIdentity;
   }
 });
+
+test('MySQL hostname verification rejects literal IP endpoints', async () => {
+  for (const host of ['127.0.0.1', '::1']) {
+    await assert.rejects(connectDatabase('mysql', {
+      DB_HOST: host, DB_SSL_CA_PATH: '/unused/ca.pem', DB_SSL_VERIFY_IDENTITY: 'true'
+    }), /requires the database DNS hostname/);
+  }
+});

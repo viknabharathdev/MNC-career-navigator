@@ -21,13 +21,17 @@ export async function cognitoProvider(config) {
   const client = new CognitoIdentityProviderClient({ region });
   const send = command => client.send(command, { abortSignal: AbortSignal.timeout(8_000) });
   try {
-    const [mfa, studentConfiguration] = await Promise.all([
+    const [mfa, studentConfiguration, adminConfiguration] = await Promise.all([
       send(new GetUserPoolMfaConfigCommand({ UserPoolId: adminPool })),
-      send(new DescribeUserPoolCommand({ UserPoolId: studentPool }))
+      send(new DescribeUserPoolCommand({ UserPoolId: studentPool })),
+      send(new DescribeUserPoolCommand({ UserPoolId: adminPool }))
     ]);
     if (mfa.MfaConfiguration !== 'ON' || !mfa.SoftwareTokenMfaConfiguration?.Enabled ||
         mfa.SmsMfaConfiguration || mfa.EmailMfaConfiguration) {
       throw new Error('Administrator Cognito pool must enforce authenticator MFA as its only factor.');
+    }
+    if (adminConfiguration.UserPool?.AdminCreateUserConfig?.AllowAdminCreateUserOnly !== true) {
+      throw new Error('Administrator Cognito pool must disable self-registration.');
     }
     const pool = studentConfiguration.UserPool;
     const firstFactors = pool?.Policies?.SignInPolicy?.AllowedFirstAuthFactors;

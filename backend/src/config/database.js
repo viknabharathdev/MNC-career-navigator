@@ -1,4 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises';
+import { isIP } from 'node:net';
 
 const dbFile = name => new URL(`../../../database/${name}`, import.meta.url);
 
@@ -54,6 +55,11 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
       secret = JSON.parse(result.SecretString);
     } finally { client.destroy(); }
   }
+  const host = secret.host || config.DB_HOST || 'localhost';
+  // mysql2 does not match the certificate identity against IP addresses.
+  if (verifyIdentity && isIP(host)) {
+    throw new Error('Database hostname verification requires the database DNS hostname.');
+  }
   const ssl = caPath
     ? {
       ca: await readFile(caPath, 'utf8'),
@@ -62,7 +68,7 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     }
     : undefined;
   const pool = mysql.createPool({
-    host: secret.host || config.DB_HOST || 'localhost',
+    host,
     port: Number(secret.port || config.DB_PORT || 3306),
     database: secret.dbname || config.DB_NAME || 'career_navigator',
     user: secret.username || config.DB_USER,

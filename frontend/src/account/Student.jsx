@@ -154,7 +154,7 @@ export function StudentProfile() {
         </form>
         <button className="btn" disabled={busy} onClick={() => act(() => end('logout', 'POST'))}>Sign out</button>
         <details open={student.deleting}><summary><ShieldCheck size={17}/>Delete account</summary>
-          <p>This removes your saved items, profile and login. For your security, deletion requires a recent sign-in.</p>
+          <p>This removes your saved items, profile and login. Starting deletion requires a recent sign-in. You can retry a pending deletion while this session is active.</p>
           <form className="workspace-form" onSubmit={event => { event.preventDefault(); act(() => end('profile', 'DELETE', { confirmation })); }}>
             <label>Type DELETE to confirm<input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" maxLength={6} required/></label>
             <button className="btn" disabled={busy || confirmation !== 'DELETE'}>Delete my account</button>

@@ -20,15 +20,15 @@ export function StudentProvider({ children }) {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    if (!student?.id) return;
+    if (!student?.id || student.deleting) return;
     let active = true;
     setSavedError('');
     privateApi('/account/bookmarks').then(data => { if (active) setSaved(data); })
       .catch(error => { if (active) setSavedError(error.message); });
     return () => { active = false; };
-  }, [student?.id]);
+  }, [student?.id, student?.deleting]);
   function setStudent(profile) {
-    if (!profile) setSaved([]);
+    if (!profile || profile.deleting) setSaved([]);
     setSession(current => ({ ...current, student: profile }));
   }
   async function save(category, id, label, value) {

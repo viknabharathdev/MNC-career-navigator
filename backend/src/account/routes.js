@@ -122,6 +122,7 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
   });
   router.get('/bookmarks', async (req, res) => {
     const { profile } = await account(req);
+    if (profile.deleting) throw new RequestError(409, 'Account deletion is pending.');
     const catalog = await readCatalog();
     const rows = await db.query('SELECT category,record_id FROM student_bookmarks WHERE student_id=? ORDER BY saved_at DESC', [profile.id]);
     res.json(rows.flatMap(row => {
@@ -155,7 +156,7 @@ export function studentRoutes({ db, provider, config, readCatalog }) {
   router.delete('/profile', async (req, res) => {
     parse(z.strictObject({ confirmation: z.literal('DELETE') }), req.body);
     const { profile, session } = await account(req);
-    if (session.expires_at - security.now() < 28_800_000 - 15 * minute) {
+    if (!profile.deleting && session.expires_at - security.now() < 28_800_000 - 15 * minute) {
       throw new RequestError(403, 'Sign in again before deleting your account.');
     }
     const [identity] = await db.query('SELECT provider_name FROM student_accounts WHERE id=?', [profile.id]);

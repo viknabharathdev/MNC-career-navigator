@@ -30,14 +30,15 @@ async function setup(t, overrides = {}) {
     if (method !== 'GET') Object.assign(headers, { 'content-type': 'application/json', 'x-career-request': '1', origin });
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`,
       { method, headers, ...(method !== 'GET' && { body: JSON.stringify(data ?? {}) }) });
-    return { status: response.status, value: await response.json(), cookie: response.headers.getSetCookie().at(-1) ?? null };
+    return { status: response.status, value: await response.json(), headers: response.headers,
+      cookie: response.headers.getSetCookie().at(-1) ?? null };
   }
   async function signup(phone) {
     const challenge = await call('/account/start', 'POST', { ...start, ...(phone && { phone }) });
     assert.equal(challenge.status, 200);
     return call('/account/verify', 'POST', { challenge: challenge.value.challenge, code: '123456' });
   }
-  return { db, call, signup, tick: ms => { time += ms; } };
+  return { db, call, signup, provider: accounts.provider, tick: ms => { time += ms; } };
 }
 
 test('accounts are optional, and the production process rejects a fixture', async () => {
@@ -58,6 +59,33 @@ test('guest access stays open and signup requires eligibility, consent and a val
   assert.equal((await call('/account/start', 'POST', { ...start, phone: '+9990000123' })).status, 400);
   assert.equal((await call('/account/start', 'POST', { ...start, role: 'SUPER_ADMIN' })).status, 400);
   assert.equal((await call('/account/start', 'POST', start, null, 'https://other.example')).status, 403);
+});
+
+test('private API misses return uncached JSON', async t => {
+  const { call } = await setup(t);
+  for (const route of ['/account/missing', '/missing']) {
+    const response = await call(route);
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+  const admin = await call('/admin/auth/missing');
+  assert.equal(admin.status, 401);
+  assert.equal(admin.headers.get('cache-control'), 'no-store');
+});
+
+test('a partially completed deletion can be retried with an existing session', async t => {
+  const { signup, call, provider, tick } = await setup(t);
+  const { cookie } = await signup();
+  const remove = () => call('/account/profile', 'DELETE', { confirmation: 'DELETE' }, cookie);
+  t.mock.method(provider, 'deleteStudent', async () => {
+    throw Object.assign(new Error('Fixture rejected deletion'), { name: 'TooManyRequestsException' });
+  });
+  assert.equal((await remove()).status, 429);
+  assert.equal((await call('/account/bookmarks', 'GET', undefined, cookie)).status, 409);
+  tick(16 * 60_000);
+  provider.deleteStudent.mock.restore();
+  assert.equal((await remove()).status, 200);
+  assert.equal((await call('/account/session', 'GET', undefined, cookie)).value.student, null);
 });
 
 test('OTP cooldown, expiry, invalid attempts and destination budget apply across phone formats', async t => {
