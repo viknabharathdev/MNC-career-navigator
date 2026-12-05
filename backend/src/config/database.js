@@ -7,8 +7,8 @@ export async function validateTiDBCatalogue(db) {
   const [{ version }] = await db.query('SELECT VERSION() AS version');
   const match = version.match(/TiDB-v(\d+)\.(\d+)\.(\d+)(?!\d)(?!-(?:alpha|beta|rc))/i);
   const [major, minor, patch] = match ? match.slice(1).map(Number) : [0, 0, 0];
-  if (major < 8 || major === 8 && (minor < 5 || minor === 5 && patch < 6)) {
-    throw new Error('TiDB requires v8.5.6 or newer for scoped column grants.');
+  if (major < 8 || major === 8 && (minor < 5 || minor === 5 && patch < 3)) {
+    throw new Error('TiDB requires v8.5.3 or newer with migration 011.');
   }
   const [setting] = await db.query("SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint'");
   const [table] = await db.query('SHOW CREATE TABLE company_locations');
@@ -17,6 +17,9 @@ export async function validateTiDBCatalogue(db) {
       !definition.includes('checklngbetween-180and180')) {
     throw new Error('Enable TiDB CHECK constraints before importing the catalogue and verify both coordinate bounds.');
   }
+  const [{ enabled }] = await db.query('SELECT @@GLOBAL.foreign_key_checks AS enabled');
+  if (Number(enabled) !== 1) throw new Error('TiDB requires foreign key enforcement for session revocation.');
+  await db.query('SELECT id,name FROM catalogue_industries LIMIT 0');
 }
 
 export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample', config = process.env) {

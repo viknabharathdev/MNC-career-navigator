@@ -2,7 +2,8 @@
 const relatedTables = [
   'company_locations', 'company_products', 'company_contacts', 'company_sources', 'data_sources',
   'roles', 'departments', 'role_details', 'skills', 'role_skills', 'resource_skills',
-  'learning_resources', 'company_roles', 'role_locations', 'salary_ranges', 'career_paths', 'programme_compensation'
+  'learning_resources', 'company_roles', 'role_locations', 'salary_ranges', 'career_paths', 'programme_compensation',
+  'catalogue_industries'
 ];
 
 const byId = items => new Map(items.map(item => [item.id, item]));
@@ -28,13 +29,14 @@ function publicUrl(value) {
 async function readCatalog(db) {
   const includeSamples = db.includeSamples ?? db.mode === 'sample';
   const [companyRows, ...related] = await Promise.all([
-    db.query(`SELECT c.id, c.name, c.description, c.classification, c.founded, c.headquarters, c.website,
-      c.linkedin, c.data_status, c.logo_png IS NOT NULL AS has_logo, i.name AS industry
-      FROM companies c JOIN industries i ON i.id = c.industry_id
-      WHERE c.data_status IN (?, ?, ?) ORDER BY c.name`, ['sample', 'verified', 'archived']),
+    db.query(`SELECT id, name, description, classification, founded, headquarters, website,
+      linkedin, data_status, logo_png IS NOT NULL AS has_logo, industry_id
+      FROM companies WHERE data_status IN (?, ?, ?) ORDER BY name`, ['sample', 'verified', 'archived']),
     ...relatedTables.map(table => db.query(`SELECT * FROM ${table}`))
   ]);
   const tables = Object.fromEntries(relatedTables.map((table, index) => [table, related[index]]));
+  // Resolve the definer view separately. TiDB 8.5.6 rechecks base-table privileges when it joins it.
+  const industries = byId(tables.catalogue_industries);
   const rawSources = byId(tables.data_sources);
   const verifiedSource = id => {
     const source = rawSources.get(id);
@@ -48,7 +50,7 @@ async function readCatalog(db) {
   const companySources = groups(tables.company_sources, 'company_id');
   const archived = new Set(companyRows.filter(row => row.data_status === 'archived').map(row => row.id));
   const companies = companyRows.flatMap(row => {
-    if (archived.has(row.id)) return [];
+    if (archived.has(row.id) || !industries.has(row.industry_id)) return [];
     const links = companySources(row.id);
     const evidence = links.map(link => verifiedSource(link.source_id)).filter(Boolean);
     if (row.data_status === 'verified' && evidence.length) return [{ ...row, status: 'verified', evidence }];
@@ -173,7 +175,7 @@ async function readCatalog(db) {
       salaries: role.salaries.filter(band => band.companyId === row.id)
     }));
     return {
-      id: row.id, name: row.name, industry: row.industry, type: row.classification,
+      id: row.id, name: row.name, industry: industries.get(row.industry_id).name, type: row.classification,
       description: row.description, headquarters: row.headquarters, founded: row.founded, website: publicUrl(row.website),
       linkedin: publicUrl(row.linkedin), status: row.status, hasLogo: Boolean(row.has_logo), locations: companyLocations(row.id),
       products: companyProducts(row.id).map(item => item.product),

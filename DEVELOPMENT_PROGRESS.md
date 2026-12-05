@@ -106,6 +106,13 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Disk-backed TiDB retained the archived company and its three publication audit events across restart. A quiesced logical dump restored matching table data into a separate database. MySQL's `mysqldump --single-transaction` failed with a savepoint error against TiDB. Validate the provider's backup and restore or a TiDB-supported backup tool on the hosted instance.
 - An 8.5.3 lab probe confirmed that a definer view can hide identity columns. TiDB rejected deletion through the session view. A separate session-subject table could cascade revocation without exposing digests, but an older-version release would also need a tested migration for existing sessions and an equivalent restriction on industry updates. The application keeps its native column grants. Hosted version, effective permissions, CHECK controls, Render network access and recovery are release gates. [Setup and cutover gates](FREE_DEPLOYMENT_GUIDE.md#tidb-starter-owner-setup)
 
+### Hosted Starter 8.5.3 compatibility · 5 December 2026
+
+- The owner reported `v8.5.3-serverless`, Community edition, TiKV store, build time 2026-10-27 07:34:53 UTC, with card-free sign-up and a $0 spending limit. The hosted instance is still awaiting SQL acceptance checks. Render stays on the guest preview.
+- Migration 011 creates a definer roster view holding only student IDs, consent dates and deletion state. A separate subject table controls session revocation through foreign-key cascades. Identity fields and session digests stay behind the student SQL account. The admin principal has append-only access to industry label history and cannot update industry IDs or label history. The application reads the industry view separately in the same snapshot to accommodate a view-join privilege regression in TiDB 8.5.6.
+- Disposable TiDB 8.5.3 and MySQL 8.4.13 passed fresh and populated migration paths, the full verified catalogue counts, actual privilege denials, account-deletion and revocation cascades, fixtures for student and admin sign-in, CSV, publication, industry rename and label reuse, dynamic discovery, rollback, concurrent locks, snapshots, constraints, TLS and pooling. TiDB 8.5.6 passed the migration, permissions and publication regression. The automated suite passed 59 tests and the production build passed.
+- A mismatched TLS hostname and an overbroad administrator grant both failed closed on TiDB 8.5.3 and MySQL 8.4.13. Logical backups restored identical table data, and both engines retained the archived fixture, relabelled industry and publication audit after restart. The TiDB backup used a quiet database and the MySQL backup used a single transaction.
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
@@ -127,7 +134,7 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 
 ## Exact next development step
 
-Keep the Render guest preview in service. In an eligible TiDB Starter instance at $0, confirm the actual engine version and CHECK capability before importing or wiring in Render. If it passes the version gate, run the hosted scoped grants, TLS, pooling, rollback and recovery checks. Then validate Cognito Lite administrator TOTP and publishing over HTTPS with `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. [TiDB Starter owner setup](FREE_DEPLOYMENT_GUIDE.md#tidb-starter-owner-setup)
+Keep the Render guest preview in service. On the existing $0 TiDB Starter instance, run the hosted SQL Editor checks with a disposable schema. Require CHECK and foreign-key enforcement, permission denials, the expected revocation cascade and a test restore. Then verify the Render TLS route, Cognito Lite administrator TOTP and publishing with `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. [TiDB Starter owner setup](FREE_DEPLOYMENT_GUIDE.md#tidb-starter-owner-setup)
 
 ## Completed after recovery
 

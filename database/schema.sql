@@ -9,8 +9,24 @@ CREATE TABLE data_sources (
 );
 CREATE TABLE industries (
   id VARCHAR(90) PRIMARY KEY,
-  name VARCHAR(160) NOT NULL UNIQUE
+  name VARCHAR(160) UNIQUE
 );
+CREATE TABLE industry_label_revisions (
+  industry_id VARCHAR(90) NOT NULL,
+  version_no BIGINT NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  PRIMARY KEY (industry_id,version_no),
+  FOREIGN KEY (industry_id) REFERENCES industries(id)
+);
+CREATE VIEW catalogue_industries AS
+  SELECT i.id, COALESCE(
+    (SELECT l.name FROM industry_label_revisions l WHERE l.industry_id=i.id
+      ORDER BY l.version_no DESC LIMIT 1), i.name
+  ) AS name
+  FROM industries i
+  WHERE i.name IS NOT NULL OR EXISTS (
+    SELECT 1 FROM industry_label_revisions l WHERE l.industry_id=i.id
+  );
 CREATE TABLE departments (
   id VARCHAR(90) PRIMARY KEY,
   name VARCHAR(160) NOT NULL UNIQUE
@@ -190,6 +206,12 @@ CREATE TABLE student_accounts (
   consent_at BIGINT NOT NULL,
   deleting INTEGER NOT NULL DEFAULT 0
 );
+CREATE VIEW student_admin_roster AS
+  SELECT id, consent_at, deleting FROM student_accounts;
+CREATE TABLE student_session_subjects (
+  subject VARCHAR(100) PRIMARY KEY,
+  FOREIGN KEY (subject) REFERENCES student_accounts(id) ON DELETE CASCADE
+);
 CREATE TABLE student_bookmarks (
   student_id VARCHAR(100) NOT NULL,
   category VARCHAR(16) NOT NULL CHECK (category IN ('companies','roles','resources')),
@@ -203,7 +225,9 @@ CREATE TABLE student_sessions (
   subject VARCHAR(100) NOT NULL,
   role_name VARCHAR(15) NOT NULL,
   expires_at BIGINT NOT NULL,
-  FOREIGN KEY (subject) REFERENCES student_accounts(id) ON DELETE CASCADE
+  FOREIGN KEY (subject) REFERENCES student_accounts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_student_session_subject
+    FOREIGN KEY (subject) REFERENCES student_session_subjects(subject) ON DELETE CASCADE
 );
 CREATE TABLE admin_sessions (
   digest CHAR(64) PRIMARY KEY,

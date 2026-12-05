@@ -14,7 +14,7 @@ Reviewed on 5 December 2026. The owner expects fewer than 1,000 users and has no
 | Cognito Lite direct sign-in | The published allowance is 10,000 direct user-pool MAUs per month per account or AWS organization for Lite and Essentials. Authenticator MFA is included on Lite. TOTP is generated on the authenticator and has no separate messaging charge. AWS currently says most new customers can sign up without a payment method, with verification exceptions. | MAUs are a billing allowance, not a hard cap on a paid AWS account. Plus has no free MAU allowance. Other pools may consume the shared allowance. Confirm Lite eligibility, remaining MAUs and service availability in the intended account. The separate AWS Free account plan and its temporary credits have their own eligibility and expiry. [Cognito pricing](https://aws.amazon.com/cognito/pricing/) · [TOTP setup](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/) |
 | AWS SMS | Cognito bills SMS separately for delivery. AWS End User Messaging rates vary by destination, carrier, route and message segment. India defaults to the international route unless the applicable registration qualifies for local routing. | The pilot sends zero SMS and costs ₹0 for delivery. The official pricing page was accessible, but the linked outbound pricing CSV returned HTTP 403 from the workspace. Before separate approval, price the account's actual route and carriers and include login, resend and verification volume, registration, origination identity and taxes. [AWS SMS pricing](https://aws.amazon.com/end-user-messaging/pricing/) · [India sender ID registration](https://docs.aws.amazon.com/sms-voice/latest/userguide/registrations-sms-senderid-india.html) |
 
-Starter's published default is v8.5.3. The authenticated application requires effective native column grants, introduced in v8.5.6. Local 8.5.6 passed. The actual hosted version and feature availability still need direct verification. [TiDB compatibility results](DEVELOPMENT_PROGRESS.md#tidb-starter-adaptation--5-december-2026)
+The owner verified a card-free $0 Starter instance running `v8.5.3-serverless`, Community edition, on TiKV. Migration 011 replaces the dependency on column grants with scoped views and table grants. The hosted schema, role permissions and connectivity still need acceptance testing. [TiDB compatibility results](DEVELOPMENT_PROGRESS.md#hosted-starter-853-compatibility--5-december-2026)
 
 ## Railway MySQL and continuous operation
 
@@ -43,11 +43,109 @@ Assume two guest visits per student per month, 2 MB of outbound traffic and eigh
 
 ## TiDB Starter owner setup
 
-1. In **My TiDB → Create Resource**, select **Starter**, the MySQL-compatible TiDB database plan. If the UI shows an edition choice, select the MySQL-compatible edition. Choose a region close to Render where the free offer is available. Enter **0** for the monthly spending limit and confirm the estimate and card-free signup before creating the instance. [Create a Starter instance](https://docs.pingcap.com/tidbcloud/create-tidb-cluster-serverless/)
+1. Use the existing **Starter** instance. Confirm its spending limit is **$0** in **My TiDB**. Stage the SQL in a disposable database such as `career_validation` on the same instance. Keep Render on the working guest preview during validation. [Starter spending limits](https://docs.pingcap.com/tidbcloud/manage-serverless-spend-limit/)
 2. In **Connect → Public**, copy the endpoint DNS hostname, port and username prefix. Save the generated owner password securely. In **Settings → Networking**, allow the verified Render outbound CIDRs for the service and the temporary migration client IP. Use the readable system CA bundle or the Let's Encrypt CA published by PingCAP. Connect using MySQL CLI with `--ssl-mode=VERIFY_IDENTITY`, `--ssl-ca=<CA bundle>` and `-p` for the prompt. Use the DNS name and the quoted prefixed owner username, such as `'PREFIX.root'`. [Public endpoints](https://docs.pingcap.com/tidbcloud/connect-via-standard-connection-serverless/) · [Firewall rules](https://docs.pingcap.com/tidbcloud/configure-serverless-firewall-rules-for-public-endpoints/) · [TLS and CA](https://docs.pingcap.com/tidbcloud/secure-connections-to-serverless-clusters/)
-3. Run `SELECT TIDB_VERSION();`. **Stop if the engine is older than v8.5.6.** Ask PingCAP whether a qualifying version is available on the card-free Starter plan if needed. With the migration account, execute `SET GLOBAL tidb_enable_check_constraint=ON;` and verify `SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint';` reports `ON`. If the instance cannot enable or enforce CHECKs, stop. This must be enabled before schema creation because an import with checks disabled can omit their definitions. [CHECK setting](https://docs.pingcap.com/tidb/v8.5/system-variables/#tidb_enable_check_constraint-new-in-v720)
-4. Create `career_navigator` with `utf8mb4`. For a new database, load `database/schema.sql`, then every `database/verified/*.sql` in filename order. For an existing database, use only pending migrations through 010 and credentials for the migration account. Verify 25 companies, 173 addresses, 50 pins, 75 roles and 33 resources. Verify both coordinate checks are present and that out-of-range inserts and updates fail inside a rolled-back scratch transaction.
-5. Create `'PREFIX.career_public'@'%'`, `'PREFIX.career_students'@'%'` and `'PREFIX.career_admin'@'%'` with distinct generated passwords and `REQUIRE SSL`. In a copy of the grant template, substitute the prefixed names consistently and apply the grants with the migration account. Connect separately as each. Confirm the reader can read public records and is denied writes and student data, the student account can manage its realm and cannot read admin data, and the admin account can query the permitted student fields and revoke by subject while being denied identity fields and digests. Use a disposable database to validate CSV, publishing, archival, rollback, dynamic discovery and backup restoration. Verify the TLS hostname and pooling from the Render network before changing the public service. [Grant template](database/account-grants.sql)
+3. Run the [SQL Editor checks](#hosted-sql-editor-checks) before connecting Render. If Starter rejects the CHECK setting, omits coordinate checks or fails a privacy or cascade test, stop.
+4. Load [the consolidated schema](database/schema.sql), followed by all [verified catalogue SQL files](database/verified/) in filename order. The consolidated schema includes migration 011. To upgrade existing data, back it up, pause writers and apply only unapplied migrations through [011](database/migrations/011_portable_scoped_grants.sql). The migration backfills session subjects from the active session table. DDL commits individually on MySQL and TiDB. Use a durable schema-owner account to create the views so their definer remains valid after credential rotation.
+5. Create fresh principals and apply [the table-specific grant template](database/account-grants.sql). When upgrading, use new usernames and retire old credentials that have access to the student base tables. Validate as each SQL principal and use a disposable dataset for CSV, publishing, archival, rollback and restore. Verify TLS hostname and pooling from the Render network before changing the public service.
 6. After the hosted checks pass, retain the existing Render URL and `VITE_API_BASE_URL=/api`. Set `CATALOG_MODE=mysql`, `DB_ENGINE=tidb`, `CATALOG_INCLUDE_SAMPLES=false`, `DB_HOST`, `DB_PORT`, `DB_NAME=career_navigator`, `DB_USER`, `DB_PASSWORD`, `DB_SSL_CA_PATH` and `DB_SSL_VERIFY_IDENTITY=true`. Use the scoped public credentials for the reader. Keep `FREE_PILOT=true`, `STUDENT_AUTH_ENABLED=false`, `LOCATION_ENABLED=false` and initially `AUTH_MODE=disabled`. Confirm health, counts and idle reconnect. [Render environment settings](infrastructure/render/README.md#runtime-settings-and-database)
 7. Configure the Cognito Lite admin pool, with required TOTP and owner-managed users. Set `AUTH_MODE=cognito`, `AUTH_ORIGIN=https://mnc-career-navigator.onrender.com`, `AUTH_STATE_KEY`, `AWS_REGION`, `ADMIN_USER_POOL_ID`, `ADMIN_CLIENT_ID`, `ADMIN_CLIENT_SECRET`, `ADMIN_DB_USER` and `ADMIN_DB_PASSWORD`. Use a private runtime credential with the scoped policy reads and verify `TRUST_PROXY_HOPS` on the actual forwarding chain. Test TOTP, role boundaries, logout, a reviewed publish and the public search and filter update. Use disposable fixture records for the hosted acceptance test. Keep student SMS and paid integrations disabled. [First administrator enrollment](AUTHENTICATION_SETUP.md#3-create-the-administrator-pool-and-your-first-super_admin)
 8. If the cutover fails, restore the verified guest configuration with `CATALOG_MODE=sample`. Retain the hosted data and backups for reconciliation. Keep recurring spending at $0.
+
+### Hosted SQL Editor checks
+
+Run these first as the schema owner, before importing `database/schema.sql` into the scratch database. Confirm the owner-reported 8.5.3 release, `CHECK` enabled and foreign keys set to `1`. If CHECKs are off, run `SET GLOBAL tidb_enable_check_constraint = ON;` and rerun the check before creating the schema. If Starter prevents enabling it, stop.
+
+```sql
+SELECT TIDB_VERSION();
+SHOW GLOBAL VARIABLES LIKE 'tidb_enable_check_constraint';
+SELECT @@GLOBAL.foreign_key_checks AS foreign_keys;
+CREATE DATABASE career_validation CHARACTER SET utf8mb4;
+USE career_validation;
+```
+
+To import the full catalogue from the repository root, set `DB_HOST`, `DB_PORT`, `DB_SSL_CA_PATH` and `MIGRATION_USER` to the values from **Connect** and your CA bundle. The command prompts for the password.
+
+```bash
+cat database/schema.sql database/verified/*.sql |
+  mysql --host="$DB_HOST" --port="$DB_PORT" --user="$MIGRATION_USER" -p \
+    --ssl-mode=VERIFY_IDENTITY --ssl-ca="$DB_SSL_CA_PATH" career_validation
+```
+
+After the schema and verified imports, inspect both views for `SQL SECURITY DEFINER` and both session cascades. The count query must return 25, 173, 50, 75 and 33 in order. Run each out-of-range update separately in a transaction, confirm it fails with a CHECK violation, then roll back.
+
+```sql
+SHOW CREATE VIEW student_admin_roster;
+SHOW CREATE VIEW catalogue_industries;
+SHOW CREATE TABLE student_session_subjects;
+SHOW CREATE TABLE student_sessions;
+SHOW CREATE TABLE company_locations;
+SELECT (SELECT COUNT(*) FROM companies),
+       (SELECT COUNT(*) FROM company_locations),
+       (SELECT COUNT(*) FROM company_locations WHERE lat IS NOT NULL AND lng IS NOT NULL),
+       (SELECT COUNT(*) FROM roles),
+       (SELECT COUNT(*) FROM learning_resources);
+SET @office_id = (SELECT MIN(id) FROM company_locations);
+START TRANSACTION;
+UPDATE company_locations SET lat=91 WHERE id=@office_id;
+ROLLBACK;
+START TRANSACTION;
+UPDATE company_locations SET lng=181 WHERE id=@office_id;
+ROLLBACK;
+```
+
+Replace `PREFIX` with the prefix from **Connect** and use independently generated passwords. Avoid saving the password-bearing query in a shared SQL worksheet. For the scratch grant file, replace `career_navigator.` with `career_validation.` and substitute the three actual usernames. Use the same template with the target schema and fresh principals for production.
+
+```sql
+CREATE USER 'PREFIX.career_public_v11'@'%' IDENTIFIED BY '<reader password>' REQUIRE SSL;
+CREATE USER 'PREFIX.career_students_v11'@'%' IDENTIFIED BY '<student password>' REQUIRE SSL;
+CREATE USER 'PREFIX.career_admin_v11'@'%' IDENTIFIED BY '<admin password>' REQUIRE SSL;
+```
+
+Open separate TLS connections as these users and execute each query individually. Every query marked `denied` must produce a database permission error. A successful empty result is a failure for those checks.
+
+```sql
+-- Public reader
+SELECT id, name FROM catalogue_industries LIMIT 1;
+SELECT id FROM student_admin_roster LIMIT 0;        -- denied
+UPDATE companies SET name=name WHERE 1=0;           -- denied
+-- Student account
+SELECT id FROM student_accounts LIMIT 0;
+SELECT digest FROM admin_sessions LIMIT 0;          -- denied
+SELECT id FROM admin_audit_log LIMIT 0;              -- denied
+-- Administrator
+SELECT id, consent_at, deleting FROM student_admin_roster LIMIT 1;
+SELECT subject FROM student_session_subjects LIMIT 1;
+SELECT provider_name FROM student_accounts LIMIT 0;               -- denied
+SELECT display_name FROM student_accounts LIMIT 0;                -- denied
+SELECT digest FROM student_sessions LIMIT 0;                      -- denied
+SELECT sealed_state FROM student_challenges LIMIT 0;               -- denied
+SELECT record_id FROM student_bookmarks LIMIT 0;                   -- denied
+DELETE FROM student_sessions WHERE 1=0;                           -- denied
+UPDATE industries SET id=id WHERE 1=0;                            -- denied
+UPDATE industry_label_revisions SET name=name WHERE 1=0;           -- denied
+```
+
+As owner on the scratch database, create a synthetic subject with two sessions and one bookmark.
+
+```sql
+INSERT INTO student_accounts(id,provider_name,consent_version,consent_at)
+VALUES ('scope-fixture','synthetic-provider','fixture',1);
+INSERT INTO student_session_subjects(subject) VALUES ('scope-fixture');
+INSERT INTO student_sessions(digest,subject,role_name,expires_at)
+VALUES (REPEAT('a',64),'scope-fixture','STUDENT',9999999999999),
+       (REPEAT('b',64),'scope-fixture','STUDENT',9999999999999);
+INSERT INTO student_bookmarks(student_id,category,record_id,saved_at)
+VALUES ('scope-fixture','companies','infosys',1);
+```
+
+As administrator, run `START TRANSACTION; DELETE FROM student_session_subjects WHERE subject='scope-fixture'; ROLLBACK;`. As owner, check the counts below return 2 and 1. Repeat the administrator transaction with `COMMIT`. The counts must become 0 and 1. Re-create the control row and one session as owner, then delete the synthetic account as the student SQL user. Verify the counts are 0 and 0, and that the subject row and roster entry have also disappeared.
+
+```sql
+SELECT COUNT(*) FROM student_sessions WHERE subject='scope-fixture';
+SELECT COUNT(*) FROM student_bookmarks WHERE student_id='scope-fixture';
+SELECT COUNT(*) FROM student_session_subjects WHERE subject='scope-fixture';
+SELECT COUNT(*) FROM student_admin_roster WHERE id='scope-fixture';
+```
+
+Use provider recovery or a TiDB-supported backup tool and restore to a disposable schema before cutover. Keep the view definers valid on restore and rerun the permission checks. Local TiDB restore used a quiesced dump because MySQL's `mysqldump --single-transaction` returned a TiDB savepoint error.

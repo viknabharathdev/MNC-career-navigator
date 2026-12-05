@@ -67,23 +67,29 @@ export async function configureAccounts(db, config = process.env) {
     }
     await Promise.all([
       studentDb?.query('SELECT id FROM student_accounts LIMIT 1'),
+      studentDb?.query('SELECT subject FROM student_session_subjects LIMIT 0'),
       adminDb.query('SELECT digest FROM admin_sessions LIMIT 1'),
-      adminDb.query('SELECT version_no FROM catalogue_revision WHERE id=1')
+      adminDb.query('SELECT version_no FROM catalogue_revision WHERE id=1'),
+      adminDb.query('SELECT id,consent_at,deleting FROM student_admin_roster LIMIT 0'),
+      adminDb.query('SELECT subject FROM student_session_subjects LIMIT 0')
     ]);
-    if (db.engine === 'tidb') {
-      await adminDb.query('SELECT id,consent_at,deleting FROM student_accounts LIMIT 0');
-      await adminDb.query('SELECT subject FROM student_sessions LIMIT 0');
-      const privateReads = await Promise.allSettled([
-        adminDb.query('SELECT provider_name FROM student_accounts LIMIT 0'),
-        adminDb.query('SELECT display_name FROM student_accounts LIMIT 0'),
-        adminDb.query('SELECT digest FROM student_sessions LIMIT 0'),
-        adminDb.query('SELECT sealed_state FROM student_challenges LIMIT 0'),
-        adminDb.query('SELECT record_id FROM student_bookmarks LIMIT 0')
-      ]);
-      if (privateReads.some(result => result.status !== 'rejected' ||
-          !['ER_COLUMNACCESS_DENIED_ERROR', 'ER_TABLEACCESS_DENIED_ERROR'].includes(result.reason.code))) {
-        throw new Error('TiDB administrator credentials must be denied access to student identity and session secrets.');
-      }
+    const restricted = await Promise.allSettled([
+      adminDb.query('SELECT id FROM student_accounts LIMIT 0'),
+      adminDb.query('SELECT provider_name FROM student_accounts LIMIT 0'),
+      adminDb.query('SELECT display_name FROM student_accounts LIMIT 0'),
+      adminDb.query('SELECT subject FROM student_sessions LIMIT 0'),
+      adminDb.query('SELECT digest FROM student_sessions LIMIT 0'),
+      adminDb.query('SELECT sealed_state FROM student_challenges LIMIT 0'),
+      adminDb.query('SELECT record_id FROM student_bookmarks LIMIT 0'),
+      adminDb.query('DELETE FROM student_sessions WHERE 1=0')
+    ]);
+    if (restricted.some(result => {
+      if (result.status !== 'rejected') return true;
+      const { code, errno } = result.reason;
+      return code !== 'ER_COLUMNACCESS_DENIED_ERROR' && code !== 'ER_TABLEACCESS_DENIED_ERROR' &&
+        !(db.engine === 'tidb' && errno === 8121);
+    })) {
+      throw new Error('Administrator credentials must use the roster and revocation grants from migration 011.');
     }
   } catch (error) {
     await Promise.allSettled(stores.map(store => store.close()));

@@ -165,7 +165,9 @@ test('bookmarks are scoped to the student and account deletion cascades', async 
   assert.deepEqual((await call('/account/bookmarks', 'GET', null, other.cookie)).value, []);
   assert.equal((await call('/account/profile', 'DELETE', { confirmation: 'DELETE' }, student.cookie)).status, 200);
   assert.equal((await db.query('SELECT COUNT(*) AS count FROM student_bookmarks'))[0].count, 0);
+  assert.equal((await db.query('SELECT subject FROM student_session_subjects WHERE subject=?', [student.value.id])).length, 0);
   assert.equal((await call('/account/bookmarks', 'GET', null, student.cookie)).status, 401);
+  assert.equal((await call('/account/session', 'GET', null, other.cookie)).value.student.id, other.value.id);
 });
 
 test('administrator authentication requires the separate MFA challenge', async t => {
@@ -392,10 +394,14 @@ test('reviewed writes reach company, nearby, role and assistant APIs with citati
   const duplicateRole = { ...role, record:{ ...role.record, id:'fixture-duplicate-role' } };
   assert.equal((await publish(call, cookie, await createDraft(call, cookie, [duplicateRole]))).status, 409);
   const revised = { ...company, record: { ...company.record, description: 'Edited and published.' } };
-  const firstEdit = await createDraft(call, cookie, [revised], 'First edit');
+  const renameIndustry = { ...industry, record: { ...industry.record, name: 'Renamed Fixture Industry' } };
+  const reuseLabel = { ...industry, record: { ...industry.record, id: 'fixture-other-industry' } };
+  const firstEdit = await createDraft(call, cookie, [revised, renameIndustry, reuseLabel], 'First edit');
   const staleEdit = await createDraft(call, cookie, [revised], 'Stale edit');
   assert.equal((await publish(call, cookie, firstEdit)).status, 200);
   assert.equal((await call('/companies/fixture-bento')).value.description, 'Edited and published.');
+  assert.equal((await call('/companies/fixture-bento')).value.industry, 'Renamed Fixture Industry');
+  assert.ok((await call('/filters?country=India')).value.industries.includes('Renamed Fixture Industry'));
   assert.equal((await publish(call, cookie, staleEdit)).status, 409);
   const archived = await createDraft(call, cookie, [{ entity:'companies',operation:'archive',record:{id:'fixture-bento'} }]);
   assert.equal((await publish(call, cookie, archived)).status, 200);
@@ -431,15 +437,20 @@ test('bulk import detects duplicates and relationship failures do not partially 
   assert.equal((await call('/companies/fixture-bento')).status, 404);
 });
 
-test('salaries require verified office role evidence, and super administrators can revoke a student session', async t => {
+test('salaries require verified office role evidence, and super administrators can revoke student sessions', async t => {
   const { call, signup } = await setup(t);
   const cookie = await administrator(call);
   const student = await signup();
+  const login = await call('/account/start', 'POST', { phone: start.phone, intent: 'login' });
+  const secondSession = await call('/account/verify', 'POST', { challenge: login.value.challenge, code: '123456' });
+  assert.equal(secondSession.value.id, student.value.id);
+  assert.equal((await call('/account/session', 'GET', null, student.cookie)).value.student.id, student.value.id);
   const rows = await call('/admin/users', 'GET', null, cookie);
   assert.equal(rows.value[0].id, student.value.id);
   assert.equal(rows.value[0].provider_name, undefined);
   assert.equal((await call('/admin/users/' + student.value.id + '/revoke', 'POST', {}, cookie)).status, 200);
   assert.equal((await call('/account/session', 'GET', null, student.cookie)).value.student, null);
+  assert.equal((await call('/account/session', 'GET', null, secondSession.cookie)).value.student, null);
   const salary = { entity:'salaries', operation:'save', record:{ id:'fixture-salary', company_id:'infosys',
     role_id:'infosys-ceo', location_id:'infosys-bengaluru-hq', min_amount:10, max_amount:12, currency:'INR',
     unit:'LPA', experience:'20 years', source_id:'fixture-official', evidence_kind:'employer-published' } };

@@ -97,19 +97,31 @@ export function accountSecurity(db, realm, { key, origin, now = Date.now }) {
     const value = readCookie(req, cookieName);
     return value && validToken.test(value) ? digest(value) : null;
   };
-  async function revoke(req) {
+  async function revoke(req, store = db) {
     const value = sessionDigest(req);
-    if (value) await db.query(`DELETE FROM ${sessions} WHERE digest=?`, [value]);
+    if (value) await store.query(`DELETE FROM ${sessions} WHERE digest=?`, [value]);
   }
   async function logout(req, res) {
     await revoke(req);
     res.clearCookie(cookieName, cookie);
   }
   async function login(req, res, identity) {
-    await revoke(req);
     const value = token();
-    await db.query(`INSERT INTO ${sessions} (digest,subject,role_name,expires_at) VALUES (?,?,?,?)`,
-      [digest(value), identity.sub, identity.role, now() + sessionLifetime]);
+    const save = async store => {
+      await revoke(req, store);
+      await store.query(`INSERT INTO ${sessions} (digest,subject,role_name,expires_at) VALUES (?,?,?,?)`,
+        [digest(value), identity.sub, identity.role, now() + sessionLifetime]);
+    };
+    if (realm === 'student') {
+      await db.transaction(async store => {
+        const [account] = await store.query('SELECT deleting FROM student_accounts WHERE id=? FOR UPDATE', [identity.sub]);
+        if (!account || account.deleting) throw new RequestError(401, 'Student account is unavailable.');
+        await store.query('INSERT IGNORE INTO student_session_subjects (subject) VALUES (?)', [identity.sub]);
+        await save(store);
+      });
+    } else {
+      await save(db);
+    }
     res.cookie(cookieName, value, { ...cookie, maxAge: sessionLifetime });
   }
   async function session(req) {

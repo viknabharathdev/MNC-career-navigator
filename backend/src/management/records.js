@@ -37,7 +37,7 @@ const logoPng = z.string().max(21848).refine(encoded => {
 
 export const entities = {
   industries: {
-    table: 'industries', label: 'name',
+    table: 'catalogue_industries', label: 'name',
     input: z.strictObject({ id: recordId, name: word(160) }), physical: ['name']
   },
   sources: {
@@ -239,6 +239,14 @@ export async function applyEntry(db, entry) {
   if (operation === 'archive') {
     if (!existing || existing.data_status === 'archived') throw conflict('Select an active company to archive.');
     await db.query("UPDATE companies SET data_status='archived' WHERE id=?", [record.id]);
+    return;
+  }
+  if (entity === 'industries') {
+    const [duplicate] = await db.query('SELECT id FROM catalogue_industries WHERE LOWER(name)=LOWER(?) AND id<>?', [record.name, record.id]);
+    if (duplicate) throw conflict('An industry with this name already exists.');
+    if (!existing) await db.query('INSERT INTO industries (id) VALUES (?)', [record.id]);
+    await db.query(`INSERT INTO industry_label_revisions (industry_id,version_no,name)
+      SELECT ?,version_no+1,? FROM catalogue_revision WHERE id=1`, [record.id, record.name]);
     return;
   }
   const model = entities[entity];

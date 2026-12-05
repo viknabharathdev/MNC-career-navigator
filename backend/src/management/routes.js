@@ -118,7 +118,7 @@ export function managementRoutes({ db, origin, requireAdmin, readCatalog }) {
   router.get('/dashboard', async (_req, res) => {
     const [catalog, changes, students] = await Promise.all([
       readCatalog(), db.query('SELECT status_name,COUNT(*) AS total FROM catalogue_changes GROUP BY status_name'),
-      db.query('SELECT COUNT(id) AS total FROM student_accounts WHERE deleting=0')
+      db.query('SELECT COUNT(id) AS total FROM student_admin_roster WHERE deleting=0')
     ]);
     const companies = catalog.companies.filter(row => row.status === 'verified');
     const offices = companies.flatMap(row => row.locations).filter(row => row.status === 'verified');
@@ -128,7 +128,7 @@ export function managementRoutes({ db, origin, requireAdmin, readCatalog }) {
       changes: Object.fromEntries(changes.map(row => [row.status_name, Number(row.total)])) });
   });
   router.get('/references', async (_req, res) => {
-    const refs = await Promise.all(['industries','departments'].map(table => db.query(`SELECT id,name FROM ${table} ORDER BY name`)));
+    const refs = await Promise.all(['catalogue_industries','departments'].map(table => db.query(`SELECT id,name FROM ${table} ORDER BY name`)));
     res.json({ industries: refs[0], departments: refs[1] });
   });
   router.get('/records/:entity', async (req, res) => {
@@ -238,16 +238,16 @@ export function managementRoutes({ db, origin, requireAdmin, readCatalog }) {
 
   router.get('/users', async (req, res) => {
     assertOperator(req);
-    const rows = await db.query('SELECT id,consent_at,deleting FROM student_accounts ORDER BY consent_at DESC LIMIT 100');
+    const rows = await db.query('SELECT id,consent_at,deleting FROM student_admin_roster ORDER BY consent_at DESC LIMIT 100');
     res.json(rows);
   });
   router.post('/users/:id/revoke', async (req, res) => {
     assertOperator(req);
     const id = parse(z.string().regex(/^[\w-]{1,100}$/), req.params.id);
     await db.transaction(async tx => {
-      const [row] = await tx.query('SELECT id FROM student_accounts WHERE id=?', [id]);
+      const [row] = await tx.query('SELECT id FROM student_admin_roster WHERE id=?', [id]);
       if (!row) throw missing('Student account not found.');
-      await tx.query('DELETE FROM student_sessions WHERE subject=?', [id]);
+      await tx.query('DELETE FROM student_session_subjects WHERE subject=?', [id]);
       await recordAudit(tx, req.admin, 'student_sessions_revoked', id);
     });
     res.json({ ok: true });
