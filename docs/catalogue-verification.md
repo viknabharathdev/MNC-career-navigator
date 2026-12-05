@@ -57,3 +57,8 @@ The Infosys CFO and CHRO profiles establish responsibilities. The closed TCS Tal
 ## Career postings and compensation dates
 
 Employer postings are reviewed examples of responsibilities and qualifications. A named city describes the employer’s stated work location and cannot establish a particular office assignment. Use an independently sourced office association when the source identifies the exact office. Save compensation publication dates when supplied by the source. The verification date records when the catalogue checked that source.
+
+
+## World Trade Center Kochi
+
+Accenture publishes units 603 and 604 in the complex without identifying a tower. The property developer confirms the two operating towers, and the two OpenStreetMap footprints identify them individually. The Infopark search did not corroborate a tenant-to-tower assignment. [Accenture office directory](https://www.accenture.com/en/about/location) · [Brigade project](https://www.brigadegroup.com/commercial/projects/kochi/world-trade-center) · [Tower A footprint](https://www.openstreetmap.org/way/1095581944) · [Tower B footprint](https://www.openstreetmap.org/way/1095581943) · [Infopark directory](https://infopark.in/companies?search=Accenture)

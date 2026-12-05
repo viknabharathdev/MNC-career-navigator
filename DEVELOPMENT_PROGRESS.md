@@ -19,7 +19,7 @@ Geographical accuracy and career data enrichment. The company, office-address, 5
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
-- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Twenty-nine offices have sourced map points. The default MySQL catalogue excludes demonstration data.
+- The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Forty-seven offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
 - The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 52 career roles across eight companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
@@ -27,13 +27,13 @@ Geographical accuracy and career data enrichment. The company, office-address, 5
 
 ## Pending tasks
 
-- Verify 21 additional exact office pins to reach 50. Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
+- Verify three additional exact office pins to reach 50. Broaden career coverage using more employers and prioritise Indian job-location and compensation evidence.
 - Match published office addresses to precise map features before adding pins. Source role requirements and compensation at the role, company and office scope.
 - Validate the optional AWS integrations in an approved account following the deployment guide.
 
 ## Exact next development step
 
-Request or find an employer or Tenkasi district property document that ties the Silaraipuravu Village campus at PIN 627814 to a survey number or named footprint. Resolve that match before storing the Zoho point. Continue with a tower-level directory for World Trade Center Kochi and the four published Infosys addresses, and seek dated compensation with explicit Indian role and location scope.
+Find a tenant directory, lease disclosure, or office contact page that explicitly ties Accenture’s Units 603 and 604 to Tower A or Tower B at World Trade Center Kochi. The tower footprints are independently identified. After confirming the tenant connection, attach the matching tower source to the existing office record and test nearby discovery. Continue with the Zoho Tenkasi survey-number match and four pending Infosys offices as evidence becomes available.
 
 ## Completed after recovery
 
@@ -163,3 +163,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Added the AWS setup checklist as an operator-run staging workflow. Checked runtime variables, the Amplify build, TLS settings, role permissions and the optional service adapters against repository code. AWS staging tests are pending approved credentials and infrastructure.
 - Location lookup now has a per-client request limit. Verified salary empty states explain the office evidence requirement and provide educational definitions for LPA, CTC and take-home pay.
 - Passed 21 tests and the production build.
+
+
+### Recovered map batch
+
+- Resumed from commit `2d89129` and the uncommitted SQL. Batch 018 adds 18 corroborated pins, including Pacifica Tech Park in Chennai, Platina in Mumbai and One Horizon Center in Gurugram. The verified list has 47 pins, with 173 addresses.
+- Brigade's project page confirms two operating WTC Kochi towers. OpenStreetMap identifies each building separately. The office source lists Accenture's units 603 and 604, and the public tenant searches did not identify their tower. The existing address remains in regional discovery without a pin. Tenkasi district search and the ACE developer page did not provide the precise evidence required for Zoho Tenkasi or the pending Infosys addresses.
+- Passed API proximity regression checks, the production build and both MySQL 8.4 import paths. Checked verified-only directory and role access over a read-only TLS connection.

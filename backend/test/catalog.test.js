@@ -360,3 +360,15 @@ test('location search throttles repeat requests and leaves directory browsing av
   assert.ok(response.headers.has('ratelimit'));
   assert.equal((await get('health')).status, 'ok');
 });
+
+test('address-matched office points preserve proximity and the unassigned Kochi record', async () => {
+  const nearby = await get('companies?mode=nearby&lat=28.451621&lng=77.097142&radius=25&status=verified');
+  const office = nearby.flatMap(company => company.locations).find(item => item.id === 'oracle-verified-gurugram');
+  assert.ok(office.distanceKm < 0.001);
+  assert.match(office.coordinateSource.url, /267251481$/);
+  const { locations } = await get('companies/accenture');
+  const kochi = locations.find(item => item.id === 'accenture-verified-kochi');
+  assert.match(kochi.address, /Units 603 and 604/);
+  assert.equal(kochi.lat, null);
+  assert.equal(kochi.coordinateSource, undefined);
+});
