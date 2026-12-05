@@ -185,3 +185,10 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Batch 020 matches Freshworks in Boston, Intel's Santa Clara headquarters, and TCS investor relations in Mumbai to three independently identified building footprints. The verified catalogue has 50 pins for 173 official addresses.
 - One focused follow-up did not corroborate Accenture's World Trade Center Kochi tower, Zoho's Tenkasi site, or the four pending Infosys locations. Their published addresses remain available in regional discovery.
 - Passed 24 tests, the production build, both MySQL 8.4 import paths, and the production catalogue API over a read-only TLS connection.
+
+### Final guidance, browser workflow and security
+
+- Reviewed the 75 verified role records and their sources, including fresher qualifications, published experience, executive descriptions, skill links, and missing progression. All 33 verified learning destinations responded. Added salary terms for CTC, LPA, gross and take-home pay, and a direct résumé recommendation on the role page.
+- Fixed stale manual location results. The browser journey now checks granted and denied device permission, stale lookup, nearby radius and map controls, India and worldwide filters, retry and empty states, role and learning navigation, assistant citations, ATS guidance, the Overleaf starter, and theme persistence. The starter compiled and produced selectable PDF text.
+- Preserved the Bento layout and palette. Re-encoded the home atlas losslessly, reducing it from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily.
+- Enabling database hostname verification now requires a CA path. Local MySQL accepted a read-only TLS connection and rejected a certificate whose hostname did not match. The 25-test suite, AWS adapter fixtures, both MySQL import paths, production build and production/development dependency audits passed.

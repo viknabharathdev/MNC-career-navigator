@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Building2, ChevronRight, Compass, Globe2, LayoutGrid, Map, MapPin, Navigation, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import CompanyMap from '../components/CompanyMap';
 import CompanyCard from '../components/explorer/CompanyCard';
+import SalaryTerms from '../components/SalaryTerms';
 import LocationSelector from '../components/explorer/LocationSelector';
 import FilterPanel, { filterKeys } from '../components/explorer/FilterPanel';
 import SearchBar from '../components/explorer/SearchBar';
@@ -77,11 +78,9 @@ export default function Explore() {
     <section className="ex-refine" aria-label="Company search and filters">
       <div className="ex-tools"><SearchBar key={mode} query={search} onSubmit={value => changeParam('q',value)}/><button className={'ex-ghost ' + (expanded ? 'ex-selected' : '')} aria-expanded={expanded} aria-controls="explorer-filters" onClick={() => setExpanded(!expanded)}><SlidersHorizontal size={17}/>Filters{active.length > 0 && <span className="ex-count">{active.length}</span>}</button></div>
       {expanded && (filterMeta.error ? <p className="ex-message" role="alert">Filters could not be loaded. <button className="ex-inline-link" onClick={() => setRetry(v => v+1)}>Retry</button></p> : filterMeta.loading ? <p className="ex-message">Loading filters…</p> : <FilterPanel filters={filterMeta.data || {}} values={params} mode={mode} onChange={changeParam}/>)}
-      {(expanded || params.has('salary')) && mode !== 'global' && <details className="ex-subtle">
-        <summary>How salary filters work</summary>
-        <p>LPA means lakh rupees per year. CTC is the employer’s total annual cost, which can include variable pay and benefits. Your monthly take-home pay can differ.</p>
+      {(expanded || params.has('salary')) && mode !== 'global' && <SalaryTerms className="ex-subtle" summary="How salary filters work">
         <p>Salary filters match office-specific records. Open a career role to see any published national programme compensation.</p>
-      </details>}
+      </SalaryTerms>}
       {mode === 'india' && <div className="ex-quick"><span>Popular hubs</span>{hubs.map(hub => <button key={hub} className={params.get('city') === hub ? 'ex-selected' : undefined} aria-pressed={params.get('city') === hub} onClick={() => changeParam('city',params.get('city') === hub ? '' : hub)}>{hub}</button>)}</div>}
       {mode === 'nearby' && <div className="ex-quick"><span>Search radius</span>{radii.map(r => <button className={r === radius ? 'ex-selected' : undefined} key={r} aria-pressed={radius === r} onClick={() => changeParam('radius',r)}>{r} km</button>)}</div>}
       {(visibleFilters.length > 0 || search) && <div className="ex-quick ex-active">{search && <button onClick={() => changeParam('q','')} aria-label={'Remove search for ' + search}>{search}<X size={13}/></button>}{visibleFilters.map(key => <button key={key} onClick={() => changeParam(key,'')} aria-label={'Remove ' + key + ' filter: ' + params.get(key)}>{params.get(key)}<X size={13}/></button>)}<button className="ex-inline-link" onClick={resetFilters}>Clear all</button></div>}

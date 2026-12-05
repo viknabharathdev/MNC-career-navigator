@@ -9,7 +9,7 @@ function WorldAtlas() {
   return <div className="world-atlas" aria-label="Illustrated world atlas connecting San Francisco, London, Bengaluru and Tokyo" role="img">
     <div className="atlas-latitudes" aria-hidden="true"/>
     <div className="atlas-north" aria-hidden="true"><span>N</span><Navigation2 size={20}/></div>
-    <div className="map-sheet"><img src="/art/world-atlas.png" alt="" fetchPriority="high"/>
+    <div className="map-sheet"><img src="/art/world-atlas.webp" alt="" fetchPriority="high"/>
       {['San Francisco','London','Bengaluru','Tokyo'].map((city,i)=><span key={city} className={'map-label city-'+i}>{city}</span>)}
     </div>
     <div className="atlas-caption"><Crosshair size={13}/>World atlas <i/> Office locations</div>
@@ -42,7 +42,7 @@ function HomeExplorers() {
     <div className="section-top"><div className="section-prefix"><Compass size={14}/>Company explorers</div>
       <div className="section-title-row"><h2 id="explorers-heading">Where will you explore?</h2><p>Three ways to discover your next possibility.</p></div></div>
     <BentoGrid className="explorer-tiles">{explorers.map(({to,title,art,scope,description,icon:Icon})=><BentoCard as={Link} to={to} key={to} className={'explorer-tile tile-'+art}>
-      <div className="tile-visual"><div className="art-grid"/><span className="scope-pill"><Icon size={12}/>{scope}</span><img alt="" src={'/art/'+art+'.png'}/></div>
+      <div className="tile-visual"><div className="art-grid"/><span className="scope-pill"><Icon size={12}/>{scope}</span><img alt="" loading="lazy" src={'/art/'+art+'.png'}/></div>
       <div className="tile-copy"><div className="tile-title"><h3>{title}</h3><span><ArrowUpRight size={18}/></span></div><p>{description}</p></div>
     </BentoCard>)}</BentoGrid>
   </section>;

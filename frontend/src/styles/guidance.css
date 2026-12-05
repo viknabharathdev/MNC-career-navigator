@@ -100,6 +100,8 @@
 .guide-checklist li,.role-path li { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-size: .91rem; line-height: 1.6; }
 .guide-checklist svg { flex: none; margin-top: 3px; color: color-mix(in srgb,var(--emerald) 80%,var(--ink)); }
 .salary-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(165px,100%),1fr)); }
+.guide-salary-terms { margin-top: var(--space-4); }
+.guide-salary-terms summary { color: var(--primary); cursor: pointer; }
 .salary-item { background: var(--bg); padding: 14px; border-radius: 12px; }
 .salary-item p,.salary-item small,.guide-company-list p { font-size: .79rem; color: var(--muted); }
 .salary-item strong { display: block; font-size: 1.35rem; letter-spacing: -.05em; margin: 5px 0; }

@@ -11,6 +11,13 @@ export default function LocationSelector({ origin, onChange }) {
   const [busy, setBusy] = useState('');
   const request = useRef(0);
   useEffect(() => () => { request.current++; }, []);
+  const updateTerm = event => {
+    request.current++;
+    setTerm(event.target.value);
+    setResults(null);
+    setError('');
+    setBusy('');
+  };
   const select = value => {
     request.current++; onChange(value); setEditing(false); setError(''); setBusy(''); setTerm(''); setResults(null);
   };
@@ -45,7 +52,7 @@ export default function LocationSelector({ origin, onChange }) {
       {editing && origin && <button className="ex-icon-button ex-location-change" aria-label="Cancel location change" onClick={() => { request.current++; setEditing(false); setError(''); setResults(null); setBusy(''); }}><X size={18}/></button>}
     </div>
     {editing && <div className="ex-location-body"><div className="ex-locate-methods"><button onClick={locate} className="ex-ghost" disabled={busy === 'device'}><Crosshair size={17}/>{busy === 'device' ? 'Locating…' : 'Use device location'}</button><span>or</span>
-      <form onSubmit={search} className="ex-location-search"><Search size={17}/><input maxLength={120} aria-label="City, district, state or PIN code" value={term} onChange={e => { setTerm(e.target.value); setResults(null); }} placeholder="City, district, state or PIN code" required/><button type="submit" aria-label="Find location" disabled={busy === 'search'}><ArrowRight size={17}/></button></form></div>
+      <form onSubmit={search} className="ex-location-search"><Search size={17}/><input maxLength={120} aria-label="City, district, state or PIN code" value={term} onChange={updateTerm} placeholder="City, district, state or PIN code" required/><button type="submit" aria-label="Find location" disabled={busy === 'search'}><ArrowRight size={17}/></button></form></div>
       <div aria-live="polite">{error && <p className="ex-message">{error}</p>}{busy === 'search' && <p className="ex-message">Finding places…</p>}{results?.length === 0 && <p className="ex-message">No matching places in the location directory. Try a larger city or use device location.</p>}</div>
       {results?.length > 0 && <ul className="ex-place-list">{results.map((place, i) => <li key={[place.lat,place.lng,i].join(',')}><button onClick={() => select({ label: place.name || place.city, lat: Number(place.lat), lng: Number(place.lng) })}><MapPin size={16}/><span><strong>{place.name || place.city}</strong><small>{unique([place.district,place.state,place.postalCode,place.country,place.attribution]).join(', ')}</small></span><ArrowRight size={16}/></button></li>)}</ul>}
       {origin && <button className="ex-inline-link" onClick={() => { request.current++; onChange(null); setTerm(''); setResults(null); setError(''); setBusy(''); }}>Clear saved starting point</button>}

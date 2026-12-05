@@ -68,3 +68,18 @@ test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', asyn
     await Promise.all(closed);
   }
 });
+
+test('MySQL rejects identity verification without a CA certificate', async () => {
+  const previousCa = process.env.DB_SSL_CA_PATH;
+  const previousIdentity = process.env.DB_SSL_VERIFY_IDENTITY;
+  try {
+    delete process.env.DB_SSL_CA_PATH;
+    process.env.DB_SSL_VERIFY_IDENTITY = 'true';
+    await assert.rejects(connectDatabase('mysql'), /DB_SSL_CA_PATH is required/);
+  } finally {
+    if (previousCa === undefined) delete process.env.DB_SSL_CA_PATH;
+    else process.env.DB_SSL_CA_PATH = previousCa;
+    if (previousIdentity === undefined) delete process.env.DB_SSL_VERIFY_IDENTITY;
+    else process.env.DB_SSL_VERIFY_IDENTITY = previousIdentity;
+  }
+});

@@ -20,6 +20,9 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     };
   }
   if (mode !== 'mysql') throw new Error('CATALOG_MODE must be sample or mysql.');
+  const caPath = process.env.DB_SSL_CA_PATH;
+  const verifyIdentity = process.env.DB_SSL_VERIFY_IDENTITY === 'true';
+  if (verifyIdentity && !caPath) throw new Error('DB_SSL_CA_PATH is required when DB_SSL_VERIFY_IDENTITY=true.');
   const { default: mysql } = await import('mysql2/promise');
   let secret = {};
   if (process.env.DB_SECRET_ARN) {
@@ -30,11 +33,11 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
       secret = JSON.parse(result.SecretString);
     } finally { client.destroy(); }
   }
-  const ssl = process.env.DB_SSL_CA_PATH
+  const ssl = caPath
     ? {
-      ca: await readFile(process.env.DB_SSL_CA_PATH, 'utf8'),
+      ca: await readFile(caPath, 'utf8'),
       rejectUnauthorized: true,
-      verifyIdentity: process.env.DB_SSL_VERIFY_IDENTITY === 'true'
+      verifyIdentity
     }
     : undefined;
   const pool = mysql.createPool({
