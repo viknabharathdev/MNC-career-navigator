@@ -28,7 +28,7 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 
 | Check | Result |
 | --- | --- |
-| Automated tests and production build | 53 tests passed. The 28-test account, Cognito and cloud subset passed separately. Vite built successfully. |
+| Automated tests and production build | 55 tests passed, with zero failures or skips. The production Vite build passed. |
 | MySQL 8.4 | Clean-schema and baseline-migration imports passed. Verified discovery, source provenance, role and salary scope, and assistant citations passed through the production API using a read-only TLS account. The connection rejected a mismatched certificate hostname. |
 | Browser workflow | Chromium passed device location allow and deny, manual location, stale search and retry, default and alternative radii, maps, India and worldwide filters, role and skill navigation, learning links, assistant citations, ATS, the Overleaf download and theme persistence. |
 | Visual and accessibility review | Captured ten routes across desktop and mobile in both themes and tablet in light mode. Reviewed the reference palette, typography, Bento proportions, spacing, navigation and controls. No horizontal overflow was found. Axe found no WCAG A/AA violations in the 30 automated desktop and mobile checks. |
@@ -41,6 +41,18 @@ Of the 75 role records, 52 contain experience evidence, 46 contain education evi
 The landing atlas uses lossless WebP with the same pixels, reducing that asset from 348,217 to 148,660 bytes. Below-fold explorer artwork loads lazily. Browser layout and compatibility checks used Chromium. Firefox, Safari and real mobile devices remain outside this validation.
 
 The staging review rechecked the production guest API, both MySQL 8.4.13 import paths, role grants, failed-publication rollback, desktop and mobile public routes, mobile fixture student flows and desktop fixture admin publishing. Its 16 Axe scans covered six public routes and two account entry routes at each viewport and found no violations. [Development progress](DEVELOPMENT_PROGRESS.md#pre-deployment-security-and-staging-review)
+
+### Final pre-deployment checks · 5 December 2026
+
+| Area | Result |
+| --- | --- |
+| Build and backend | Clean dependency install, backend syntax, production build, production-mode guest API and health check passed. |
+| Catalogue and database | Fresh-schema and migrations 001–009 imports on disposable MySQL 8.4.13 each contained exactly 25 companies, 173 addresses, 50 map pins, 75 roles and 33 learning resources. TLS hostname verification, pooled connections, scoped account and column permissions, foreign keys and coordinate checks passed. |
+| Authentication and publishing | Disabled student routes and guest access passed in pilot mode. Administrator password/TOTP and secure session behavior passed with mocked Cognito. Fixture tests covered student signup, bookmarks and deletion, admin role boundaries, CSV publishing and audit records. A failed MySQL publish rolled back its source insert and left the revision and publish audit unchanged. |
+| Desktop, mobile and accessibility | Chromium passed guest browsing, search, state filtering, map switching and disabled-account deep links at desktop and mobile sizes. The mobile student fixture and desktop admin publishing journeys passed. Axe reported zero WCAG A/AA violations across 28 page scans. |
+| Secret exposure | Synthetic backend secrets were absent from the generated frontend, tracked files returned no known credential-pattern matches in the targeted scan, and the production dependency audit reported zero known vulnerabilities. |
+
+No local check failed or was skipped. Hosted Render, production MySQL and live Cognito checks remain blocked pending approved deployment resources. Paid SMS and other paid integration calls were intentionally excluded. Firefox, Safari and physical devices were outside the Chromium validation. [GitHub CI and draft PR](https://github.com/viknabharathdev/MNC-career-navigator/pull/1)
 
 ## Security review
 

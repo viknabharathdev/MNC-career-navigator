@@ -68,6 +68,12 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - All 55 tests and the production build passed. Local MySQL over TLS served the free-pilot health check, catalogue lookup and assistant fallback. The student SMS endpoint returned 404 and a conflicting Bedrock setting failed startup.
 - The cohort estimates require 1.4, 3, 5 and 21 GB of monthly Render outbound traffic for 100, 500, 1,000 and 5,000 students respectively under the guide's assumptions. All are conditional on the verified limits and approved zero-cost database route. No providers were provisioned.
 
+### Final pre-deployment validation
+
+- Revalidated the local Render and free-pilot commits on top of GitHub checkpoint `3efd2c7`. A clean dependency install, all 55 automated tests, backend syntax checks and the production build passed. A targeted tracked-file scan and synthetic-secret build check passed. Production dependency audit reported zero known vulnerabilities.
+- MySQL 8.4.13 fresh and migrated imports matched the verified baseline of 25 companies, 173 addresses, 50 map pins, 75 roles and 33 learning resources. Scoped permissions, DNS-verified TLS, pool reuse, admin publication and failed-batch rollback passed on disposable database copies. Verified source records were preserved.
+- Desktop and mobile Chromium passed guest, search, filters and disabled student flows. Local fixtures exercised student signup and deletion, administrator TOTP, authorization and CSV publication. Twenty-eight Axe page scans found no violations. Live Render, hosted MySQL and Cognito checks remain pending approved resources. [Final readiness results](PROJECT_READINESS.md#final-pre-deployment-checks--5-december-2026)
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
