@@ -95,7 +95,33 @@ test('roles and salary filters stay linked to the same company office', async ()
       s.locationId === office.id && s.currency === 'INR' && s.max >= 8 && s.min < 12)));
   }
   assert.deepEqual(await get('companies?mode=india&city=unknown'), []);
-  assert.equal((await get('filters')).states.length, 36);
+  const metadata = await get('filters?country=India&state=Karnataka');
+  const companies = await get('companies?country=India&state=Karnataka');
+  assert.deepEqual(new Set(metadata.cities), new Set(companies.flatMap(company => company.locations.map(office => office.city))));
+  assert.ok(metadata.salaries.includes('8-12'));
+});
+
+test('company pages preserve totals and map responses include only mapped offices', async t => {
+  const pagedServer = createApp({ db }).listen(0, '127.0.0.1');
+  await once(pagedServer, 'listening');
+  t.after(() => new Promise(resolve => pagedServer.close(resolve)));
+  const get = async (path, status = 200) => {
+    const response = await fetch(`http://127.0.0.1:${pagedServer.address().port}/api/${path}`);
+    assert.equal(response.status, status, path);
+    return response.json();
+  };
+  const all = await get('companies');
+  const first = await get('companies?page=1');
+  const last = await get('companies?page=999');
+  assert.equal(first.total, all.length);
+  assert.equal(first.companies.length, 24);
+  assert.equal(last.page, Math.ceil(all.length / 24));
+  assert.ok(last.companies.every(company => !first.companies.some(row => row.id === company.id)));
+  assert.equal((await get('companies?page=0', 400)).error, 'Invalid page.');
+  const map = await get('companies?view=map');
+  assert.equal(map.total, all.length);
+  assert.equal(map.offices.length, all.flatMap(company => company.locations).filter(office => office.lat != null).length);
+  assert.ok(map.offices.every(office => office.companyId && !('roles' in office)));
 });
 
 test('company and role records, learning links, and sample location lookup', async () => {

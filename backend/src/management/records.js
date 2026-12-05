@@ -27,8 +27,19 @@ const ids = z.array(recordId).max(60).default([]);
 const namedReference = z.strictObject({ company_id: recordId, source_id: recordId });
 const officeReference = namedReference.extend({ location_id: recordId });
 const detailType = z.enum(['responsibilities', 'softSkills', 'certifications', 'postingPlace', 'publishedAt']);
+const logoPng = z.string().max(21848).refine(encoded => {
+  const bytes = Buffer.from(encoded, 'base64');
+  return bytes.length >= 45 && bytes.length <= 16384 && bytes.toString('base64') === encoded &&
+    bytes.subarray(0, 16).equals(Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')) &&
+    [bytes.readUInt32BE(16), bytes.readUInt32BE(20)].every(dimension => dimension >= 1 && dimension <= 256) &&
+    bytes.subarray(-12).equals(Buffer.from('0000000049454e44ae426082', 'hex'));
+}, 'Use a PNG logo up to 256 × 256 pixels and 16 KiB.').nullish();
 
 export const entities = {
+  industries: {
+    table: 'industries', label: 'name',
+    input: z.strictObject({ id: recordId, name: word(160) }), physical: ['name']
+  },
   sources: {
     table: 'data_sources', label: 'label',
     input: z.strictObject({ id: recordId, label: word(200), url: https, verified_at: isoDate }),
@@ -37,10 +48,11 @@ export const entities = {
   companies: {
     table: 'companies', label: 'name',
     input: z.strictObject({ id: recordId, name: word(160), description: word(12000), industry_id: recordId,
-      classification: z.enum(['Product-based','Service-based','Hybrid']), founded: optionalNumber(1, new Date().getFullYear()),
+      classification: word(40), founded: optionalNumber(1, new Date().getFullYear()),
       headquarters: optionalText(200), website: https, linkedin: https.nullish().transform(value => value ?? null),
+      logo_png: logoPng,
       sources: z.array(recordId).min(1).max(30) }),
-    physical: ['name','description','industry_id','classification','founded','headquarters','website','linkedin'],
+    physical: ['name','description','industry_id','classification','founded','headquarters','website','linkedin','logo_png'],
     verified: true, relations: ['sources']
   },
   offices: {
@@ -199,6 +211,17 @@ async function confirmEvidence(db, entity, record) {
       AND LOWER(TRIM(city))=LOWER(TRIM(?)) LIMIT 1`, [record.company_id, record.id, record.street_address, record.country, record.city]);
     if (duplicate) throw conflict(`Office address already exists as ${duplicate.id}.`);
   }
+  if (entity === 'companies') {
+    const [duplicate] = await db.query('SELECT id FROM companies WHERE id<>? AND LOWER(TRIM(name))=LOWER(TRIM(?))',
+      [record.id, record.name]);
+    if (duplicate) throw conflict(`Company name already exists as ${duplicate.id}.`);
+  }
+  if (entity === 'roles') {
+    const [duplicate] = await db.query(`SELECT id FROM roles WHERE id<>? AND department_id=? AND source_id=?
+      AND LOWER(TRIM(name))=LOWER(TRIM(?)) AND LOWER(TRIM(level_name))=LOWER(TRIM(?)) LIMIT 1`,
+    [record.id, record.department_id, record.source_id, record.name, record.level_name]);
+    if (duplicate) throw conflict(`The same role and level already exist for this source as ${duplicate.id}.`);
+  }
 }
 
 export function parseEntry(input) {
@@ -223,8 +246,9 @@ export async function applyEntry(db, entry) {
     throw conflict('An existing office cannot be moved to a different company.');
   }
   await confirmEvidence(db, entity, record);
-  const fields = [...model.physical, ...(model.verified ? ['data_status'] : [])];
-  const values = [...model.physical.map(key => record[key]), ...(model.verified ? ['verified'] : [])];
+  const writable = model.physical.filter(key => record[key] !== undefined);
+  const fields = [...writable, ...(model.verified ? ['data_status'] : [])];
+  const values = [...writable.map(key => record[key]), ...(model.verified ? ['verified'] : [])];
   if (existing) {
     await db.query(`UPDATE ${model.table} SET ${fields.map(key => key + '=?').join(',')} WHERE id=?`, [...values, record.id]);
   } else {

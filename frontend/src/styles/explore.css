@@ -98,6 +98,7 @@
 .ex-card-top { justify-content: space-between; }
 .ex-brand, .ex-card-open { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--tint); color: var(--primary); font-weight: 800; }
 .ex-brand { --logo-accent: var(--primary); color: var(--logo-accent); background: color-mix(in srgb, var(--logo-accent) 10%, var(--surface)); }
+.ex-brand img { width: 80%; height: 80%; object-fit: contain; }
 .ex-brand-amazon, .ex-brand-salesforce, .ex-brand-infosys { --logo-accent: color-mix(in srgb, var(--cyan) 42%, var(--ink)); }
 .ex-brand-ibm, .ex-brand-sap, .ex-brand-accenture { --logo-accent: color-mix(in srgb, var(--secondary) 64%, var(--ink)); }
 .ex-wordmark { font-size: .69rem; letter-spacing: -.06em; }

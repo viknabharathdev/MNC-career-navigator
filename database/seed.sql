@@ -31,7 +31,7 @@ INSERT INTO departments VALUES
   ('marketing', 'Marketing'),
   ('operations', 'Operations'),
   ('administration', 'Administration');
-INSERT INTO companies VALUES
+INSERT INTO companies (id, name, description, industry_id, classification, founded, headquarters, website, linkedin, data_status) VALUES
   ('microsoft', 'Microsoft', 'Microsoft builds tools for personal computing, collaboration and cloud infrastructure. Its product teams work across developer platforms, productivity applications and enterprise services.', 'technology', 'Product-based', 1975, 'Redmond, United States', 'https://www.microsoft.com', 'https://www.linkedin.com/company/microsoft/', 'sample'),
   ('google', 'Google', 'Google develops search, advertising, mobile and cloud products. Its teams span large-scale computing, product design, research and business operations.', 'technology', 'Product-based', 1998, 'Mountain View, United States', 'https://www.google.com', 'https://www.linkedin.com/company/google/', 'sample'),
   ('infosys', 'Infosys', 'Infosys helps organisations design, modernise and operate software systems. Its consulting and delivery teams work across enterprise technology and industry operations.', 'it-services', 'Service-based', 1981, 'Bengaluru, India', 'https://www.infosys.com', 'https://www.linkedin.com/company/infosys/', 'sample'),

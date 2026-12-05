@@ -8,9 +8,11 @@ const currency = [field('min_amount', 'Minimum amount', 'number'), field('max_am
   field('unit', 'Unit', 'text', false, 'Use the unit used by the source, such as LPA.'),
   field('experience', 'Experience scope'), field('published_at', 'Publication date', 'date', true), source];
 export const catalogueForms = {
+  industries: { title: 'Industries', fields: [id, field('name', 'Industry name')] },
   companies: { title: 'Companies', fields: [
     id, field('name', 'Company name'), field('industry_id', 'Industry', 'industry'),
-    field('classification', 'Classification', ['Product-based','Service-based','Hybrid']),
+    field('classification', 'Company category'),
+    field('logo_png', 'Company logo', 'png', true, 'Upload an official PNG up to 256 × 256 pixels and 16 KiB. Cite its official source on the record.'),
     field('description', 'Overview', 'textarea'), field('website', 'Official website', 'url'),
     field('linkedin', 'Official LinkedIn URL', 'url', true), field('headquarters', 'Headquarters', 'text', true),
     field('founded', 'Year founded', 'number', true), field('sources', 'Verified source IDs', 'list', false, 'Separate IDs with commas.')
@@ -60,6 +62,7 @@ export function formValues(entity, record = {}) {
 export function recordValues(entity, values) {
   const entries = catalogueForms[entity].fields.flatMap(({ key, type, label }) => {
     const value = values[key]?.trim();
+    if (type === 'png') return [[key, value || null]];
     if (!value) return [];
     if (type === 'list') return [[key, value.split(',').map(item => item.trim()).filter(Boolean)]];
     if (type === 'number') return [[key, Number(value)]];

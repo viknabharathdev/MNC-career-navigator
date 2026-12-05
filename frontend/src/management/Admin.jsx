@@ -9,7 +9,7 @@ import '../account/workspace.css';
 import './admin.css';
 
 const links = [
-  ['dashboard', 'Dashboard', LayoutGrid], ['companies', 'Companies', Building2], ['offices', 'Offices', MapPin],
+  ['dashboard', 'Dashboard', LayoutGrid], ['companies', 'Companies', Building2], ['industries', 'Industries', Building2], ['offices', 'Offices', MapPin],
   ['roles', 'Career roles', BookOpen], ['salaries', 'Compensation', Wallet], ['skills', 'Skills', BookOpen],
   ['resources', 'Learning resources', BookOpen], ['sources', 'Sources', BookOpen], ['import', 'CSV import', FileSpreadsheet],
   ['users', 'Student accounts', UsersRound], ['audit-logs', 'Audit log', Activity], ['settings', 'Settings', Settings]
@@ -178,6 +178,28 @@ function DataField({ field, values, onChange, references, locked }) {
   const common = { name:key, value, required:!optional, onChange:e => onChange(key, e.target.value),
     ...(hint && { 'aria-describedby':'hint-' + key }) };
   const referenceList = { industry:references?.industries, department:references?.departments }[type];
+  if (type === 'png') {
+    return <div>
+      <label>{label} (optional)<input name={key} type="file" accept="image/png" aria-describedby={'hint-' + key}
+        onChange={event => {
+          const input = event.currentTarget;
+          const file = input.files[0];
+          input.setCustomValidity('');
+          if (!file) return;
+          if (file.type !== 'image/png' || file.size > 16384) {
+            input.setCustomValidity('Choose a PNG file no larger than 16 KiB.');
+            input.reportValidity();
+            return;
+          }
+          const reader = new FileReader();
+          reader.addEventListener('load', () => onChange(key, reader.result.split(',')[1]));
+          reader.readAsDataURL(file);
+        }}/>
+        <small id={'hint-' + key}>{hint}</small>
+      </label>
+      {value && <button type="button" className="btn" onClick={() => onChange(key, '')}>Remove current logo</button>}
+    </div>;
+  }
   return <label className={['textarea','json','list'].includes(type) ? 'admin-field-wide' : undefined}>{label}{optional && ' (optional)'}
     {referenceList ? <select {...common}><option value="">Choose an option</option>{referenceList.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select> :
       Array.isArray(type) ? <select {...common}><option value="">Choose an option</option>{type.map(item => <option key={item}>{item}</option>)}</select> :

@@ -25,6 +25,7 @@ CREATE TABLE companies (
   headquarters VARCHAR(200),
   website VARCHAR(500) NOT NULL,
   linkedin VARCHAR(500),
+  logo_png TEXT,
   data_status VARCHAR(20) NOT NULL DEFAULT 'sample',
   FOREIGN KEY (industry_id) REFERENCES industries(id)
 );

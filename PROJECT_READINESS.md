@@ -99,6 +99,18 @@ PingCAP documents v8.5.3 as the default for new Starter instances. The local sel
 
 The pilot can run Cognito administrator password and required TOTP with student accounts disabled. Chromium passed the guest and disabled-account flows, direct SMS endpoint rejection, fixture-credential rejection and admin sign-in against MySQL over TLS with mocked Cognito. Hosted database eligibility and live Cognito enrollment still need validation. [Pilot authentication setup](AUTHENTICATION_SETUP.md#college-pilot-without-sms)
 
+## Dynamic catalogue checkpoint
+
+| Area | Result |
+| --- | --- |
+| Publication | Disposable MySQL 8.4.13 with scoped TLS accounts passed draft privacy, reviewed publication, dynamic counts, filter options, profiles, nearby search, map markers, role and resource associations, assistant citations, editor updates, archival and failed-batch rollback. The original 25 companies, 173 addresses, 50 pins, 75 roles and 33 resources were retained. |
+| Persistence | A fresh application process used MySQL after its restart. The archived record, its logo and three publication audit events survived. A logical dump restored the same records to a second disposable database. |
+| Discovery scale | The synthetic 25, 100, 500, 1,000 and 5,000 company catalogues passed local API checks. Cards send up to 24 compact rows. Maps cluster locally and still fetch the matching pins. The 5,000-company result included a roughly 1.52 MB uncompressed map response. Host latency, CPU and memory under concurrent load remain unmeasured. |
+| Authentication | Local tests retain guest browsing, disabled student OTP endpoints, passwordless fixture signup, international numbers, profiles, bookmarks and deletion. Administrator roles, TOTP and session controls are present. Administrator creation, status changes and password recovery use the Cognito operator process. Live Cognito and SMS eligibility remain pending. |
+| Release | The 57-test suite and production build passed locally, along with desktop and mobile Chromium and 28 Axe scans with zero violations. Live Render checks and hosted database checks remain blocked. The owner needs to approve a reachable, eligible database and confirm platform quotas before the ₹0 persistent pilot can proceed. |
+
+The dashboard now publishes additional industries and company categories and accepts sourced PNG logos. Offices define the geography available to public discovery. Company IDs remain stable after publication. Company archives can be published from the dashboard. Independent career and learning records use their existing review and edit workflows. [Admin user guide](ADMIN_USER_GUIDE.md)
+
 ## Owner approvals and exact next step
 
 1. Review the private preview and draft PR. Approve the staging account, region, spending ceiling, AWS configuration and short-lived operator role before incurring costs.

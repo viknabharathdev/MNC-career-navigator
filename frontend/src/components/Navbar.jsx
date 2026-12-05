@@ -31,6 +31,10 @@ export default function Navbar() {
       <NavLink to="/" end className={({isActive})=>'nav-link '+(isActive?'current':'')}>Home</NavLink>
       {group('Explore',explorers,/^\/(explore|companies)/.test(location.pathname))}
       {group('Career toolkit',toolkit,/^\/(roles|resources|resume)/.test(location.pathname))}
+      {session?.enabled && !student && group('Student account', [
+        {to:'/student/login', title:'Sign in', icon:UserRound},
+        {to:'/student/signup', title:'Create an account', icon:UserRound}
+      ], location.pathname.startsWith('/student/'))}
     </nav>
     <div className="nav-actions"><button type="button" className="theme-switch" aria-label={dark?'Use light theme':'Use dark theme'} title={dark?'Use light theme':'Use dark theme'} onClick={toggle}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
     <Link to="/assistant" className="assistant-shortcut"><Sparkles size={16}/>AI Assistant</Link>

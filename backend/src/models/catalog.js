@@ -28,7 +28,10 @@ function publicUrl(value) {
 async function readCatalog(db) {
   const includeSamples = db.includeSamples ?? db.mode === 'sample';
   const [companyRows, ...related] = await Promise.all([
-    db.query('SELECT c.*, i.name AS industry FROM companies c JOIN industries i ON i.id = c.industry_id WHERE c.data_status IN (?, ?, ?) ORDER BY c.name', ['sample', 'verified', 'archived']),
+    db.query(`SELECT c.id, c.name, c.description, c.classification, c.founded, c.headquarters, c.website,
+      c.linkedin, c.data_status, c.logo_png IS NOT NULL AS has_logo, i.name AS industry
+      FROM companies c JOIN industries i ON i.id = c.industry_id
+      WHERE c.data_status IN (?, ?, ?) ORDER BY c.name`, ['sample', 'verified', 'archived']),
     ...relatedTables.map(table => db.query(`SELECT * FROM ${table}`))
   ]);
   const tables = Object.fromEntries(relatedTables.map((table, index) => [table, related[index]]));
@@ -164,6 +167,7 @@ async function readCatalog(db) {
   const catalogCompanies = companies.map(row => {
     const companyRoles = rolesByCompany(row.id).map(({ role }) => ({
       id: role.id, name: role.name, department: role.department, level: role.level, experience: role.experience,
+      education: role.education,
       status: role.status, source: role.source, skills: role.skills,
       locations: role.locations.filter(office => office.companyId === row.id),
       salaries: role.salaries.filter(band => band.companyId === row.id)
@@ -171,7 +175,7 @@ async function readCatalog(db) {
     return {
       id: row.id, name: row.name, industry: row.industry, type: row.classification,
       description: row.description, headquarters: row.headquarters, founded: row.founded, website: publicUrl(row.website),
-      linkedin: publicUrl(row.linkedin), status: row.status, locations: companyLocations(row.id),
+      linkedin: publicUrl(row.linkedin), status: row.status, hasLogo: Boolean(row.has_logo), locations: companyLocations(row.id),
       products: companyProducts(row.id).map(item => item.product),
       contacts: companyContacts(row.id).flatMap(({ label, url }) => publicUrl(url) ? [{ label, url: publicUrl(url) }] : []),
       sources: row.evidence, departments: [...new Set(companyRoles.map(role => role.department))], roles: companyRoles

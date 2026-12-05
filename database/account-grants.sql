@@ -1,4 +1,4 @@
--- Run as the migration operator after creating three distinct users and loading migrations 008 and 009.
+-- Run as the migration operator after creating three distinct users and applying pending migrations.
 -- Replace the database, user names, and host pattern if they differ in your environment.
 -- Use REQUIRE SSL when creating the users. Keep their passwords in backend secrets.
 GRANT SELECT ON career_navigator.catalogue_revision TO 'career_public'@'%';
@@ -36,7 +36,7 @@ GRANT SELECT (subject), DELETE ON career_navigator.student_sessions TO 'career_a
 GRANT SELECT, INSERT, UPDATE ON career_navigator.catalogue_changes TO 'career_admin'@'%';
 GRANT SELECT, INSERT ON career_navigator.admin_audit_log TO 'career_admin'@'%';
 GRANT SELECT, UPDATE ON career_navigator.catalogue_revision TO 'career_admin'@'%';
-GRANT SELECT ON career_navigator.industries TO 'career_admin'@'%';
+GRANT SELECT, INSERT, UPDATE (name) ON career_navigator.industries TO 'career_admin'@'%';
 GRANT SELECT ON career_navigator.departments TO 'career_admin'@'%';
 GRANT SELECT, INSERT, UPDATE ON career_navigator.companies TO 'career_admin'@'%';
 GRANT SELECT, INSERT, UPDATE ON career_navigator.company_locations TO 'career_admin'@'%';

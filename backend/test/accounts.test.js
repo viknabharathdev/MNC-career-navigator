@@ -337,21 +337,61 @@ test('admin writes reject guests and students, and regular admins cannot approve
 });
 
 test('reviewed writes reach company, nearby, role and assistant APIs with citations immediately', async t => {
-  const { call } = await setup(t);
+  const { call, base } = await setup(t);
   const cookie = await administrator(call);
   const baseline = await call('/admin/dashboard', 'GET', null, cookie);
   assert.equal(baseline.value.companies, 25);
   assert.equal(baseline.value.pins, 50);
-  const id = await createDraft(call, cookie, [sourceEntry, companyEntry, officeEntry, roleEntry]);
+  const industry = { entity:'industries', operation:'save', record:{ id:'fixture-industry', name:'Fixture Industry' } };
+  const logo = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXD4AAAAASUVORK5CYII=';
+  const company = { ...companyEntry, record:{ ...companyEntry.record, industry_id:'fixture-industry', classification:'Fixture Category', logo_png:logo } };
+  const office = { ...officeEntry, record:{ ...officeEntry.record, city:'Fixture City' } };
+  const skill = { entity:'skills', operation:'save', record:{ id:'fixture-skill', name:'Fixture Skill' } };
+  const role = { ...roleEntry, record:{ ...roleEntry.record, skills:['fixture-skill'], experience:'Fixture experience' } };
+  const resource = { entity:'resources', operation:'save', record:{ id:'fixture-resource', title:'Fixture Course',
+    provider:'Fixture Publisher', url:'https://example.org/course', level_name:'Beginner', cost:'Free',
+    certification:'Fixture certificate', source_id:'fixture-official', skills:['fixture-skill'] } };
+  const salary = { entity:'salaries', operation:'save', record:{ id:'fixture-bento-pay', company_id:'fixture-bento',
+    role_id:'fixture-bento-dev', location_id:'fixture-bento-blr', min_amount:9, max_amount:11, currency:'INR',
+    unit:'LPA', experience:'Fixture experience', source_id:'fixture-official', evidence_kind:'employer-published' } };
+  const summary = (await call('/catalogue-summary')).value;
+  const malformed = { ...company, record:{ ...company.record, logo_png:'PHN2Zy8+' } };
+  assert.equal((await call('/admin/changes', 'POST', { label:'Invalid logo', entries:[malformed] }, cookie)).status, 400);
+  const id = await createDraft(call, cookie, [sourceEntry, industry, company, office, skill, role, resource, salary]);
   assert.equal((await call('/companies/fixture-bento')).status, 404);
+  assert.equal((await call('/companies/fixture-bento/logo')).status, 404);
+  assert.equal((await call('/catalogue-summary')).value.companies, summary.companies);
   const published = await publish(call, cookie, id);
   assert.equal(published.status, 200, JSON.stringify(published.value));
+  const nextSummary = (await call('/catalogue-summary')).value;
+  for (const key of ['companies', 'offices', 'roles']) assert.equal(nextSummary[key], summary[key] + 1);
+  const filters = (await call('/filters?country=India&state=Karnataka')).value;
+  assert.ok(filters.cities.includes('Fixture City'));
+  assert.ok(filters.industries.includes('Fixture Industry'));
+  assert.ok(filters.types.includes('Fixture Category'));
+  const qualification = filters.qualifications.find(item => item.label === 'Degree in engineering');
+  assert.ok(qualification?.value);
+  assert.ok(filters.experiences.includes('Fixture experience'));
+  assert.ok(!(await call('/filters?country=United%20States')).value.cities.includes('Fixture City'));
+  const matches = await call('/companies?mode=india&q=Fixture&industry=Fixture%20Industry&skill=Fixture%20Skill&qualification=' + qualification.value + '&salary=8-12&page=1');
+  assert.deepEqual(matches.value.companies.map(row => row.id), ['fixture-bento']);
+  assert.equal(matches.value.companies[0].hasLogo, true);
+  const image = await fetch(base + '/companies/fixture-bento/logo');
+  assert.equal(image.headers.get('content-type'), 'image/png');
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()), Buffer.from(logo, 'base64'));
+  assert.equal((await call('/companies?mode=worldwide&city=Fixture%20City&view=map')).value.offices[0].id, 'fixture-bento-blr');
   const nearby = await call('/companies?mode=nearby&lat=12.971599&lng=77.594563&radius=25&status=verified');
   assert.ok(nearby.value.some(company => company.id === 'fixture-bento'));
-  assert.equal((await call('/roles/fixture-bento-dev')).value.locations[0].id, 'fixture-bento-blr');
+  const publicRole = (await call('/roles/fixture-bento-dev')).value;
+  assert.equal(publicRole.locations[0].id, 'fixture-bento-blr');
+  assert.ok(publicRole.resources.some(item => item.id === 'fixture-resource'));
   const answer = await call('/assistant', 'POST', { message:'What skills and experience do I need for Fixture Engineer?' });
   assert.match(JSON.stringify(answer.value), /https:\/\/example\.org\/evidence/);
-  const revised = { ...companyEntry, record: { ...companyEntry.record, description: 'Edited and published.' } };
+  const duplicate = { ...company, record:{ ...company.record, id:'fixture-duplicate', name:'fixture bento systems' } };
+  assert.equal((await publish(call, cookie, await createDraft(call, cookie, [duplicate]))).status, 409);
+  const duplicateRole = { ...role, record:{ ...role.record, id:'fixture-duplicate-role' } };
+  assert.equal((await publish(call, cookie, await createDraft(call, cookie, [duplicateRole]))).status, 409);
+  const revised = { ...company, record: { ...company.record, description: 'Edited and published.' } };
   const firstEdit = await createDraft(call, cookie, [revised], 'First edit');
   const staleEdit = await createDraft(call, cookie, [revised], 'Stale edit');
   assert.equal((await publish(call, cookie, firstEdit)).status, 200);
@@ -360,7 +400,12 @@ test('reviewed writes reach company, nearby, role and assistant APIs with citati
   const archived = await createDraft(call, cookie, [{ entity:'companies',operation:'archive',record:{id:'fixture-bento'} }]);
   assert.equal((await publish(call, cookie, archived)).status, 200);
   assert.equal((await call('/companies/fixture-bento')).status, 404);
+  assert.equal((await call('/companies/fixture-bento/logo')).status, 404);
   assert.equal((await call('/roles/fixture-bento-dev')).status, 404);
+  assert.equal((await call('/catalogue-summary')).value.companies, summary.companies);
+  assert.ok(!(await call('/filters?country=India')).value.cities.includes('Fixture City'));
+  assert.ok(!(await call('/filters')).value.types.includes('Fixture Category'));
+  assert.equal((await call('/companies?city=Fixture%20City&view=map')).value.offices.length, 0);
   const logs = await call('/admin/audit-logs', 'GET', null, cookie);
   assert.ok(logs.value.some(row => row.action_name === 'publish' && row.target_id === archived));
   assert.doesNotMatch(JSON.stringify(logs.value), /testing-only|123456|654321|career-admin/);

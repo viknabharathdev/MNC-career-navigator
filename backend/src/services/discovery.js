@@ -1,10 +1,12 @@
-import { distanceKm, indiaStates } from '../utils/geo.js';
+import { createHash } from 'node:crypto';
+import { distanceKm } from '../utils/geo.js';
 
 export const radii = [25, 50, 100, 250, 500];
 export const salaryBands = ['Under 3', '3-5', '5-8', '8-12', '12-20', '20-30', '30+'];
 export const normalise = value => String(value ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
 const matches = (value, target) => !target || normalise(value) === normalise(target);
 const values = items => [...new Set(items.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const qualificationValue = label => 'edu-' + createHash('sha256').update(normalise(label)).digest('hex');
 
 export function withDistances(offices, origin) {
   return origin ? offices.map(office => ({
@@ -24,7 +26,7 @@ function salaryMatches(band, key) {
 export function browseCompanies(catalog, filters) {
   const results = [];
   const search = normalise(filters.q);
-  const roleFilters = ['role', 'department', 'skill', 'experience', 'salary'].some(key => filters[key]);
+  const roleFilters = ['role', 'department', 'skill', 'experience', 'qualification', 'salary'].some(key => filters[key]);
   for (const company of catalog.companies) {
     if (!matches(company.type, filters.type) || !matches(company.industry, filters.industry) ||
         !matches(company.status, filters.status)) continue;
@@ -37,6 +39,7 @@ export function browseCompanies(catalog, filters) {
       const roles = company.roles.filter(role =>
         matches(role.name, filters.role) && matches(role.department, filters.department) &&
         (!filters.skill || role.skills.some(skill => matches(skill, filters.skill))) &&
+        (!filters.qualification || qualificationValue(role.education) === filters.qualification) &&
         (!filters.experience || matches(role.level, filters.experience) || matches(role.experience, filters.experience))
       );
       offices = offices.filter(office => roles.some(role => filters.salary
@@ -55,21 +58,27 @@ export function browseCompanies(catalog, filters) {
   return filters.origin ? results.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)) : results;
 }
 
-export function catalogueFilters({companies, roles}) {
+export function catalogueFilters({companies, roles}, { mode, country, state, district } = {}) {
   const offices = companies.flatMap(company => company.locations);
+  const regional = offices.filter(office => matches(office.country, mode === 'india' ? 'India' : country));
+  const inState = regional.filter(office => matches(office.state, state));
+  const inDistrict = inState.filter(office => matches(office.district, district));
+  const salaryRanges = companies.flatMap(company => company.roles.flatMap(role => role.salaries));
   return {
     countries: values(offices.map(office => office.country)),
-    states: values([...indiaStates, ...offices.filter(office => office.country === 'India').map(office => office.state)]),
-    districts: values(offices.filter(office => office.country === 'India').map(office => office.district)),
-    cities: values(offices.map(office => office.city)),
+    states: values(regional.map(office => office.state)),
+    districts: values(inState.map(office => office.district)),
+    cities: values(inDistrict.map(office => office.city)),
     industries: values(companies.map(company => company.industry)),
     types: values(companies.map(company => company.type)),
     statuses: values(companies.map(company => company.status)),
     departments: values(roles.map(role => role.department)),
     roles: values(roles.map(role => role.name)),
     skills: values(roles.flatMap(role => role.skills)),
-    experiences: ['Entry-level', 'Mid-level', 'Senior', 'Executive'].filter(level => roles.some(role => role.level === level)),
-    salaries: salaryBands
+    experiences: values(roles.flatMap(role => [role.level, role.experience])),
+    qualifications: [...new Map(values(roles.map(role => role.education)).map(label => [qualificationValue(label), label])).entries()]
+      .map(([value, label]) => ({ value, label })),
+    salaries: salaryBands.filter(key => salaryRanges.some(band => salaryMatches(band, key)))
   };
 }
 

@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Compass, Crosshair, Sparkles, Globe2, MapPin,
 import { motion, useReducedMotion } from 'motion/react';
 import { BentoGrid, BentoCard } from '../components/BentoGrid';
 import { explorers, toolkit } from '../components/navigation';
+import { useCatalog } from '../components/explorer/useCatalog';
 import '../styles/home.css';
 
 function WorldAtlas() {
@@ -26,13 +27,13 @@ function Hero() {
     <motion.div className="atlas-motion" initial={reduced?false:{opacity:0}} animate={{opacity:1}} transition={{duration:.5}}><WorldAtlas/></motion.div>
   </section>;
 }
-function Wordmark({name}) {
-  return <span className={'wordmark wm-'+name.toLowerCase()}>{name==='Microsoft' && <i className="microsoft-symbol"/>}{name==='accenture' && <i>›</i>}{name}</span>;
+function Wordmark({id, name}) {
+  return <span className={'wordmark wm-'+id}>{id==='microsoft' && <i className="microsoft-symbol"/>}{id==='accenture' && <i>›</i>}{name}</span>;
 }
-function Brands() {
-  const brands=['Microsoft','Google','amazon','Infosys','IBM','accenture'];
-  return <div className="brands"><div className="brands-label">Companies to<br/><strong>discover</strong></div>
-    <div className="brand-window" role="img" aria-label={brands.join(', ')}><div className="brand-stream" aria-hidden="true">{[0,1].map(n=><div className="brand-group" key={n}>{brands.map(name=><Wordmark name={name} key={name}/>)}</div>)}</div></div></div>;
+function Brands({ summary }) {
+  const brandNames = summary.featured.map(company => company.name);
+  return <div className="brands"><div className="brands-label"><strong>{summary.companies} companies</strong><br/>{summary.offices} offices · {summary.roles} roles</div>
+    {brandNames.length > 0 && <div className="brand-window" role="img" aria-label={brandNames.join(', ')}><div className="brand-stream" aria-hidden="true">{[0,1].map(n=><div className="brand-group" key={n}>{summary.featured.map(company=><Wordmark {...company} key={company.id}/>)}</div>)}</div></div>}</div>;
 }
 function SectionTop({icon:Icon,label,title,detail}) {
   return <div className="section-top"><div className="section-prefix"><Icon size={14}/>{label}</div><div className="section-title-row"><h2>{title}</h2>{detail && <p>{detail}</p>}</div></div>;
@@ -53,5 +54,6 @@ function Toolkit() {
   </section>;
 }
 export default function Home() {
-  return <div className="container home-page"><Hero/><Brands/><HomeExplorers/><Toolkit/></div>;
+  const summary = useCatalog('/catalogue-summary');
+  return <div className="container home-page"><Hero/>{summary.data && <Brands summary={summary.data}/>}<HomeExplorers/><Toolkit/></div>;
 }
