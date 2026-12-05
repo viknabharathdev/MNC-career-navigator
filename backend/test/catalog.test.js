@@ -36,6 +36,29 @@ async function get(path, status = 200) {
 }
 const nearby = 'companies?mode=nearby&lat=12.9716&lng=77.5946';
 
+test('the database-free guest preview can serve only verified records', async t => {
+  const previewDb = await connectDatabase('sample', { CATALOG_INCLUDE_SAMPLES: 'false' });
+  const preview = createApp({ db: previewDb, config: { NODE_ENV: 'production' } }).listen(0, '127.0.0.1');
+  await once(preview, 'listening');
+  t.after(async () => {
+    await new Promise(resolve => preview.close(resolve));
+    await previewDb.close();
+  });
+  const origin = `http://127.0.0.1:${preview.address().port}/api`;
+  const read = async path => {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    return response.json();
+  };
+  assert.deepEqual(await read('/account/session'), { enabled: false, student: null });
+  for (const [path, count] of [['/companies', 25], ['/roles', 75], ['/resources', 33]]) {
+    const rows = await read(path);
+    assert.equal(rows.length, count, path);
+    assert.ok(rows.every(row => row.status === 'verified'), path);
+  }
+  assert.ok((await read('/locations?q=Mumbai')).length > 0);
+});
+
 test('health and browse modes respect individual office coordinates', async () => {
   assert.equal((await get('health')).catalog, 'sample');
   assert.ok(distanceKm(0, 0, 0, 1) > 111 && distanceKm(0, 0, 0, 1) < 112);

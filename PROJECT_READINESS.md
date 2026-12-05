@@ -89,6 +89,8 @@ Accounts require the two Cognito pools, confidential clients, an HTTPS same-orig
 
 ## ₹0 college pilot database
 
+The database-free preview passed locally with the React build and Express on one origin. All 56 automated tests passed after adding a verified-only preview regression. The two-service setup reproduced the reported root and session 404s locally. The workspace proxy blocked direct Render checks. The owner must update and redeploy the existing Web Service, then verify live routing and cold-start behavior. [Render recovery steps](infrastructure/render/README.md#repair-the-existing-services)
+
 MySQL 8.4.13 passed local imports, scoped account and column grants, TLS hostname verification, pooled connections, restart persistence and admin publication with rollback and audit. TiDB v8.5.3 passed local guest reads, catalogue imports, TLS, pooling, restart persistence and individually tested publish transactions. The account-enabled application is incompatible with TiDB at this checkpoint. TiDB accepted the column grant statements but denied the required admin queries, rejected the app's read-only snapshot syntax and omitted coordinate checks under default settings.
 
 PingCAP documents v8.5.3 as the default for new Starter instances. The local self-managed test does not establish the version or settings of a hosted instance. Oracle HeatWave Always Free is the leading managed MySQL candidate. Its actual engine, free-tier eligibility, networking and effective privileges remain unverified. The pilot database decision is pending. [Compatibility results and provider research](DEVELOPMENT_PROGRESS.md#free-database-compatibility--5-december-2026)

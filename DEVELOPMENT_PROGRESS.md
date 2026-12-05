@@ -74,6 +74,12 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - MySQL 8.4.13 fresh and migrated imports matched the verified baseline of 25 companies, 173 addresses, 50 map pins, 75 roles and 33 learning resources. Scoped permissions, DNS-verified TLS, pool reuse, admin publication and failed-batch rollback passed on disposable database copies. Verified source records were preserved.
 - Desktop and mobile Chromium passed guest, search, filters and disabled student flows. Local fixtures exercised student signup and deletion, administrator TOTP, authorization and CSV publication. Twenty-eight Axe page scans found no violations. Live Render, hosted MySQL and Cognito checks remain pending approved resources. [Final readiness results](PROJECT_READINESS.md#final-pre-deployment-checks--5-december-2026)
 
+### Existing Render service recovery
+
+- Verified GitHub checkpoint `bb1f797`. The workspace proxy denied both Render hosts before any HTTP response arrived. In a clean local checkout without a frontend build, the API-only Express process returned 404 for `/` and the company deep link while both session and catalogue APIs returned 200. A static-only frontend build reproduced the session request's same-origin 404.
+- Documented settings to build and serve the site from the existing Web Service. Database-free sample mode now honors explicit `CATALOG_INCLUDE_SAMPLES=false` so the preview can serve source-verified records only. The hosted MySQL settings and catalogue sources are unchanged.
+- All 47 targeted tests, the production build and the complete 56-test suite passed. Production startup, JSON health and disabled sessions, guest catalogue, HTML deep-link refresh and search and filters passed locally. Desktop and mobile Chromium recorded no console errors or unexpected request failures on the single-service preview. Live Render configuration, responses and cold start remain pending owner redeploy. [Render recovery steps](infrastructure/render/README.md#repair-the-existing-services)
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
@@ -94,6 +100,8 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Validate the two Cognito pools, direct SMS delivery, approved country coverage, production MySQL grants, and separate administrator enrollment in staging. Complete Indian DLT registration before enabling India local-route messaging.
 
 ## Exact next development step
+
+Apply the manual settings to the existing Render Web Service and verify the database-free preview on its public HTTPS URL. [Dashboard settings and smoke checks](infrastructure/render/README.md#repair-the-existing-services)
 
 Confirm Render's workspace bandwidth, build limits and overage rules and the Oracle Always Free shape's exact quota and inactivity rules before enrolling students. Then verify a zero-cost database route and run the schema, scoped grants, verified TLS, pooling and persistence smoke tests against the approved endpoint. Validate live administrator TOTP separately with `AUTH_MODE=cognito`, `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. See the [free pilot guide](FREE_DEPLOYMENT_GUIDE.md) and the separate [AWS staging checklist](AWS_SETUP_CHECKLIST.md).
 

@@ -26,6 +26,7 @@ export async function connectDatabase(mode = process.env.CATALOG_MODE || 'sample
     };
     return {
       mode,
+      includeSamples: config.CATALOG_INCLUDE_SAMPLES !== 'false',
       query: (sql, params) => exclusive(() => query(sql, params)),
       transaction: action => exclusive(async () => {
         db.exec('BEGIN');

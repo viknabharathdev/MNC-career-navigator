@@ -1,5 +1,7 @@
 # ₹0 college pilot deployment
 
+For the immediate database-free preview, use the existing Render Web Service at [mnc-career-navigator.onrender.com](https://mnc-career-navigator.onrender.com) with the [manual recovery settings](infrastructure/render/README.md#repair-the-existing-services). That setup has no external database or AWS service calls. This guide's database and Cognito gates apply to the later pilot with hosted persistence and approved administrator access.
+
 Reviewed on 5 December 2026. The pilot uses one Render Free Node web service for the UI and API, an external verified MySQL catalogue, and anonymous browsing. Optional administrator access uses Cognito password and authenticator TOTP. **Oracle HeatWave Always Free is the database candidate.** Selection depends on confirming the free shape in the intended region, reaching it from Render without a paid networking component, and passing TLS and least-privilege checks. Local MySQL validation does not establish hosted provider eligibility. [Database compatibility results](DEVELOPMENT_PROGRESS.md#free-database-compatibility--5-december-2026)
 
 ## Allowances and exhaustion
