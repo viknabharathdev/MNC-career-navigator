@@ -372,3 +372,22 @@ test('address-matched office points preserve proximity and the unassigned Kochi 
   assert.equal(kochi.lat, null);
   assert.equal(kochi.coordinateSource, undefined);
 });
+
+test('Amazon role citations preserve published posting scope and exclude unverified pay', async () => {
+  const role = await get('roles/amazon-payments-business-analyst');
+  assert.equal(role.status, 'verified');
+  assert.equal(role.publishedAt, '2026-10-30');
+  assert.deepEqual(role.postingPlaces, ['Bengaluru, Karnataka, India']);
+  assert.ok(role.skills.includes('SQL'));
+  assert.deepEqual(role.locations, []);
+  assert.deepEqual(role.salaries, []);
+  const response = await fetch(base + 'assistant', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'What experience and salary does Amazon Business Analyst, Payments require in Bengaluru?' })
+  });
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(result.answer, /one or more years/i);
+  assert.match(result.answer, /not publicly available/i);
+  assert.ok(result.sources.some(source => source.url === role.source.url));
+});

@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createServer as createHttp2Server } from 'node:http2';
+import { once } from 'node:events';
+import { test } from 'node:test';
+import { connectDatabase } from '../src/config/database.js';
+import { cloudServices } from '../src/services/cloud.js';
+
+test('AWS adapters use local Bedrock, Places and Secrets Manager fixtures', async () => {
+  for (const name of ['AWS_PROFILE', 'AWS_DEFAULT_PROFILE', 'AWS_SESSION_TOKEN']) delete process.env[name];
+  const requests = [];
+  async function reply(req, res) {
+    let raw = '';
+    for await (const part of req) raw += part;
+    requests.push({ url: req.url, body: JSON.parse(raw) });
+    res.setHeader('Content-Type', 'application/json');
+
+    if (req.url.includes('/converse')) {
+      res.end(JSON.stringify({
+        output: { message: { role: 'assistant', content: [{ text: '["known","unknown","known"]' }] } },
+        stopReason: 'end_turn',
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+        metrics: { latencyMs: 1 }
+      }));
+    } else if (req.url.includes('/geocode')) {
+      res.end(JSON.stringify({
+        ResultItems: [{ Title: 'Fixture Office', Position: [77.6, 12.97], Address: { Locality: 'Fixture' } }]
+      }));
+    } else {
+      res.end(JSON.stringify({
+        SecretString: JSON.stringify({ username: 'fixture-reader', password: 'fixture-only' })
+      }));
+    }
+  }
+  const placesAndSecrets = createServer(reply).listen(0, '127.0.0.1');
+  const bedrock = createHttp2Server(reply).listen(0, '127.0.0.1');
+  await Promise.all([once(placesAndSecrets, 'listening'), once(bedrock, 'listening')]);
+  const endpoint = server => `http://127.0.0.1:${server.address().port}`;
+  Object.assign(process.env, {
+    AWS_REGION: 'ap-south-1',
+    AWS_ACCESS_KEY_ID: 'LOCALONLY',
+    AWS_SECRET_ACCESS_KEY: 'LOCALONLY',
+    AWS_ENDPOINT_URL_BEDROCK_RUNTIME: endpoint(bedrock),
+    AWS_ENDPOINT_URL_GEO_PLACES: endpoint(placesAndSecrets),
+    AWS_ENDPOINT_URL_SECRETS_MANAGER: endpoint(placesAndSecrets),
+    AWS_EC2_METADATA_DISABLED: 'true',
+    DB_SECRET_ARN: 'fixture-secret'
+  });
+  const cloud = cloudServices({ AWS_REGION: 'ap-south-1', BEDROCK_MODEL_ID: 'fixture-model', LOCATION_ENABLED: 'true' });
+  try {
+    const disabled = cloudServices({});
+    assert.equal(disabled.selectMatches, undefined);
+    assert.equal(disabled.lookupPlace, undefined);
+    assert.deepEqual(await cloud.selectMatches('question', [{ key: 'known' }]), ['known']);
+    assert.match(requests[0].url, /converse/);
+    const [location] = await cloud.lookupPlace('Fixture Office');
+    assert.match(requests[1].url, /geocode/i);
+    assert.deepEqual([location.lat, location.lng], [12.97, 77.6]);
+    assert.equal(location.attribution, 'Amazon Location Service');
+    const database = await connectDatabase('mysql');
+    await database.close();
+    assert.equal(requests[2].body.SecretId, 'fixture-secret');
+  } finally {
+    cloud.close();
+    const closed = [once(placesAndSecrets, 'close'), once(bedrock, 'close')];
+    placesAndSecrets.close();
+    bedrock.close();
+    await Promise.all(closed);
+  }
+});

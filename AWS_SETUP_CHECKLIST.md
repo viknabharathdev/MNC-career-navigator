@@ -48,7 +48,7 @@ npm run build
 CATALOG_MODE=sample npm start
 ```
 
-Exercise the API with `curl --fail http://localhost:4000/api/health`. For a disposable MySQL test, follow the migrations in [.github/workflows/ci.yml](.github/workflows/ci.yml).
+The automated suite exercises Bedrock Converse, Places Geocode and Secrets Manager through local fixtures. Those tests use loopback and fixture credentials. Exercise the API with `curl --fail http://localhost:4000/api/health`. For a disposable MySQL test, follow the migrations in [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 After account-owner approval, run `npm ci` and `npm run build` for the backend package. Configure the backend web process as `npm start`. Run the schema from an approved migration client against an empty database or apply only the pending migrations to an existing catalogue. For a fresh verified catalogue, import `database/schema.sql` and then each SQL file under `database/verified/` in filename order. Use the MySQL client's approved credential mechanism and `--ssl-mode=VERIFY_IDENTITY --ssl-ca=/path/to/rds-ca.pem`. Record applied batches so an upgrade loads only the pending files.
 

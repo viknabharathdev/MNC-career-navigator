@@ -14,14 +14,14 @@ The previous working tree was recovered on top of the original README commit, `f
 
 ## Current phase
 
-Geographical accuracy and career data enrichment. The company, office-address, 50-role and learning-resource milestones are complete. The 50-pin target and India office-level salary evidence remain in progress.
+Final catalogue enrichment and pre-deployment preparation. The company, office-address, 50-role and learning-resource milestones are complete. Three map pins and verified Indian office-level salary evidence remain outstanding.
 
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
 - The verified catalogue covers 25 companies and 173 published office addresses in 13 countries, including 17 Indian states and union territories. Forty-seven offices have sourced map points. The default MySQL catalogue excludes demonstration data.
 - Zoho Tenkasi and the four Infosys offices in Visakhapatnam, GIFT City, Gurugram and Noida Sector 132 have verified published addresses. Their building-level coordinates remain unverified. Regional and company results include these addresses. Nearby distances require a corroborated point.
-- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 52 career roles across eight companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
+- The verified Infosys career path has no published office assignment, numeric experience requirement or compensation range. TCS provides 2026 national programme ranges for Prime and Digital, without an office-level breakdown. The verified catalogue includes 75 career roles across 15 companies. Google postings account for 34 of those roles. The closed TCS Talent Acquisition programme documents HR qualifications and up to two years of experience. Infosys executive profiles describe responsibilities. Office-specific compensation remains unavailable in the verified catalogue.
 - Thirty-three learning resources have reviewed publisher links. Oracle University returned a maintenance page, AWS Skill Builder could not be content-checked and YouTube was denied. The verified catalogue includes alternative publisher-owned Oracle, AWS and freeCodeCamp materials.
 - Bedrock, Amazon Location Service, Secrets Manager and RDS still require a staging credential binding and approved service configuration. The AWS SDK could not obtain credentials in the current environment.
 
@@ -170,3 +170,11 @@ Next, restore the explorer stylesheet and fix Inter resolution, then build and c
 - Resumed from commit `2d89129` and the uncommitted SQL. Batch 018 adds 18 corroborated pins, including Pacifica Tech Park in Chennai, Platina in Mumbai and One Horizon Center in Gurugram. The verified list has 47 pins, with 173 addresses.
 - Brigade's project page confirms two operating WTC Kochi towers. OpenStreetMap identifies each building separately. The office source lists Accenture's units 603 and 604, and the public tenant searches did not identify their tower. The existing address remains in regional discovery without a pin. Tenkasi district search and the ACE developer page did not provide the precise evidence required for Zoho Tenkasi or the pending Infosys addresses.
 - Passed API proximity regression checks, the production build and both MySQL 8.4 import paths. Checked verified-only directory and role access over a read-only TLS connection.
+
+
+### Recovered employer roles and local AWS integration checks
+
+- Batch 019 adds 23 verified career records, including eight dated Amazon India postings for architecture, engineering, analysis, finance, operations and testing. The catalogue has 75 roles across 15 employers. The Amazon roles retain published experience, qualifications, responsibilities and skills where available. City-level posting evidence and exact office assignments stay separate.
+- No new India office-level ranges met the salary evidence requirement. Reused the previous national programme bands and educational guidance. Tests cover Amazon role answers, citations, and suppression of unverified local pay.
+- Added loopback tests for the real SDK adapters with fixture responses and local-only test credentials. Bedrock ranking, Places coordinate conversion and Secrets Manager request handling passed. Live IAM, service configuration, hosting, CloudWatch and RDS checks remain pending an approved staging account.
+- Both disposable MySQL 8.4 import paths and the verified API over read-only TLS passed. The production build and mobile student journey passed, including all explorer modes, career and learning navigation, the Overleaf download, and desktop dark-mode checks for salary guidance.
