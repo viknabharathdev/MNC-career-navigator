@@ -80,6 +80,11 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Documented settings to build and serve the site from the existing Web Service. Database-free sample mode now honors explicit `CATALOG_INCLUDE_SAMPLES=false` so the preview can serve source-verified records only. The hosted MySQL settings and catalogue sources are unchanged.
 - All 47 targeted tests, the production build and the complete 56-test suite passed. Production startup, JSON health and disabled sessions, guest catalogue, HTML deep-link refresh and search and filters passed locally. Desktop and mobile Chromium recorded no console errors or unexpected request failures on the single-service preview. Live Render configuration, responses and cold start remain pending owner redeploy. [Render recovery steps](infrastructure/render/README.md#repair-the-existing-services)
 
+### Owner-confirmed Render preview
+
+- The owner configured and deployed the existing Render Free Web Service and reported HTTP 200 for all pages they tested. [Public preview](https://mnc-career-navigator.onrender.com)
+- Independent probes of the home page, health, catalogue and session APIs, India explorer, Infosys profile and resources were blocked by a workspace proxy CONNECT 403 before reaching Render. Live catalogue loading, search, filters, maps, profiles, resources, sessions and responsive navigation remain independently unverified. The earlier local browser results still apply to the tested checkout.
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.
@@ -101,7 +106,7 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 
 ## Exact next development step
 
-Apply the manual settings to the existing Render Web Service and verify the database-free preview on its public HTTPS URL. [Dashboard settings and smoke checks](infrastructure/render/README.md#repair-the-existing-services)
+Keep the working guest preview in service while validating a candidate database separately. Confirm Oracle HeatWave Always Free shape eligibility and a zero-cost route from Render. Test verified TLS, catalogue import, scoped reader and administrator grants, publication rollback and persistence before switching the live data source. Retain the current sample settings as the rollback path. Once the database passes, validate the dedicated Cognito Lite administrator pool with a confidential client, disabled self-registration, required TOTP and distinct ADMIN and SUPER_ADMIN roles. Keep `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. [Free pilot limits](FREE_DEPLOYMENT_GUIDE.md) · [Administrator setup](AUTHENTICATION_SETUP.md#college-pilot-without-sms)
 
 Confirm Render's workspace bandwidth, build limits and overage rules and the Oracle Always Free shape's exact quota and inactivity rules before enrolling students. Then verify a zero-cost database route and run the schema, scoped grants, verified TLS, pooling and persistence smoke tests against the approved endpoint. Validate live administrator TOTP separately with `AUTH_MODE=cognito`, `FREE_PILOT=true` and `STUDENT_AUTH_ENABLED=false`. See the [free pilot guide](FREE_DEPLOYMENT_GUIDE.md) and the separate [AWS staging checklist](AWS_SETUP_CHECKLIST.md).
 
