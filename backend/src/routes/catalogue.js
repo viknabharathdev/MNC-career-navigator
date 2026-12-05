@@ -26,11 +26,12 @@ function matchRecord(rows, id, res, format = value => value) {
   else res.status(404).json({error:'Catalogue record not found.'});
 }
 
-export function catalogueRoutes(read, dbMode, cloud) {
+export function catalogueRoutes(read, db, cloud) {
   const router = Router();
   router.get('/health', async (_req, res) => {
+    await db.query('SELECT 1');
     await read();
-    res.json({ status: 'ok', catalog: dbMode });
+    res.json({ status: 'ok', catalog: db.mode });
   });
   router.get('/filters', async (_req, res) => res.json(catalogueFilters(await read())));
   router.get('/companies', async (req, res) => {

@@ -55,6 +55,12 @@ Both import paths preserved 25 companies, 173 addresses, 50 pins, 75 roles and 3
 - Closed production MySQL TLS configuration gaps, sanitized invalid database secret errors, rejected invalid proxy-hop settings, moved private body parsing after request guards, removed implicit development origins from production CORS and required exact Cognito group membership in array claims.
 - Passed 28 targeted tests, all 53 automated tests and the production build. Local production-mode checks used a simulated proxy, disposable MySQL 8.4 with trusted TLS and mocked Cognito. Chromium passed guest access, disabled SMS and admin TOTP. Live provider validation is pending. [Severity and release checks](PROJECT_READINESS.md#production-security-findings--5-december-2026)
 
+### Render Free deployment preparation
+
+- Added a root Blueprint and a Render environment template for a single Node 24 Free web service with external MySQL over verified TLS. Verified the specified install, build and start commands under production settings and checked that synthetic backend secrets were absent from the public bundle.
+- Local Express used the assigned port on `0.0.0.0` and served the compiled UI, a company deep link and the résumé download. Health now checks the database even with a warm catalogue. The running process recovered after MySQL closed idle connections and after a database restart. Verified catalogue rows remained in MySQL. All 54 tests passed.
+- Chromium passed same-origin guest and admin flows with scoped local MySQL and mocked Cognito. Render's actual HTTPS edge, Free-plan Secret Files availability and managed database connectivity remain unverified. The runbook includes a public CA file option that requires no persistent disk. [Render deployment guide](infrastructure/render/README.md)
+
 ## Known errors and limitations
 
 - The recovered font, stylesheet, server entry point and empty test suite issues are fixed.

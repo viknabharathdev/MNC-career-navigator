@@ -57,7 +57,7 @@ export function createApp({ db, cloud = {}, accounts, config = process.env }) {
     next();
   });
   app.use('/api', cors({ origin: (origin, callback) => callback(null, !origin || allowed.includes(origin)), methods: ['GET', 'POST'] }),
-    express.json({ limit: '8kb' }), catalogueRoutes(readCatalog, db.mode, cloud));
+    express.json({ limit: '8kb' }), catalogueRoutes(readCatalog, db, cloud));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found.' }));
 
   if (existsSync(frontend + 'index.html')) {

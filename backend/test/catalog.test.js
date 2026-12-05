@@ -52,6 +52,18 @@ test('health and browse modes respect individual office coordinates', async () =
   assert.ok(global.length && global.every(c => c.locations.every(o => o.country === 'United States')));
 });
 
+test('health fails when the database is unavailable even with a warm catalogue', async t => {
+  assert.equal((await get('health')).status, 'ok');
+  const originalQuery = db.query;
+  const connection = t.mock.method(db, 'query', async () => {
+    throw new Error('Test database unavailable');
+  });
+  assert.ok((await get('companies')).length > 0);
+  assert.equal((await get('health', 500)).error, 'The catalogue is temporarily unavailable.');
+  connection.mock.mockImplementation(originalQuery);
+  assert.equal((await get('health')).status, 'ok');
+});
+
 test('roles and salary filters stay linked to the same company office', async () => {
   const matches = await get('companies?mode=india&salary=8-12&experience=Entry-level');
   assert.ok(matches.length > 0);

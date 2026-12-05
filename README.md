@@ -122,6 +122,8 @@ Authenticated deployments serve the account APIs on the application's HTTPS orig
 
 Install dependencies from the root so both npm workspaces share one lockfile. Run the app while developing, then run the tests and the production build. For an explorer change, exercise an empty result, a populated query, a deep link and mobile navigation. For a catalogue change, check the sample and MySQL representations, links, source status and any role/office-specific salary entries. Record only dates on which information was actually verified. [Implementation and verification](docs/development.md)
 
+The college pilot uses one Render Free web service with the built UI and API on the same origin. See the [Render deployment guide](infrastructure/render/README.md) for the Blueprint, environment settings and database TLS.
+
 ## Configuration
 
 The defaults serve the UI on port 5173 during development and the API on port 4000. Keep local overrides in the relevant workspace's ignored `.env` file. Configuration beginning with `VITE_` becomes public in the compiled JavaScript.
